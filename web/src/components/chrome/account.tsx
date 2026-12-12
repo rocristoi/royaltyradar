@@ -37,7 +37,7 @@ function Avatar({ size = 32 }: { size?: number }) {
   );
 }
 
-/** The account at the end of the nav pill: name, role and label beside the avatar (avatar only on phones); it opens a card with the details. */
+/** The account at the end of the nav pill: the operator's picture alone; it opens a card with the details. */
 export function AccountMenu({ publisher, songs }: { publisher: Publisher | null; songs: number | null }) {
   const t = useTranslations("account");
   const tn = useTranslations("nav");
@@ -66,13 +66,9 @@ export function AccountMenu({ publisher, songs }: { publisher: Publisher | null;
   }, [open]);
 
   if (!publisher) {
-    // Space held while the account loads (name lines + avatar), so the bar does not jump.
+    // Space held while the account loads, so the bar does not jump.
     return (
-      <span aria-hidden className="ml-1 flex h-10 shrink-0 items-center gap-2.5 pr-[3px] sm:pl-3">
-        <span className="hidden flex-col items-end gap-1.5 sm:flex">
-          <span className="block h-2.5 w-24 rounded-full bg-step-2" />
-          <span className="block h-2 w-32 rounded-full bg-step-2" />
-        </span>
+      <span aria-hidden className="ml-1 grid size-10 shrink-0 place-items-center">
         <span className="block size-[34px] rounded-full bg-step-2" />
       </span>
     );
@@ -89,16 +85,8 @@ export function AccountMenu({ publisher, songs }: { publisher: Publisher | null;
           haptic("select");
           setPhase((p) => (p === "open" ? "closing" : "open"));
         }}
-        className={`press ml-1 flex h-10 shrink-0 items-center gap-2.5 rounded-full pr-[3px] pl-[3px] text-right transition-colors sm:pl-3.5 [@media(hover:hover)]:hover:bg-step-2 ${open ? "bg-step-2" : ""}`}
+        className={`press ml-1 grid size-10 shrink-0 place-items-center rounded-full transition-colors [@media(hover:hover)]:hover:bg-step-2 ${open ? "bg-step-2" : ""}`}
       >
-        {/* Who is operating the app, left of the picture. Phones keep only the avatar: the pill has no room. */}
-        <span className="hidden flex-col items-end leading-tight sm:flex">
-          <span className="text-[13px] font-semibold whitespace-nowrap text-ink">{publisher.contact}</span>
-          <span className="text-[11.5px] whitespace-nowrap text-gray">
-            {publisher.role}
-            <span className="hidden lg:inline"> · {publisher.name}</span>
-          </span>
-        </span>
         <Avatar size={34} />
       </button>
 
