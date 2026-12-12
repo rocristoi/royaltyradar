@@ -51,7 +51,7 @@ export function UploadForm() {
       {state && !state.ok && <p className="text-sm text-critical">{state.error}</p>}
       {state?.ok && (
         <p className="text-sm text-good">
-          Încărcat: {Object.entries(state.data).map(([k, n]) => `${k} ${n}`).join(" · ")} rânduri.
+          Încărcat: {Object.entries(state.data.counts).map(([k, n]) => `${k} ${n}`).join(" · ")} rânduri.
         </p>
       )}
     </form>

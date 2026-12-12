@@ -1,5 +1,6 @@
 from fastapi.testclient import TestClient
 
+from royaltyradar import api
 from royaltyradar.api import app
 
 client = TestClient(app)
@@ -36,16 +37,54 @@ def test_overview_reports_totals():
 
 
 def test_upload_and_song_detail():
-    assert upload().json()["counts"]["catalog"] == 2
+    body = upload().json()
+    assert body["counts"]["catalog"] == 2
+    assert body["match_stats"]["usage"]["isrc"] == 1
     songs = client.get("/api/songs").json()["songs"]
-    assert songs == [{"song_id": "S1", "title": "Piesa X", "artists": "Ana", "writers": 2}]
+    assert [(s["song_id"], s["title"], s["writers"]) for s in songs] == [("S1", "Piesa X", 2)]
+    assert songs[0]["issues"] >= 1  # Ion Ionescu is missing from the GEMA registration
 
     detail = client.get("/api/songs/S1").json()
     assert len(detail["song"]["writers"]) == 2
+    assert detail["song"]["writers"][0]["share_pct"] == 60
     de = next(t for t in detail["territories"] if t["territory"] == "DE")
-    assert de["streams"] == 1000
-    assert len(de["registrations"]) == 1
+    assert de["streams"] == 1000 and de["usage"][0]["version"] == "Radio Edit"
+    assert len(de["registrations"]) == 1 and de["society"] == "GEMA"
+
+    issues = client.get("/api/issues", params={"song_id": "S1"}).json()["issues"]
+    assert {i["error_type"] for i in issues} == {"wrong_writer", "split_not_100"}  # Ion missing: 60% registered
+    assert all(i["title"] == "Piesa X" and i["evidence"]["writers"] for i in issues)
     client.post("/api/dataset/reset")
+
+
+def test_analysis_is_memoized(monkeypatch):
+    client.post("/api/dataset/reset")
+    calls = []
+    real = api.analyze
+    monkeypatch.setattr(api, "analyze", lambda frames: calls.append(1) or real(frames))
+    for _ in range(3):
+        client.get("/api/overview")
+        client.get("/api/issues")
+    assert len(calls) == 1
+    client.post("/api/dataset/reset")
+
+
+def test_overview_has_headline_matches_and_score():
+    body = client.get("/api/overview").json()
+    assert "€ blocați" in body["headline"]
+    assert body["match_stats"]["usage"]["isrc"] > 0
+    assert body["score"]["planted"] == 40 and body["score"]["text"].endswith("greșeli găsite")
+    assert body["settings"]["rates"]["DE"] > 0
+
+
+def test_matches_lists_title_and_unmatched_links_with_reasons():
+    body = client.get("/api/matches").json()
+    methods = {m["match_method"] for m in body["matches"]}
+    assert "title" in methods and "isrc" not in methods
+    unmatched = [m for m in body["matches"] if m["match_method"] == "none"]
+    assert all(m["match_reason"] for m in unmatched)
+    only_title = client.get("/api/matches", params={"method": "title"}).json()["matches"]
+    assert {m["match_method"] for m in only_title} == {"title"}
 
 
 def test_upload_with_missing_column_is_rejected():

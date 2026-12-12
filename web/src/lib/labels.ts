@@ -35,3 +35,11 @@ export const PENDING_STEPS: Record<string, string> = {
   diagnose: "royaltyradar/diagnose.py · diagnose()",
   totals_by_territory: "royaltyradar/estimate.py · totals_by_territory()",
 };
+
+export const MATCH_METHODS: Record<string, string> = {
+  isrc: "ISRC",
+  iswc: "ISWC",
+  title: "Titlu asemănător",
+  llm: "Decis de Claude",
+  none: "Nepotrivit",
+};

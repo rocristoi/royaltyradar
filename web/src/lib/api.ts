@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { IssueList, Overview, SongDetail, SongSummary } from "./types";
+import type { IssueList, MatchList, Overview, Score, SongDetail, SongSummary } from "./types";
 
 export const API_URL = process.env.RR_API_URL ?? "http://127.0.0.1:8000";
 
@@ -43,6 +43,8 @@ export const api = {
   },
   songs: () => request<{ songs: SongSummary[] }>("/api/songs"),
   song: (id: string) => request<SongDetail>(`/api/songs/${encodeURIComponent(id)}`),
+  matches: (method?: string) => request<MatchList>(`/api/matches${method ? `?method=${encodeURIComponent(method)}` : ""}`),
+  score: () => request<Score>("/api/score"),
 };
 
 /** Await an API call without throwing, so a page can show why it has no data. */

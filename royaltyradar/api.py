@@ -2,13 +2,15 @@
 
     uvicorn royaltyradar.api:app --reload --port 8000
 
-The dataset lives in memory: it starts from RR_DATA_DIR (default data/) and is
-replaced by POST /api/dataset. Steps that are still stubs come back as `pending`.
+The dataset lives in memory: it starts from RR_DATA_DIR (default data/) and is replaced
+by POST /api/dataset. The analysis (matching, which may call Claude, diagnosis, €) runs
+once per dataset and is memoized; pages only read it.
 """
 
 from __future__ import annotations
 
 import os
+import threading
 from dataclasses import asdict
 from pathlib import Path
 
@@ -19,10 +21,11 @@ from pydantic import BaseModel
 from . import __version__
 from .config import settings
 from .diagnose import Issue
-from .loader import SchemaError, load_dir, read_csv
-from .pipeline import analyze
+from .evaluate import score
+from .loader import SchemaError, clean, load_answer_key, load_dir, read_csv, validate
+from .pipeline import Analysis, analyze
 from .resolve import draft_correction
-from .schema import FILES, TERRITORIES, ErrorType
+from .schema import FILES, SOCIETIES, TERRITORIES, ErrorType
 
 DATA_DIR = Path(os.getenv("RR_DATA_DIR", Path(__file__).resolve().parent.parent / "data"))
 
@@ -31,15 +34,29 @@ app = FastAPI(title="Royalty Radar API", version=__version__)
 
 class _Dataset:
     def __init__(self) -> None:
+        self._lock = threading.Lock()
         self.reset()
 
     def reset(self) -> None:
-        self.frames = load_dir(DATA_DIR)
-        self.source = f"{DATA_DIR.name}/"
+        self._set(load_dir(DATA_DIR), f"{DATA_DIR.name}/", load_answer_key(DATA_DIR))
 
     def replace(self, frames: dict[str, pd.DataFrame], source: str) -> None:
-        self.frames = frames
+        self._set(frames, source, None)
+
+    def _set(self, raw: dict[str, pd.DataFrame], source: str, answer_key: pd.DataFrame | None) -> None:
+        self.frames = clean(raw)
+        self.warnings = validate(self.frames)
         self.source = source
+        self.answer_key = answer_key
+        self._analysis: Analysis | None = None
+
+    @property
+    def analysis(self) -> Analysis:
+        """Computed once per dataset (a lock, so parallel page loads don't each call Claude)."""
+        with self._lock:
+            if self._analysis is None:
+                self._analysis = analyze(self.frames)
+            return self._analysis
 
 
 dataset = _Dataset()
@@ -53,35 +70,59 @@ def issue_json(issue: Issue) -> dict:
     error_type = ErrorType(issue.error_type)
     data["error_type"] = error_type.value
     data["severity"] = error_type.severity.name.lower()  # red | orange | yellow
+    data["streams"] = int(issue.streams)
     return data
 
 
-def song_rows(song_id: str) -> pd.DataFrame:
-    catalog = dataset.frames["catalog"]
-    rows = catalog[catalog["song_id"] == song_id]
+def _writer(w: dict) -> dict:
+    return {"writer_name": w["writer_name"], "writer_ipi": w["writer_ipi"], "share_pct": _num(w["share"])}
+
+
+def _num(x) -> float | None:
+    return None if x is None or pd.isna(x) else float(x)
+
+
+def _songs() -> pd.DataFrame:
+    matches = dataset.analysis.matches
+    if matches is not None:
+        return matches.songs
+    from .matching import song_index  # analysis not available yet: index the catalog directly
+
+    return song_index(dataset.frames["catalog"])
+
+
+def song_row(song_id: str) -> pd.Series:
+    songs = _songs()
+    rows = songs[songs["song_id"] == song_id]
     if rows.empty:
         raise HTTPException(404, f"Song {song_id} is not in the catalog.")
-    return rows
+    return rows.iloc[0]
 
 
-def song_json(rows: pd.DataFrame) -> dict:
-    first = rows.iloc[0]
+def song_json(song: pd.Series) -> dict:
     return {
-        "song_id": first["song_id"],
-        "title": first["title"],
-        "artists": first["artists"],
-        "isrc": first["isrc"],
-        "iswc": first["iswc"],
-        "writers": rows[["writer_name", "writer_ipi", "share_pct"]].to_dict("records"),
+        "song_id": song["song_id"],
+        "title": song["title"],
+        "artists": song["artists"],
+        "isrc": song["isrc"],
+        "iswc": song["iswc"],
+        "writers": [_writer(w) for w in song["writers"]],
     }
 
 
-def related(df: pd.DataFrame, code_col: str, code: str, title_col: str, title: str) -> pd.DataFrame:
-    """Rows that belong to a song: same code, or same title ignoring case.
-    TODO: switch to matching.py (fuzzy + LLM tiers) once it is implemented."""
-    same_code = (df[code_col] == code) & (code != "")
-    same_title = df[title_col].str.casefold() == title.casefold()
-    return df[same_code | same_title]
+def candidates_json(candidates: list, titles: dict[str, str]) -> list[dict]:
+    return [{"song_id": sid, "title": titles.get(sid, ""), "score": float(s)} for sid, s in candidates]
+
+
+def works_for(song_id: str, territory: str | None = None) -> pd.DataFrame:
+    regs = dataset.analysis.matches.registrations
+    out = regs[regs["song_id"] == song_id]
+    return out if territory is None else out[out["territory"] == territory]
+
+
+def registration_rows(work: pd.Series) -> list[dict]:
+    return [{"territory": work["territory"], "society": work["society"], "title": work["title"],
+             "iswc": work["iswc"], **_writer(w)} for w in work["writers"]]
 
 
 # ---------- routes ----------
@@ -92,15 +133,32 @@ def health() -> dict:
     return {"ok": True, "version": __version__}
 
 
+def score_json() -> dict | None:
+    if dataset.answer_key is None or dataset.analysis.pending:
+        return None
+    s = score(dataset.analysis.issues, dataset.answer_key)
+    return {"found": s.found, "planted": s.planted, "text": s.text,
+            "by_type": {k: {"found": f, "planted": p} for k, (f, p) in s.by_type.items()},
+            "missed": [list(k) for k in s.missed], "extra": [list(k) for k in s.extra]}
+
+
 @app.get("/api/overview")
 def overview() -> dict:
-    analysis = analyze(dataset.frames)
+    analysis = dataset.analysis
     by_territory = []
     if analysis.by_territory is not None:
-        by_territory = analysis.by_territory.to_dict("records")
+        by_territory = [
+            {"territory": r["territory"], "blocked_eur": float(r["blocked_eur"]), "issues": int(r["issues"]),
+             "songs": int(r["songs"])}
+            for _, r in analysis.by_territory.iterrows()
+        ]
+    matches = analysis.matches
     return {
         "settings": {
             "rate_eur_per_stream": settings.rate_eur_per_stream,
+            "rates": {t: settings.rates.get(t, settings.rate_eur_per_stream) for t in TERRITORIES},
+            "risk_missing_iswc": settings.risk_missing_iswc,
+            "risk_title": settings.risk_title,
             "model": settings.model,
             "fuzzy_high": settings.fuzzy_high,
             "fuzzy_low": settings.fuzzy_low,
@@ -109,20 +167,25 @@ def overview() -> dict:
             "source": dataset.source,
             "counts": {name: len(df) for name, df in dataset.frames.items()},
             "songs": dataset.frames["catalog"]["song_id"].nunique(),
+            "warnings": dataset.warnings,
         },
         "territories": TERRITORIES,
+        "societies": SOCIETIES,
         "pending": analysis.pending,
+        "headline": analysis.headline,
         "total_eur": analysis.total_eur,
         "issue_count": len(analysis.issues),
         "by_territory": by_territory,
+        "match_stats": matches.stats if matches is not None else None,
+        "unmatched_streams": matches.unmatched_streams if matches is not None else 0,
+        "score": score_json(),
     }
 
 
 @app.get("/api/issues")
 def issues(territory: str | None = None, severity: str | None = None, song_id: str | None = None) -> dict:
-    analysis = analyze(dataset.frames)
-    titles = dataset.frames["catalog"].drop_duplicates("song_id").set_index("song_id")["title"]
-    found = [{**issue_json(i), "title": titles.get(i.song_id, "")} for i in analysis.issues]
+    analysis = dataset.analysis
+    found = [issue_json(i) for i in analysis.issues]
     if territory:
         found = [i for i in found if i["territory"] == territory]
     if severity:
@@ -134,35 +197,82 @@ def issues(territory: str | None = None, severity: str | None = None, song_id: s
 
 @app.get("/api/songs")
 def songs() -> dict:
-    catalog = dataset.frames["catalog"]
-    grouped = catalog.groupby("song_id", sort=False).agg(
-        title=("title", "first"), artists=("artists", "first"), writers=("writer_name", "count")
-    )
-    return {"songs": grouped.reset_index().to_dict("records")}
+    eur: dict[str, float] = {}
+    count: dict[str, int] = {}
+    for i in dataset.analysis.issues:
+        eur[i.song_id] = eur.get(i.song_id, 0) + i.blocked_eur
+        count[i.song_id] = count.get(i.song_id, 0) + 1
+    return {
+        "songs": [
+            {"song_id": s["song_id"], "title": s["title"], "artists": s["artists"], "writers": len(s["writers"]),
+             "issues": count.get(s["song_id"], 0), "blocked_eur": round(eur.get(s["song_id"], 0.0), 2)}
+            for _, s in _songs().iterrows()
+        ]
+    }
 
 
 @app.get("/api/songs/{song_id}")
 def song(song_id: str) -> dict:
-    rows = song_rows(song_id)
-    info = song_json(rows)
-    regs = related(dataset.frames["registrations"], "iswc", info["iswc"], "title", info["title"])
-    usage = related(dataset.frames["dsp_usage"], "isrc", info["isrc"], "reported_title", info["title"])
-    streams = (
-        usage.assign(streams=pd.to_numeric(usage["streams"], errors="coerce").fillna(0).astype(int))
-        .groupby("territory")["streams"]
-        .sum()
-    )
-    return {
-        "song": info,
-        "territories": [
-            {
-                "territory": t,
-                "streams": int(streams.get(t, 0)),
-                "registrations": regs[regs["territory"] == t].to_dict("records"),
-            }
-            for t in TERRITORIES
-        ],
-    }
+    info = song_json(song_row(song_id))
+    matches = dataset.analysis.matches
+    usage = matches.usage[matches.usage["song_id"] == song_id] if matches is not None else pd.DataFrame()
+    territories = []
+    for t in TERRITORIES:
+        lines = usage[usage["territory"] == t] if not usage.empty else usage
+        works = works_for(song_id, t) if matches is not None else pd.DataFrame()
+        territories.append({
+            "territory": t,
+            "society": SOCIETIES.get(t, t),
+            "streams": int(lines["streams"].sum()) if not lines.empty else 0,
+            "usage": [
+                {"title": r["title"], "version": r["version"], "dsps": r["dsps"], "streams": int(r["streams"]),
+                 "isrc": r["isrc"], "match_method": r["match_method"], "match_reason": r["match_reason"]}
+                for _, r in lines.iterrows()
+            ],
+            "registrations": [row for _, w in works.iterrows() for row in registration_rows(w)],
+        })
+    return {"song": info, "territories": territories}
+
+
+@app.get("/api/matches")
+def matches(method: str | None = None) -> dict:
+    """Links made by similar titles or by Claude, and lines left unmatched, with the reasons.
+    Code matches (ISRC / ISWC) are counted, not listed: there is nothing to explain."""
+    m = dataset.analysis.matches
+    if m is None:
+        return {"pending": dataset.analysis.pending, "matches": []}
+    titles = dict(zip(m.songs["song_id"], m.songs["title"]))
+    out = []
+    for kind, df in (("usage", m.usage), ("registration", m.registrations)):
+        df = df[~df["match_method"].isin(["isrc", "iswc"])]
+        if method:
+            df = df[df["match_method"] == method]
+        for _, r in df.iterrows():
+            out.append({
+                "kind": kind,
+                "item_id": r["item_id"],
+                "territory": r["territory"],
+                "title": r["title"],
+                "society": r.get("society") if kind == "registration" else None,
+                "streams": int(r["streams"]) if kind == "usage" else None,
+                "song_id": r["song_id"],
+                "song_title": titles.get(r["song_id"]) if r["song_id"] else None,
+                "match_method": r["match_method"],
+                "match_score": float(r["match_score"]),
+                "match_reason": r["match_reason"],
+                "candidates": candidates_json(r["candidates"], titles),
+            })
+    order = {"llm": 0, "none": 1, "title": 2}
+    out.sort(key=lambda x: (order.get(x["match_method"], 3), -(x["streams"] or 0)))
+    return {"pending": None, "stats": m.stats, "matches": out}
+
+
+@app.get("/api/score")
+def score_route() -> dict:
+    result = score_json()
+    if result is None:
+        raise HTTPException(404, "No answer key for the current dataset.")
+    return result
 
 
 @app.post("/api/dataset")
@@ -176,7 +286,14 @@ def upload_dataset(catalog: UploadFile, registrations: UploadFile, dsp_usage: Up
     except (SchemaError, pd.errors.ParserError, UnicodeDecodeError) as e:
         raise HTTPException(422, str(e)) from e
     dataset.replace(frames, "upload")
-    return {"counts": {name: len(df) for name, df in frames.items()}}
+    analysis = dataset.analysis
+    return {
+        "counts": {name: len(df) for name, df in frames.items()},
+        "warnings": dataset.warnings,
+        "match_stats": analysis.matches.stats if analysis.matches is not None else None,
+        "issue_count": len(analysis.issues),
+        "total_eur": analysis.total_eur,
+    }
 
 
 @app.post("/api/dataset/reset")
@@ -191,31 +308,31 @@ class ResolveRequest(BaseModel):
     error_type: ErrorType
 
 
-@app.post("/api/resolve")
-def resolve(req: ResolveRequest) -> dict:
-    analysis = analyze(dataset.frames)
+def find_issue(req: ResolveRequest) -> Issue:
     issue = next(
-        (
-            i
-            for i in analysis.issues
-            if (i.song_id, i.territory, ErrorType(i.error_type)) == (req.song_id, req.territory, req.error_type)
-        ),
+        (i for i in dataset.analysis.issues
+         if (i.song_id, i.territory, ErrorType(i.error_type)) == (req.song_id, req.territory, req.error_type)),
         None,
     )
     if issue is None:
         raise HTTPException(404, "No such issue in the current analysis.")
+    return issue
 
-    info = song_json(song_rows(req.song_id))
-    regs = related(dataset.frames["registrations"], "iswc", info["iswc"], "title", info["title"])
-    regs = regs[regs["territory"] == req.territory]
+
+@app.post("/api/resolve")
+def resolve(req: ResolveRequest) -> dict:
+    issue = find_issue(req)
+    info = song_json(song_row(req.song_id))
+    works = works_for(req.song_id, req.territory)
     registration = None
-    if not regs.empty:
-        registration = {**regs.iloc[0].to_dict(), "writers": regs.to_dict("records")}
-
+    if not works.empty:
+        work = works.iloc[0]
+        registration = {"society": work["society"], "title": work["title"], "iswc": work["iswc"],
+                        "writers": registration_rows(work)}
     try:
         text = draft_correction(issue, info, registration)
     except NotImplementedError as e:
         raise HTTPException(501, "resolve.draft_correction is not implemented yet.") from e
-    except RuntimeError as e:  # llm.complete: the model declined
+    except RuntimeError as e:  # llm: the model declined, or it is unavailable
         raise HTTPException(502, str(e)) from e
     return {"text": text}

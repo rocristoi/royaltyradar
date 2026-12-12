@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 
 import { ApiError, request } from "@/lib/api";
-import type { ErrorType } from "@/lib/types";
+import type { ErrorType, UploadResult } from "@/lib/types";
 
 export type ActionResult<T = undefined> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -27,11 +27,8 @@ export async function resolveIssue(song_id: string, territory: string, error_typ
   );
 }
 
-export async function uploadDataset(_prev: ActionResult<Record<string, number>> | null, form: FormData) {
-  const result = await run(async () => {
-    const res = await request<{ counts: Record<string, number> }>("/api/dataset", { method: "POST", body: form });
-    return res.counts;
-  });
+export async function uploadDataset(_prev: ActionResult<UploadResult> | null, form: FormData) {
+  const result = await run(() => request<UploadResult>("/api/dataset", { method: "POST", body: form }));
   if (result.ok) refresh();
   return result;
 }

@@ -103,7 +103,7 @@ function IssueRow({ issue }: { issue: Issue }) {
 }
 
 function sumShares(rows: Writer[]) {
-  return rows.reduce((sum, r) => sum + (Number.parseFloat(r.share_pct) || 0), 0);
+  return Math.round(rows.reduce((sum, r) => sum + (r.share_pct ?? 0), 0) * 100) / 100;
 }
 
 function WritersTable({ writers }: { writers: Writer[] }) {
@@ -148,7 +148,7 @@ function compare(reg: Registration, catalog: Writer[]) {
   return {
     name: !match || norm(match.writer_name) !== norm(reg.writer_name),
     ipi: !match || match.writer_ipi !== reg.writer_ipi,
-    share: !match || Number.parseFloat(match.share_pct) !== Number.parseFloat(reg.share_pct),
+    share: !match || match.share_pct !== reg.share_pct,
     expected: match,
   };
 }
