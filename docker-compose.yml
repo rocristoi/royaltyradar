@@ -1,0 +1,26 @@
+# Production stack for Coolify: the dashboard is public, the API stays on the internal network.
+services:
+  web:
+    build:
+      context: ./web
+    environment:
+      - RR_API_URL=http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    expose:
+      - "3000"
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - RR_MODEL=${RR_MODEL:-claude-opus-5-5}
+      - RR_OFFLINE=${RR_OFFLINE:-0}
+      - RR_LLM_MATCHING=${RR_LLM_MATCHING:-1}
+    expose:
+      - "8000"
+    restart: unless-stopped
