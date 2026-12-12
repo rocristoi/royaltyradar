@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { resetDataset, uploadDataset } from "@/app/actions";
 import { Globe } from "@/components/globe/Globe";
@@ -157,7 +157,19 @@ export function ImportScreen({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => () => cancelAnimationFrame(raf.current), []);
+  // Next keeps this page mounted but hidden after leaving it (Activity). Hiding ends a running scan, so the
+  // page comes back ready for a new analysis instead of stuck on "Loading the demo data…".
+  const shown = useRef(true);
+  const stopBeam = useRef<() => void>(() => {});
+  useLayoutEffect(() => {
+    shown.current = true;
+    return () => {
+      shown.current = false;
+      stopBeam.current();
+      setScan(0);
+      setAction(null);
+    };
+  }, []);
 
   const n = FILES.filter((f) => picked[f.key]).length;
   const ready = n === 3;
@@ -174,6 +186,10 @@ export function ImportScreen({
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!reduce) window.scrollTo({ top: 0, behavior: "smooth" });
     const beam = new Promise<void>((resolve) => {
+      stopBeam.current = () => {
+        cancelAnimationFrame(raf.current);
+        resolve();
+      };
       if (reduce) return resolve();
       const t0 = performance.now();
       const tick = () => {
@@ -192,8 +208,9 @@ export function ImportScreen({
     } else {
       result = await resetDataset();
     }
+    if (!shown.current) return; // left the page meanwhile: the data is loaded, the other page stays
     if (!result.ok) {
-      cancelAnimationFrame(raf.current);
+      stopBeam.current();
       haptic("warning");
       setScan(0);
       setAction(null);
@@ -201,6 +218,7 @@ export function ImportScreen({
       return;
     }
     await beam;
+    if (!shown.current) return;
     haptic("success");
     go("/map");
   }
