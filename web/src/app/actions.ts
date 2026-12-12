@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 
 import { ApiError, request } from "@/lib/api";
-import type { ErrorType, UploadResult } from "@/lib/types";
+import type { ErrorType, ResolvePreview, UploadResult } from "@/lib/types";
 
 export type ActionResult<T = undefined> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -16,13 +16,13 @@ async function run<T>(fn: () => Promise<T>): Promise<ActionResult<T>> {
   }
 }
 
-/** Step 6 · "Rezolvă": the correction text for one issue, written by Claude via the Python API. */
-export async function resolveIssue(song_id: string, territory: string, error_type: ErrorType) {
+/** Step 6 · "Rezolvă": document kind, recipient and the exact changes (instant; the letter streams separately). */
+export async function previewResolve(song_id: string, territory: string, error_type: ErrorType, lang: string) {
   return run(() =>
-    request<{ text: string }>("/api/resolve", {
+    request<ResolvePreview>("/api/resolve/preview", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ song_id, territory, error_type }),
+      body: JSON.stringify({ song_id, territory, error_type, lang }),
     }),
   );
 }

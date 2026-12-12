@@ -175,3 +175,17 @@ export interface MapGeometry {
   shapes: MapShape[];
   labels: { territory: string; x: number; y: number }[];
 }
+
+export interface ResolveChange {
+  field: string;
+  registered: string;
+  correct: string;
+}
+
+export interface ResolvePreview {
+  kind: string;
+  recipient: string;
+  language: string;
+  society_language: string;
+  changes: ResolveChange[];
+}

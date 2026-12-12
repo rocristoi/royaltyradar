@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
+import DecryptedText from "@/components/reactbits/DecryptedText";
 import { ResolveButton } from "@/components/resolve-button";
 import { ApiDown, Card, Code, PendingNotice, SeverityBadge, Skeleton, Table } from "@/components/ui";
 import { api, attempt } from "@/lib/api";
-import { ERROR_TYPES, formatEur, formatInt, TERRITORY_NAMES } from "@/lib/labels";
+import { ERROR_TYPES, formatEur, formatInt, MATCH_METHODS, TERRITORY_NAMES } from "@/lib/labels";
 import type { Issue, Registration, SongDetail, Writer } from "@/lib/types";
 
 export default function SongPage({ params }: PageProps<"/songs/[id]">) {
@@ -49,7 +50,13 @@ async function Song({ params }: { params: PageProps<"/songs/[id]">["params"] }) 
           ).map(([k, v]) => (
             <div key={k} className="flex gap-2">
               <dt className="text-muted">{k}</dt>
-              <dd className="font-mono">{v || "—"}</dd>
+              <dd className="font-mono">
+                {v ? (
+                  <DecryptedText text={v} animateOn="view" sequential revealDirection="start" speed={35} encryptedClassName="text-muted" />
+                ) : (
+                  "—"
+                )}
+              </dd>
             </div>
           ))}
         </dl>
@@ -166,7 +173,7 @@ function Diff({ off, expected, children }: { off: boolean; expected?: string; ch
 function TerritoryCard({ territory: t, catalog }: { territory: SongDetail["territories"][number]; catalog: Writer[] }) {
   const regs = t.registrations;
   const total = sumShares(regs);
-  const society = regs[0]?.society;
+  const society = regs[0]?.society ?? t.society;
 
   return (
     <Card
@@ -178,6 +185,23 @@ function TerritoryCard({ territory: t, catalog }: { territory: SongDetail["terri
       }
       actions={<span className="tabular text-xs text-muted">{formatInt(t.streams)} ascultări</span>}
     >
+      {t.usage.length > 0 && (
+        <ul className="mb-9 space-y-1.5 text-xs">
+          {t.usage.map((u) => (
+            <li key={`${u.title}-${u.isrc}`} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+              <span>
+                <span className="text-text">„{u.title}”</span>{" "}
+                <span className="text-muted">
+                  · {u.dsps.join(", ")} · legat prin {MATCH_METHODS[u.match_method] ?? u.match_method}
+                </span>
+                {u.match_method === "llm" && <span className="block text-muted">{u.match_reason}</span>}
+              </span>
+              <span className="tabular text-muted">{formatInt(u.streams)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
       {regs.length === 0 ? (
         <p className="text-sm">
           {t.streams > 0 ? (
