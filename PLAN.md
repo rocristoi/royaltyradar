@@ -37,6 +37,11 @@ Done and pushed to `main`: every numbered commit (1–24) plus the deployment.
 - Production: https://kodianu.koders.ro (Coolify at https://kodianu-serv.koders.ro); every push to `main`
   redeploys through a GitHub webhook.
 
+- Redesign (Commits 25–27): eidanu's design system on every screen; React Bits removed. One dot globe in the
+  layout (spin on Import → light DE/TR/FR → unfold into the map on Hartă), installable PWA (manifest, service
+  worker, offline bar, haptics, app badge, Web Share, pull-to-refresh, tab slides). Regenerate the globe with
+  `node web/scripts/build-globe-dots.mjs`.
+
 Open: the backup video and pitch rehearsals (Step 11). After a data or prompt change: `python scripts/warm_cache.py`.
 
 ## Ground rules
@@ -58,7 +63,7 @@ Open: the backup video and pitch rehearsals (Step 11). After a data or prompt ch
 | AI | `anthropic` SDK, Claude Opus 5.5: structured outputs (`messages.parse` + Pydantic) for matching, streaming for corrections |
 | API | FastAPI + uvicorn (`royaltyradar/api.py`); in-memory dataset, memoized analysis |
 | Web | Next.js 16.5 (App Router, `cacheComponents`), React 19.3, Tailwind 4, TypeScript |
-| Animation | React Bits (via `npx shadcn@latest add @react-bits/<Name>-TS-TW`), `motion` |
+| Animation | Canvas dot globe (own code), React `<ViewTransition>`, CSS; loader `ldrs` Grid. React Bits was used until the redesign and removed. |
 | Map | `d3-geo` + `topojson-client` + `world-atlas/countries-110m.json`; paths computed server-side, animated client-side |
 | Tests | pytest + httpx TestClient; `next lint` / `next build` |
 | Later (pitch only) | CWR / DDEX import-export, mentioned as next step, not built |

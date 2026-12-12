@@ -7,8 +7,11 @@ HackStage, 12–13 dec 2026.
 
 - **Motorul (Python):** pandas, **rapidfuzz** pentru titluri similare, **Claude prin API** pentru cazurile
   neclare și corecturi. Expus printr-un API **FastAPI** (`royaltyradar/api.py`).
-- **Interfața (`web/`):** **Next.js 16** (App Router, TypeScript, Tailwind CSS 4), animații din
-  **React Bits** (`web/src/components/reactbits/`, prin shadcn CLI), hartă cu **d3-geo** + world-atlas.
+- **Interfața (`web/`):** **Next.js 16** (App Router, TypeScript, Tailwind CSS 4), sistemul de design al
+  echipei (negru, alb-os, portocaliu doar pentru bani; Archivo variabil). Un singur glob din puncte
+  (`web/src/components/globe/`, generat din world-atlas cu `web/scripts/build-globe-dots.mjs`) se rotește
+  pe Import și se desface în harta Europei. Se instalează ca aplicație (**PWA**: manifest, service worker,
+  offline, haptice, badge cu numărul de probleme, Web Share pentru corecturi).
   Paginile citesc API-ul pe server; încărcarea CSV-urilor trece prin Server Actions, iar scrisoarea de
   la „Rezolvă” vine în flux printr-un Route Handler, deci API-ul Python nu e expus browserului.
 
@@ -94,11 +97,11 @@ Documentație cerută de regulament.
 - Toate prompturile sunt în `royaltyradar/prompts.py`.
 
 **AI în construcție:** codul a fost scris cu **Claude Code**: scheletul, motorul Python (normalizare,
-potrivire, diagnostic, estimare, evaluare), API-ul și interfața Next.js. Componentele animate vin din
-**React Bits** (open source), instalate cu shadcn CLI și păstrate cum sunt publicate.
+potrivire, diagnostic, estimare, evaluare), API-ul și interfața Next.js, pe ecranele și tokenii de design
+ai echipei.
 
 **Biblioteci:** pandas, rapidfuzz, anthropic, FastAPI, uvicorn, pydantic, python-dotenv, pytest ·
-Next.js, React, Tailwind CSS, motion, gsap, d3-geo, topojson-client, world-atlas.
+Next.js, React, Tailwind CSS, ldrs (loader), d3-geo, topojson-client, world-atlas, country-flag-icons.
 
 **Date:** sintetice: catalogul echipei (nume fictive, generat cu Claude) și fișierele construite din el de
 `scripts/team_data/build.py`, cu greșeli plantate intenționat și o cheie

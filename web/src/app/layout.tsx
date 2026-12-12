@@ -6,6 +6,7 @@ import { MobileBar, TabBar, TopNav } from "@/components/chrome/app-chrome";
 import { GlobeFeed } from "@/components/globe/globe-feed";
 import { GlobeStage } from "@/components/globe/globe-stage";
 import { AppBadge, OfflineBar, ServiceWorker } from "@/components/native-layer";
+import { PullToRefresh } from "@/components/pull-to-refresh";
 import { api, attempt } from "@/lib/api";
 
 import "./globals.css";
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </div>
         <TabBar />
         <OfflineBar />
+        <PullToRefresh />
         <ServiceWorker />
       </body>
     </html>
