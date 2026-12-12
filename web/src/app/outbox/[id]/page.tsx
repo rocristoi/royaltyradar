@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
+import { Chevron } from "@/components/chevron";
 import { LiveStatus } from "@/components/outbox/outbox-list";
 import { ApiDown, Fallback } from "@/components/ui";
 import { ApiError, request } from "@/lib/api";
@@ -52,7 +53,8 @@ async function Message({ params }: { params: PageProps<"/outbox/[id]">["params"]
   return (
     <>
       <Link href="/outbox" className="btn-text">
-        ← {t("back")}
+        <Chevron dir="left" />
+        {t("back")}
       </Link>
       <div className="mt-4 mb-6">
         <LiveStatus initial={m} />
