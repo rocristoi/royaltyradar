@@ -7,6 +7,7 @@ export const NAV = [
   { href: "/", label: "Harta", step: "①" },
   { href: "/issues", label: "Top probleme", step: "②" },
   { href: "/songs", label: "Piese", step: "③" },
+  { href: "/matches", label: "Potriviri AI", step: "" },
   { href: "/import", label: "Import date", step: "" },
 ] as const;
 
