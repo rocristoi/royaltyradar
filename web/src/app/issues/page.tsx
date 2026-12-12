@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { TopIssues } from "@/components/top-issues";
 import { ApiDown, Card, PageHeader, PendingNotice, SeverityBadge, SeverityIcon, Skeleton, Table } from "@/components/ui";
 import { api, attempt } from "@/lib/api";
 import { ERROR_TYPES, formatEur, formatInt, SEVERITY, TERRITORY_NAMES } from "@/lib/labels";
@@ -16,7 +17,7 @@ export default function IssuesPage({ searchParams }: PageProps<"/issues">) {
     <>
       <PageHeader
         title="Top probleme"
-        description="Fiecare problemă: o piesă, o țară, un tip de greșeală. Sortate după banii blocați."
+        description="Fiecare problemă: o piesă, o țară, un tip de greșeală, cu cauza în cuvinte simple. Sortate după câți bani aduce rezolvarea."
       />
       <Suspense fallback={<Skeleton className="h-96" />}>
         <Issues searchParams={searchParams} />
@@ -51,10 +52,17 @@ async function Issues({ searchParams }: { searchParams: PageProps<"/issues">["se
         />
       </div>
 
+      {list.issues.length > 0 && (
+        <section aria-label="Top 10 după bani">
+          <h2 className="mb-3 text-sm font-medium">Top {Math.min(10, list.issues.length)} după bani</h2>
+          <TopIssues key={`${filters.territory ?? ""}-${filters.severity ?? ""}`} issues={list.issues} />
+        </section>
+      )}
+
       <Card
         title={
           <span className="tabular">
-            {formatInt(list.issues.length)} probleme · {formatEur(total)}
+            Toate · {formatInt(list.issues.length)} probleme · {formatEur(total)}
           </span>
         }
       >
