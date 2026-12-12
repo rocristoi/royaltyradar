@@ -34,3 +34,30 @@ def match_prompt(items: list[dict]) -> str:
         "Decide each item. Answer with one decision per item_id.\n\n"
         + json.dumps(items, ensure_ascii=False, indent=1, sort_keys=True)
     )
+
+
+LANGUAGES = {"ro": "Romanian", "en": "English", "de": "German", "fr": "French", "tr": "Turkish"}
+
+RESOLVE_SYSTEM = """\
+You write correction and registration requests from a music publisher to a collecting
+society (UCMR-ADA, GEMA, MESAM, SACEM). The request must be ready to send after the
+publisher fills in its own name and signature.
+
+Use ONLY the facts you are given. Never invent or change codes (ISWC, ISRC, IPI), names,
+percentages, numbers or dates. Write the requested changes exactly as listed.
+
+Format: plain text, no Markdown. The first line is "Subject: ..." translated into the
+requested language. Then: a short opening that identifies the work; the identifiers (title,
+ISWC, ISRC, writers with IPI and shares); the requested changes as a dash list; a request
+to release or redistribute the royalties withheld for this work in this territory; a polite
+closing with three placeholders in square brackets, translated into the requested language:
+publisher name, contact person, date (in Romanian: [Numele editurii], [Persoana de contact],
+[Data]). Write numbers the way the requested language writes them. At most 220 words.
+"""
+
+
+def resolve_prompt(facts: dict, language: str) -> str:
+    return (
+        f"Write the request in {LANGUAGES.get(language, 'Romanian')}.\n\n"
+        + json.dumps(facts, ensure_ascii=False, indent=1, sort_keys=True)
+    )

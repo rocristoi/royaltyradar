@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pandas as pd
 from fastapi import FastAPI, HTTPException, UploadFile
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from . import __version__
@@ -24,7 +25,7 @@ from .diagnose import Issue
 from .evaluate import score
 from .loader import SchemaError, clean, load_answer_key, load_dir, read_csv, validate
 from .pipeline import Analysis, analyze
-from .resolve import draft_correction
+from .resolve import SOCIETY_LANGUAGE, draft_correction, plan, stream_correction
 from .schema import FILES, SOCIETIES, TERRITORIES, ErrorType
 
 DATA_DIR = Path(os.getenv("RR_DATA_DIR", Path(__file__).resolve().parent.parent / "data"))
@@ -306,6 +307,7 @@ class ResolveRequest(BaseModel):
     song_id: str
     territory: str
     error_type: ErrorType
+    lang: str = "ro"  # ro, or the society's language (de / fr / tr), or en
 
 
 def find_issue(req: ResolveRequest) -> Issue:
@@ -319,8 +321,7 @@ def find_issue(req: ResolveRequest) -> Issue:
     return issue
 
 
-@app.post("/api/resolve")
-def resolve(req: ResolveRequest) -> dict:
+def resolve_context(req: ResolveRequest) -> tuple[Issue, dict, dict | None]:
     issue = find_issue(req)
     info = song_json(song_row(req.song_id))
     works = works_for(req.song_id, req.territory)
@@ -329,10 +330,29 @@ def resolve(req: ResolveRequest) -> dict:
         work = works.iloc[0]
         registration = {"society": work["society"], "title": work["title"], "iswc": work["iswc"],
                         "writers": registration_rows(work)}
-    try:
-        text = draft_correction(issue, info, registration)
-    except NotImplementedError as e:
-        raise HTTPException(501, "resolve.draft_correction is not implemented yet.") from e
-    except RuntimeError as e:  # llm: the model declined, or it is unavailable
-        raise HTTPException(502, str(e)) from e
-    return {"text": text}
+    return issue, info, registration
+
+
+@app.post("/api/resolve/preview")
+def resolve_preview(req: ResolveRequest) -> dict:
+    """The document kind, recipient and exact changes: instant, no LLM. The letter streams separately."""
+    issue, info, _ = resolve_context(req)
+    out = plan(issue, info, req.lang).to_json()
+    out["society_language"] = SOCIETY_LANGUAGE.get(req.territory, "en")
+    return out
+
+
+@app.post("/api/resolve")
+def resolve(req: ResolveRequest) -> dict:
+    issue, info, registration = resolve_context(req)
+    correction = draft_correction(issue, info, registration, req.lang)
+    out = correction.to_json()
+    out["text"] = (f"{correction.subject}\n\n" if correction.subject else "") + correction.body
+    return out
+
+
+@app.post("/api/resolve/stream")
+def resolve_stream(req: ResolveRequest) -> StreamingResponse:
+    issue, info, registration = resolve_context(req)
+    return StreamingResponse(stream_correction(issue, info, registration, req.lang),
+                             media_type="text/plain; charset=utf-8")
