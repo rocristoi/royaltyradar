@@ -1,196 +1,161 @@
 song_id,title,artists,isrc,iswc,writer_name,writer_ipi,share_pct
-S001,Inima mea,Ana Ilie,RO-RR1-26-00001,T-413.164.752-1,Ana Ilie,03746317213,100
-S002,Dor de tine,Vlad Stan,RO-RR1-26-00002,T-419.283.276-4,Vlad Stan,09697354961,70
-S002,Dor de tine,Vlad Stan,RO-RR1-26-00002,T-419.283.276-4,Robert Dinu,01127978094,30
-S003,Nopțile albe,Ioana Mihai,RO-RR1-26-00003,T-835.030.564-4,Ioana Mihai,02181241943,70
-S003,Nopțile albe,Ioana Mihai,RO-RR1-26-00003,T-835.030.564-4,Cristina Nistor,07887950851,30
-S004,Lumina de pe cer,Andrei Radu,RO-RR1-26-00004,T-376.724.238-8,Andrei Radu,01958682846,100
-S005,Acasă,Delia Cristea,RO-RR1-26-00005,T-965.328.710-4,Delia Cristea,04163119785,50
-S005,Acasă,Delia Cristea,RO-RR1-26-00005,T-965.328.710-4,Oana Vasilescu,03303082117,25
-S005,Acasă,Delia Cristea,RO-RR1-26-00005,T-965.328.710-4,Tudor Munteanu,05710360983,25
-S006,Până la soare,Mihai Ene,RO-RR1-26-00006,T-691.669.784-5,Mihai Ene,09963334018,30
-S006,Până la soare,Mihai Ene,RO-RR1-26-00006,T-691.669.784-5,Delia Cristea,04163119785,30
-S006,Până la soare,Mihai Ene,RO-RR1-26-00006,T-691.669.784-5,Cristina Nistor,07887950851,20
-S006,Până la soare,Mihai Ene,RO-RR1-26-00006,T-691.669.784-5,Alexandra Neagu,02812140441,20
-S007,Fată dragă,Alexandra Neagu,RO-RR1-26-00007,T-184.514.627-0,Alexandra Neagu,02812140441,30
-S007,Fată dragă,Alexandra Neagu,RO-RR1-26-00007,T-184.514.627-0,Bianca Stanciu,03479708607,30
-S007,Fată dragă,Alexandra Neagu,RO-RR1-26-00007,T-184.514.627-0,Ana Ilie,03746317213,20
-S007,Fată dragă,Alexandra Neagu,RO-RR1-26-00007,T-184.514.627-0,Marius Pătrașcu,04466589567,20
-S008,Ploaie de vară,Robert Dinu,RO-RR1-26-00008,T-828.148.932-4,Robert Dinu,01127978094,100
-S009,Visul nostru,Irina Toma,RO-RR1-26-00009,T-809.570.154-4,Irina Toma,01939042955,70
-S009,Visul nostru,Irina Toma,RO-RR1-26-00009,T-809.570.154-4,Mihai Ene,09963334018,30
-S010,Străzi pustii,Carla Matei,RO-RR1-26-00010,T-117.182.278-3,Carla Matei,09703905715,70
-S010,Străzi pustii,Carla Matei,RO-RR1-26-00010,T-117.182.278-3,Robert Dinu,01127978094,30
-S011,Cerul din ochii tăi,Sorin Lupu,RO-RR1-26-00011,T-638.346.578-8,Sorin Lupu,07635473142,70
-S011,Cerul din ochii tăi,Sorin Lupu,RO-RR1-26-00011,T-638.346.578-8,Laura Constantin,02445662585,30
-S012,Pași pe nisip,Elena Badea,RO-RR1-26-00012,T-150.983.930-3,Elena Badea,06241752544,50
-S012,Pași pe nisip,Elena Badea,RO-RR1-26-00012,T-150.983.930-3,Robert Dinu,01127978094,50
-S013,Marea neagră,Ana Ilie,RO-RR1-26-00013,T-310.518.347-5,Ana Ilie,03746317213,100
-S014,Doar o noapte,Vlad Stan,RO-RR1-26-00014,T-997.376.311-0,Vlad Stan,09697354961,70
-S014,Doar o noapte,Vlad Stan,RO-RR1-26-00014,T-997.376.311-0,Mihai Ene,09963334018,30
-S015,Țară dragă,Ioana Mihai,RO-RR1-26-00015,T-701.065.133-9,Ioana Mihai,02181241943,50
-S015,Țară dragă,Ioana Mihai,RO-RR1-26-00015,T-701.065.133-9,Ștefan Popescu,07825844140,25
-S015,Țară dragă,Ioana Mihai,RO-RR1-26-00015,T-701.065.133-9,Bogdan Georgescu,08293453178,25
-S016,Fluturi,Andrei Radu,RO-RR1-26-00016,T-624.731.781-4,Andrei Radu,01958682846,50
-S016,Fluturi,Andrei Radu,RO-RR1-26-00016,T-624.731.781-4,Răzvan Stoica,06756332150,50
-S017,Dansează cu mine,Delia Cristea,RO-RR1-26-00017,T-132.677.360-4,Delia Cristea,04163119785,100
-S018,Inimă de gheață,Mihai Ene,RO-RR1-26-00018,T-474.687.234-1,Mihai Ene,09963334018,60
-S018,Inimă de gheață,Mihai Ene,RO-RR1-26-00018,T-474.687.234-1,Ana Ilie,03746317213,40
-S019,Noaptea târziu,Alexandra Neagu,RO-RR1-26-00019,T-805.009.788-3,Alexandra Neagu,02812140441,70
-S019,Noaptea târziu,Alexandra Neagu,RO-RR1-26-00019,T-805.009.788-3,Vlad Stan,09697354961,30
-S020,Ultimul tren,Robert Dinu,RO-RR1-26-00020,T-219.136.193-3,Robert Dinu,01127978094,50
-S020,Ultimul tren,Robert Dinu,RO-RR1-26-00020,T-219.136.193-3,Laura Constantin,02445662585,50
-S021,Luna plină,Irina Toma,RO-RR1-26-00021,T-699.854.353-1,Irina Toma,01939042955,40
-S021,Luna plină,Irina Toma,RO-RR1-26-00021,T-699.854.353-1,Vlad Stan,09697354961,30
-S021,Luna plină,Irina Toma,RO-RR1-26-00021,T-699.854.353-1,Raluca Sandu,08934927891,30
-S022,Sărut de foc,Carla Matei,RO-RR1-26-00022,T-475.107.991-4,Carla Matei,09703905715,70
-S022,Sărut de foc,Carla Matei,RO-RR1-26-00022,T-475.107.991-4,Delia Cristea,04163119785,30
-S023,Zâmbește,Sorin Lupu,RO-RR1-26-00023,T-842.513.542-1,Sorin Lupu,07635473142,100
-S024,Drumul spre casă,Elena Badea,RO-RR1-26-00024,T-498.084.124-0,Elena Badea,06241752544,70
-S024,Drumul spre casă,Elena Badea,RO-RR1-26-00024,T-498.084.124-0,Gabriela Florea,05693307665,30
-S025,Totul pentru tine,Ana Ilie,RO-RR1-26-00025,T-824.493.534-9,Ana Ilie,03746317213,70
-S025,Totul pentru tine,Ana Ilie,RO-RR1-26-00025,T-824.493.534-9,Delia Cristea,04163119785,30
-S026,Aripi,Vlad Stan,RO-RR1-26-00026,T-164.005.242-0,Vlad Stan,09697354961,40
-S026,Aripi,Vlad Stan,RO-RR1-26-00026,T-164.005.242-0,Carla Matei,09703905715,30
-S026,Aripi,Vlad Stan,RO-RR1-26-00026,T-164.005.242-0,Florin Țurcanu,04026113008,30
-S027,Copilăria,Ioana Mihai,RO-RR1-26-00027,T-801.128.059-5,Ioana Mihai,02181241943,50
-S027,Copilăria,Ioana Mihai,RO-RR1-26-00027,T-801.128.059-5,Gabriela Florea,05693307665,25
-S027,Copilăria,Ioana Mihai,RO-RR1-26-00027,T-801.128.059-5,Adrian Zamfir,08429141456,25
-S028,Răsărit,Andrei Radu,RO-RR1-26-00028,T-450.533.158-7,Andrei Radu,01958682846,40
-S028,Răsărit,Andrei Radu,RO-RR1-26-00028,T-450.533.158-7,Bogdan Georgescu,08293453178,30
-S028,Răsărit,Andrei Radu,RO-RR1-26-00028,T-450.533.158-7,Mihai Ene,09963334018,30
-S029,Vântul de est,Delia Cristea,RO-RR1-26-00029,T-322.602.563-0,Delia Cristea,04163119785,25
-S029,Vântul de est,Delia Cristea,RO-RR1-26-00029,T-322.602.563-0,Bogdan Georgescu,08293453178,25
-S029,Vântul de est,Delia Cristea,RO-RR1-26-00029,T-322.602.563-0,Raluca Sandu,08934927891,25
-S029,Vântul de est,Delia Cristea,RO-RR1-26-00029,T-322.602.563-0,Oana Vasilescu,03303082117,25
-S030,Mii de stele,Mihai Ene,RO-RR1-26-00030,T-160.733.754-0,Mihai Ene,09963334018,70
-S030,Mii de stele,Mihai Ene,RO-RR1-26-00030,T-160.733.754-0,Teodora Barbu,07665963761,30
-S031,Lacrimi de înger,Alexandra Neagu,RO-RR1-26-00031,T-365.414.586-9,Alexandra Neagu,02812140441,30
-S031,Lacrimi de înger,Alexandra Neagu,RO-RR1-26-00031,T-365.414.586-9,Bianca Stanciu,03479708607,30
-S031,Lacrimi de înger,Alexandra Neagu,RO-RR1-26-00031,T-365.414.586-9,Irina Toma,01939042955,20
-S031,Lacrimi de înger,Alexandra Neagu,RO-RR1-26-00031,T-365.414.586-9,Ana Ilie,03746317213,20
-S032,Amintiri,Robert Dinu,RO-RR1-26-00032,T-014.294.019-1,Robert Dinu,01127978094,50
-S032,Amintiri,Robert Dinu,RO-RR1-26-00032,T-014.294.019-1,Silviu Moldovan,08995970241,25
-S032,Amintiri,Robert Dinu,RO-RR1-26-00032,T-014.294.019-1,Gabriela Florea,05693307665,25
-S033,Tu și eu,Irina Toma,RO-RR1-26-00033,T-698.169.340-0,Irina Toma,01939042955,60
-S033,Tu și eu,Irina Toma,RO-RR1-26-00033,T-698.169.340-0,Oana Vasilescu,03303082117,40
-S034,Vara noastră,Carla Matei,RO-RR1-26-00034,T-356.159.514-4,Carla Matei,09703905715,34
-S034,Vara noastră,Carla Matei,RO-RR1-26-00034,T-356.159.514-4,Ana Ilie,03746317213,33
-S034,Vara noastră,Carla Matei,RO-RR1-26-00034,T-356.159.514-4,Laura Constantin,02445662585,33
-S035,În ritmul tău,Sorin Lupu,RO-RR1-26-00035,T-648.236.629-7,Sorin Lupu,07635473142,50
-S035,În ritmul tău,Sorin Lupu,RO-RR1-26-00035,T-648.236.629-7,Marius Pătrașcu,04466589567,25
-S035,În ritmul tău,Sorin Lupu,RO-RR1-26-00035,T-648.236.629-7,Bogdan Georgescu,08293453178,25
-S036,Nu pleca,Elena Badea,RO-RR1-26-00036,T-443.699.577-9,Elena Badea,06241752544,40
-S036,Nu pleca,Elena Badea,RO-RR1-26-00036,T-443.699.577-9,Cătălin Dumitrescu,04460967357,30
-S036,Nu pleca,Elena Badea,RO-RR1-26-00036,T-443.699.577-9,Gabriela Florea,05693307665,30
-S037,Orașul meu,Ana Ilie,RO-RR1-26-00037,T-721.489.513-5,Ana Ilie,03746317213,70
-S037,Orașul meu,Ana Ilie,RO-RR1-26-00037,T-721.489.513-5,Robert Dinu,01127978094,30
-S038,Clipa,Vlad Stan,RO-RR1-26-00038,T-200.379.176-1,Vlad Stan,09697354961,40
-S038,Clipa,Vlad Stan,RO-RR1-26-00038,T-200.379.176-1,Irina Toma,01939042955,30
-S038,Clipa,Vlad Stan,RO-RR1-26-00038,T-200.379.176-1,Teodora Barbu,07665963761,30
-S039,Focul din noi,Ioana Mihai,RO-RR1-26-00039,T-676.320.163-3,Ioana Mihai,02181241943,30
-S039,Focul din noi,Ioana Mihai,RO-RR1-26-00039,T-676.320.163-3,Tudor Munteanu,05710360983,30
-S039,Focul din noi,Ioana Mihai,RO-RR1-26-00039,T-676.320.163-3,Robert Dinu,01127978094,20
-S039,Focul din noi,Ioana Mihai,RO-RR1-26-00039,T-676.320.163-3,Adrian Zamfir,08429141456,20
-S040,Femeia mea,Andrei Radu,RO-RR1-26-00040,T-708.317.278-3,Andrei Radu,01958682846,70
-S040,Femeia mea,Andrei Radu,RO-RR1-26-00040,T-708.317.278-3,Adrian Zamfir,08429141456,30
-S041,Petale,Delia Cristea,RO-RR1-26-00041,T-986.872.774-4,Delia Cristea,04163119785,40
-S041,Petale,Delia Cristea,RO-RR1-26-00041,T-986.872.774-4,Raluca Sandu,08934927891,20
-S041,Petale,Delia Cristea,RO-RR1-26-00041,T-986.872.774-4,Elena Badea,06241752544,20
-S041,Petale,Delia Cristea,RO-RR1-26-00041,T-986.872.774-4,Dragoș Ilinca,02625792787,20
-S042,Orizont,Mihai Ene,RO-RR1-26-00042,T-873.471.434-7,Mihai Ene,09963334018,50
-S042,Orizont,Mihai Ene,RO-RR1-26-00042,T-873.471.434-7,Silviu Moldovan,08995970241,25
-S042,Orizont,Mihai Ene,RO-RR1-26-00042,T-873.471.434-7,Cristina Nistor,07887950851,25
-S043,Cântec de leagăn,Alexandra Neagu,RO-RR1-26-00043,T-122.362.316-9,Alexandra Neagu,02812140441,70
-S043,Cântec de leagăn,Alexandra Neagu,RO-RR1-26-00043,T-122.362.316-9,Florin Țurcanu,04026113008,30
-S044,Toamna,Robert Dinu,RO-RR1-26-00044,T-603.669.096-0,Robert Dinu,01127978094,60
-S044,Toamna,Robert Dinu,RO-RR1-26-00044,T-603.669.096-0,Gabriela Florea,05693307665,40
-S045,Dragostea din tei,Irina Toma,RO-RR1-26-00045,T-668.893.734-7,Irina Toma,01939042955,60
-S045,Dragostea din tei,Irina Toma,RO-RR1-26-00045,T-668.893.734-7,Ștefan Popescu,07825844140,40
-S046,Valuri,Carla Matei,RO-RR1-26-00046,T-562.729.806-6,Carla Matei,09703905715,60
-S046,Valuri,Carla Matei,RO-RR1-26-00046,T-562.729.806-6,Ana Ilie,03746317213,40
-S047,Lumea mea,Sorin Lupu,RO-RR1-26-00047,T-627.204.653-3,Sorin Lupu,07635473142,40
-S047,Lumea mea,Sorin Lupu,RO-RR1-26-00047,T-627.204.653-3,Marius Pătrașcu,04466589567,30
-S047,Lumea mea,Sorin Lupu,RO-RR1-26-00047,T-627.204.653-3,Ana Ilie,03746317213,30
-S048,Taina,Elena Badea,RO-RR1-26-00048,T-464.170.805-9,Elena Badea,06241752544,60
-S048,Taina,Elena Badea,RO-RR1-26-00048,T-464.170.805-9,Sorin Lupu,07635473142,40
-S049,Iarna albă,Ana Ilie,RO-RR1-26-00049,T-003.309.232-2,Ana Ilie,03746317213,70
-S049,Iarna albă,Ana Ilie,RO-RR1-26-00049,T-003.309.232-2,Andrei Radu,01958682846,30
-S050,Baladă pentru tine,Vlad Stan,RO-RR1-26-00050,T-374.529.912-3,Vlad Stan,09697354961,70
-S050,Baladă pentru tine,Vlad Stan,RO-RR1-26-00050,T-374.529.912-3,Delia Cristea,04163119785,30
-S051,Ochii tăi verzi,Ioana Mihai,RO-RR1-26-00051,T-966.319.314-6,Ioana Mihai,02181241943,40
-S051,Ochii tăi verzi,Ioana Mihai,RO-RR1-26-00051,T-966.319.314-6,Delia Cristea,04163119785,20
-S051,Ochii tăi verzi,Ioana Mihai,RO-RR1-26-00051,T-966.319.314-6,Tudor Munteanu,05710360983,20
-S051,Ochii tăi verzi,Ioana Mihai,RO-RR1-26-00051,T-966.319.314-6,Ana Ilie,03746317213,20
-S052,Stele căzătoare,Andrei Radu,RO-RR1-26-00052,T-058.651.850-6,Andrei Radu,01958682846,30
-S052,Stele căzătoare,Andrei Radu,RO-RR1-26-00052,T-058.651.850-6,Raluca Sandu,08934927891,30
-S052,Stele căzătoare,Andrei Radu,RO-RR1-26-00052,T-058.651.850-6,Teodora Barbu,07665963761,20
-S052,Stele căzătoare,Andrei Radu,RO-RR1-26-00052,T-058.651.850-6,Delia Cristea,04163119785,20
-S053,Mâine,Delia Cristea,RO-RR1-26-00053,T-572.628.498-0,Delia Cristea,04163119785,40
-S053,Mâine,Delia Cristea,RO-RR1-26-00053,T-572.628.498-0,Silviu Moldovan,08995970241,20
-S053,Mâine,Delia Cristea,RO-RR1-26-00053,T-572.628.498-0,Ionuț Marinescu,01667779376,20
-S053,Mâine,Delia Cristea,RO-RR1-26-00053,T-572.628.498-0,Andrei Radu,01958682846,20
-S054,Prima iubire,Mihai Ene,RO-RR1-26-00054,T-945.314.737-0,Mihai Ene,09963334018,34
-S054,Prima iubire,Mihai Ene,RO-RR1-26-00054,T-945.314.737-0,Răzvan Stoica,06756332150,33
-S054,Prima iubire,Mihai Ene,RO-RR1-26-00054,T-945.314.737-0,Bogdan Georgescu,08293453178,33
-S055,Fără tine,Alexandra Neagu,RO-RR1-26-00055,T-075.273.545-3,Alexandra Neagu,02812140441,50
-S055,Fără tine,Alexandra Neagu,RO-RR1-26-00055,T-075.273.545-3,Marius Pătrașcu,04466589567,25
-S055,Fără tine,Alexandra Neagu,RO-RR1-26-00055,T-075.273.545-3,Cătălin Dumitrescu,04460967357,25
-S056,Zori de zi,Robert Dinu,RO-RR1-26-00056,T-480.831.367-6,Robert Dinu,01127978094,70
-S056,Zori de zi,Robert Dinu,RO-RR1-26-00056,T-480.831.367-6,Raluca Sandu,08934927891,30
-S057,Cerul meu,Irina Toma,RO-RR1-26-00057,T-770.143.634-6,Irina Toma,01939042955,50
-S057,Cerul meu,Irina Toma,RO-RR1-26-00057,T-770.143.634-6,Robert Dinu,01127978094,25
-S057,Cerul meu,Irina Toma,RO-RR1-26-00057,T-770.143.634-6,Adrian Zamfir,08429141456,25
-S058,Inima nebună,Carla Matei,RO-RR1-26-00058,T-856.855.744-1,Carla Matei,09703905715,34
-S058,Inima nebună,Carla Matei,RO-RR1-26-00058,T-856.855.744-1,Ștefan Popescu,07825844140,33
-S058,Inima nebună,Carla Matei,RO-RR1-26-00058,T-856.855.744-1,Ionuț Marinescu,01667779376,33
-S059,Sub pod,Sorin Lupu,RO-RR1-26-00059,T-351.823.374-0,Sorin Lupu,07635473142,70
-S059,Sub pod,Sorin Lupu,RO-RR1-26-00059,T-351.823.374-0,Andrei Radu,01958682846,30
-S060,Noi doi,Elena Badea,RO-RR1-26-00060,T-413.435.240-3,Elena Badea,06241752544,34
-S060,Noi doi,Elena Badea,RO-RR1-26-00060,T-413.435.240-3,Dragoș Ilinca,02625792787,33
-S060,Noi doi,Elena Badea,RO-RR1-26-00060,T-413.435.240-3,Laura Constantin,02445662585,33
-S061,Zbor,Ana Ilie,RO-RR1-26-00061,T-084.271.094-6,Ana Ilie,03746317213,40
-S061,Zbor,Ana Ilie,RO-RR1-26-00061,T-084.271.094-6,Mihai Ene,09963334018,30
-S061,Zbor,Ana Ilie,RO-RR1-26-00061,T-084.271.094-6,Carla Matei,09703905715,30
-S062,Ce frumoasă ești,Vlad Stan,RO-RR1-26-00062,T-204.711.671-1,Vlad Stan,09697354961,60
-S062,Ce frumoasă ești,Vlad Stan,RO-RR1-26-00062,T-204.711.671-1,Răzvan Stoica,06756332150,40
-S063,Ritmul nopții,Ioana Mihai,RO-RR1-26-00063,T-294.131.869-3,Ioana Mihai,02181241943,40
-S063,Ritmul nopții,Ioana Mihai,RO-RR1-26-00063,T-294.131.869-3,Marius Pătrașcu,04466589567,30
-S063,Ritmul nopții,Ioana Mihai,RO-RR1-26-00063,T-294.131.869-3,Vlad Stan,09697354961,30
-S064,București,Andrei Radu,RO-RR1-26-00064,T-677.496.499-0,Andrei Radu,01958682846,34
-S064,București,Andrei Radu,RO-RR1-26-00064,T-677.496.499-0,Raluca Sandu,08934927891,33
-S064,București,Andrei Radu,RO-RR1-26-00064,T-677.496.499-0,Irina Toma,01939042955,33
-S065,Viața mea,Delia Cristea,RO-RR1-26-00065,T-334.123.281-1,Delia Cristea,04163119785,100
-S066,Cafea și ploaie,Mihai Ene,RO-RR1-26-00066,T-974.034.471-8,Mihai Ene,09963334018,60
-S066,Cafea și ploaie,Mihai Ene,RO-RR1-26-00066,T-974.034.471-8,Bogdan Georgescu,08293453178,40
-S067,Lumini de oraș,Alexandra Neagu,RO-RR1-26-00067,T-936.183.242-0,Alexandra Neagu,02812140441,34
-S067,Lumini de oraș,Alexandra Neagu,RO-RR1-26-00067,T-936.183.242-0,Carla Matei,09703905715,33
-S067,Lumini de oraș,Alexandra Neagu,RO-RR1-26-00067,T-936.183.242-0,Teodora Barbu,07665963761,33
-S068,Șoapte,Robert Dinu,RO-RR1-26-00068,T-499.471.746-2,Robert Dinu,01127978094,100
-S069,Mereu,Irina Toma,RO-RR1-26-00069,T-190.659.401-0,Irina Toma,01939042955,40
-S069,Mereu,Irina Toma,RO-RR1-26-00069,T-190.659.401-0,Laura Constantin,02445662585,20
-S069,Mereu,Irina Toma,RO-RR1-26-00069,T-190.659.401-0,Gabriela Florea,05693307665,20
-S069,Mereu,Irina Toma,RO-RR1-26-00069,T-190.659.401-0,Ionuț Marinescu,01667779376,20
-S070,Iubire fără sfârșit,Carla Matei,RO-RR1-26-00070,T-904.902.787-6,Carla Matei,09703905715,70
-S070,Iubire fără sfârșit,Carla Matei,RO-RR1-26-00070,T-904.902.787-6,Marius Pătrașcu,04466589567,30
-S071,Furtuna,Sorin Lupu,RO-RR1-26-00071,T-717.565.512-2,Sorin Lupu,07635473142,30
-S071,Furtuna,Sorin Lupu,RO-RR1-26-00071,T-717.565.512-2,Mihai Ene,09963334018,30
-S071,Furtuna,Sorin Lupu,RO-RR1-26-00071,T-717.565.512-2,Tudor Munteanu,05710360983,20
-S071,Furtuna,Sorin Lupu,RO-RR1-26-00071,T-717.565.512-2,Bogdan Georgescu,08293453178,20
-S072,Liniștea,Elena Badea,RO-RR1-26-00072,T-468.071.545-4,Elena Badea,06241752544,60
-S072,Liniștea,Elena Badea,RO-RR1-26-00072,T-468.071.545-4,Adrian Zamfir,08429141456,40
-S073,Oglinda,Ana Ilie,RO-RR1-26-00073,T-808.760.385-1,Ana Ilie,03746317213,60
-S073,Oglinda,Ana Ilie,RO-RR1-26-00073,T-808.760.385-1,Dragoș Ilinca,02625792787,40
-S074,Păpădie,Vlad Stan,RO-RR1-26-00074,T-034.824.771-9,Vlad Stan,09697354961,50
-S074,Păpădie,Vlad Stan,RO-RR1-26-00074,T-034.824.771-9,Ionuț Marinescu,01667779376,25
-S074,Păpădie,Vlad Stan,RO-RR1-26-00074,T-034.824.771-9,Cristina Nistor,07887950851,25
-S075,Ecou,Ioana Mihai,RO-RR1-26-00075,T-248.086.131-1,Ioana Mihai,02181241943,100
-S076,Dulce,Andrei Radu,RO-RR1-26-00076,T-274.846.773-9,Andrei Radu,01958682846,70
-S076,Dulce,Andrei Radu,RO-RR1-26-00076,T-274.846.773-9,Delia Cristea,04163119785,30
-S077,Mirajul,Delia Cristea,RO-RR1-26-00077,T-398.214.658-7,Delia Cristea,04163119785,60
-S077,Mirajul,Delia Cristea,RO-RR1-26-00077,T-398.214.658-7,Mihai Ene,09963334018,40
-S078,Floare de colț,Mihai Ene,RO-RR1-26-00078,T-499.727.875-7,Mihai Ene,09963334018,60
-S078,Floare de colț,Mihai Ene,RO-RR1-26-00078,T-499.727.875-7,Ana Ilie,03746317213,40
-S079,Țărmul,Alexandra Neagu,RO-RR1-26-00079,T-675.339.636-7,Alexandra Neagu,02812140441,70
-S079,Țărmul,Alexandra Neagu,RO-RR1-26-00079,T-675.339.636-7,Dragoș Ilinca,02625792787,30
-S080,Ceasul,Robert Dinu,RO-RR1-26-00080,T-662.702.895-8,Robert Dinu,01127978094,100
+S001,Străzile Ne Țin Minte,Maelis,ROM3D2269164,T-936.767.846-9,Andrei Mărgineanu,00786579303,50
+S001,Străzile Ne Țin Minte,Maelis,ROM3D2269164,T-936.767.846-9,Ioana Șerban,00219540831,50
+S002,Hollow Skyline,DJ Orvan,ROM3D2252297,T-721.218.382-5,Ilinca Sârbulescu,00249827706,100
+S003,Mâini Reci Pe Volan,DJ Orvan; Aris Calbe,ROA7K2302758,T-631.691.672-8,Ilinca Sârbulescu,00249827706,50
+S003,Mâini Reci Pe Volan,DJ Orvan; Aris Calbe,ROA7K2302758,T-631.691.672-8,Sorina Mățăuanu,00210053353,50
+S004,Dansez Cu Umbra Ta,DJ Orvan,ROA7K1992779,T-677.641.645-0,Radu Pâslaru,00395310485,100
+S005,Oglinzi Fără Ramă,Kaio Brandt,ROM3D2287685,T-521.209.849-3,Radu Pâslaru,00395310485,70
+S005,Oglinzi Fără Ramă,Kaio Brandt,ROM3D2287685,T-521.209.849-3,Tudor Belcin,00642621108,30
+S006,Dor De Tine În Pixeli,Elian Dorcas; Fluxo,ROB2Q2161994,T-867.043.303-6,Darius Vârlan,00826600539,100
+S007,Wildfire Lullaby,Tavo Rennick,ROB2Q2461214,T-927.537.643-0,Bianca Drăgulescu,00896233790,55
+S007,Wildfire Lullaby,Tavo Rennick,ROB2Q2461214,T-927.537.643-0,Ioana Șerban,00219540831,45
+S008,Vară În Mansardă,Elian Dorcas,ROZ4V1932592,T-205.718.272-3,Diana Ostafie,00193349856,40
+S008,Vară În Mansardă,Elian Dorcas,ROZ4V1932592,T-205.718.272-3,Victor Albeanu,00868820204,40
+S008,Vară În Mansardă,Elian Dorcas,ROZ4V1932592,T-205.718.272-3,Ioana Șerban,00219540831,20
+S009,Shadow Carousel,Ilka; Maelis,ROM3D1958083,T-867.607.278-8,Darius Vârlan,00826600539,60
+S009,Shadow Carousel,Ilka; Maelis,ROM3D1958083,T-867.607.278-8,Vlad Țîrlea,00126855092,40
+S010,Fragile Fireworks,Kaio Brandt,ROM3D2053270,T-521.453.189-7,Ioana Șerban,00219540831,33.33
+S010,Fragile Fireworks,Kaio Brandt,ROM3D2053270,T-521.453.189-7,Diana Ostafie,00193349856,33.33
+S010,Fragile Fireworks,Kaio Brandt,ROM3D2053270,T-521.453.189-7,Darius Vârlan,00826600539,33.34
+S011,Ploaie Peste Neon,Zefir,ROA7K2049673,T-002.314.313-6,Bianca Drăgulescu,00896233790,100
+S012,Luna Peste Cartierul Nou,Ilka,ROB2Q2520290,T-203.901.283-4,Radu Pâslaru,00395310485,55
+S012,Luna Peste Cartierul Nou,Ilka,ROB2Q2520290,T-203.901.283-4,Carina Volbea,00134126396,45
+S013,Crystal Undertow,Noira,ROA7K2307493,T-053.839.920-9,Bianca Drăgulescu,00896233790,65
+S013,Crystal Undertow,Noira,ROA7K2307493,T-053.839.920-9,Ioana Șerban,00219540831,35
+S014,Ecou Din Blocul Patru,Seline Mavra,ROA7K1924357,T-073.574.218-9,Cosmin Ionaș,00890779946,75
+S014,Ecou Din Blocul Patru,Seline Mavra,ROA7K1924357,T-073.574.218-9,Iris Gavrilet,00746412689,25
+S015,Ultimul Tramvai Spre Noi,Mirto,ROM3D2415714,T-955.938.726-9,Ioana Șerban,00219540831,100
+S016,Velvet Riot,Fluxo,ROA7K1954949,T-705.849.060-9,Radu Pâslaru,00395310485,100
+S017,Saint Of The Dancefloor,Tavo Rennick,ROZ4V2187783,T-769.005.091-5,Darius Vârlan,00826600539,100
+S018,Slow Burn Season,Ralu Venn,ROZ4V2541442,T-997.525.838-1,Radu Pâslaru,00395310485,65
+S018,Slow Burn Season,Ralu Venn,ROZ4V2541442,T-997.525.838-1,Mihai Bîrsănescu,00339670711,35
+S019,Gravity Lounge,Fluxo; Aris Calbe,ROA7K1970469,T-228.872.698-8,Andrei Mărgineanu,00786579303,100
+S020,Rămâi Lângă Mine Puțin,Aris Calbe,ROM3D2337354,T-169.379.374-7,Radu Pâslaru,00395310485,50
+S020,Rămâi Lângă Mine Puțin,Aris Calbe,ROM3D2337354,T-169.379.374-7,Marco Venezzi,00128492780,50
+S021,Melodia De Pe Acoperiș,Kassia; Ralu Venn,ROA7K2286952,T-111.225.158-2,Erik Dalgren,00200604502,75
+S021,Melodia De Pe Acoperiș,Kassia; Ralu Venn,ROA7K2286952,T-111.225.158-2,Robert Nedelcovici,00734036506,25
+S022,Coastline Fever,Aris Calbe,ROA7K2035698,T-302.533.494-9,Radu Pâslaru,00395310485,100
+S023,Lost In Turquoise,Noira,ROB2Q2206659,T-099.104.722-6,Bianca Drăgulescu,00896233790,50
+S023,Lost In Turquoise,Noira,ROB2Q2206659,T-099.104.722-6,Mihai Bîrsănescu,00339670711,25
+S023,Lost In Turquoise,Noira,ROB2Q2206659,T-099.104.722-6,Robert Nedelcovici,00734036506,25
+S024,Rust And Roses,Kassia,ROM3D2221179,T-795.890.631-7,Sebastian Tolbaru,00131994523,70
+S024,Rust And Roses,Kassia,ROM3D2221179,T-795.890.631-7,Andrei Mărgineanu,00786579303,30
+S025,Sărut Pe Linia Trei,Aris Calbe,ROM3D1848394,T-625.464.884-8,Darius Vârlan,00826600539,33.33
+S025,Sărut Pe Linia Trei,Aris Calbe,ROM3D1848394,T-625.464.884-8,Ilinca Sârbulescu,00249827706,33.33
+S025,Sărut Pe Linia Trei,Aris Calbe,ROM3D1848394,T-625.464.884-8,Andrei Mărgineanu,00786579303,33.34
+S026,Concrete Butterflies,Aris Calbe,ROZ4V2189400,T-267.930.513-1,Teodora Văleanu,00362950628,50
+S026,Concrete Butterflies,Aris Calbe,ROZ4V2189400,T-267.930.513-1,Tudor Belcin,00642621108,50
+S027,Pași Pe Gheață Subțire,Elian Dorcas; Seline Mavra,ROM3D2023207,T-946.413.444-6,Mihai Bîrsănescu,00339670711,55
+S027,Pași Pe Gheață Subțire,Elian Dorcas; Seline Mavra,ROM3D2023207,T-946.413.444-6,Darius Vârlan,00826600539,30
+S027,Pași Pe Gheață Subțire,Elian Dorcas; Seline Mavra,ROM3D2023207,T-946.413.444-6,Nadia Cerneaga,00349817734,15
+S028,Nopți De Catifea Gri,Kassia,ROM3D2220867,T-845.436.943-1,Andrei Mărgineanu,00786579303,40
+S028,Nopți De Catifea Gri,Kassia,ROM3D2220867,T-845.436.943-1,Paul Strejaru,00553035110,40
+S028,Nopți De Catifea Gri,Kassia,ROM3D2220867,T-845.436.943-1,Teodora Văleanu,00362950628,20
+S029,Moonlight Detour,Mirto,ROB2Q2340002,T-881.044.229-3,Mihai Bîrsănescu,00339670711,40
+S029,Moonlight Detour,Mirto,ROB2Q2340002,T-881.044.229-3,Andrei Mărgineanu,00786579303,30
+S029,Moonlight Detour,Mirto,ROB2Q2340002,T-881.044.229-3,Cosmin Ionaș,00890779946,30
+S030,Zăpadă Pe Stația Unirii Noi,Tavo Rennick,ROZ4V1936586,T-377.040.284-8,Bianca Drăgulescu,00896233790,55
+S030,Zăpadă Pe Stația Unirii Noi,Tavo Rennick,ROZ4V1936586,T-377.040.284-8,Diana Ostafie,00193349856,45
+S031,Sugar Thunder,Tavo Rennick,ROA7K1934238,T-191.735.734-9,Ilinca Sârbulescu,00249827706,75
+S031,Sugar Thunder,Tavo Rennick,ROA7K1934238,T-191.735.734-9,Victor Albeanu,00868820204,25
+S032,Ochii Tăi De Chihlimbar,Ilka,ROA7K1978194,T-466.609.283-5,Elena Furdui,00313500298,100
+S033,Somn Pe Marginea Lunii,Noira,ROA7K2475575,T-204.095.531-4,Paul Strejaru,00553035110,75
+S033,Somn Pe Marginea Lunii,Noira,ROA7K2475575,T-204.095.531-4,Teodora Văleanu,00362950628,25
+S034,Northbound Heartbeat,Aris Calbe,ROM3D2356532,T-075.133.802-5,Andrei Mărgineanu,00786579303,75
+S034,Northbound Heartbeat,Aris Calbe,ROM3D2356532,T-075.133.802-5,Ilinca Sârbulescu,00249827706,25
+S035,Mai Stai Un Minut,Noira,ROZ4V2442754,T-432.074.125-4,Matei Coravu,00685582861,50
+S035,Mai Stai Un Minut,Noira,ROZ4V2442754,T-432.074.125-4,Diana Ostafie,00193349856,25
+S035,Mai Stai Un Minut,Noira,ROZ4V2442754,T-432.074.125-4,Vlad Țîrlea,00126855092,25
+S036,Paper Satellites,Zefir,ROM3D2253226,T-588.343.096-0,Darius Vârlan,00826600539,65
+S036,Paper Satellites,Zefir,ROM3D2253226,T-588.343.096-0,Bianca Drăgulescu,00896233790,35
+S037,Polaroid Hearts,DJ Orvan,ROB2Q2360947,T-474.364.121-7,Teodora Văleanu,00362950628,100
+S038,Inimă În Leasing,Seline Mavra,ROA7K2267562,T-712.807.629-9,Diana Ostafie,00193349856,45
+S038,Inimă În Leasing,Seline Mavra,ROA7K2267562,T-712.807.629-9,Sorina Mățăuanu,00210053353,35
+S038,Inimă În Leasing,Seline Mavra,ROA7K2267562,T-712.807.629-9,Sebastian Tolbaru,00131994523,20
+S039,Midnight Postcards,Ralu Venn,ROZ4V2126101,T-158.220.114-0,Teodora Văleanu,00362950628,60
+S039,Midnight Postcards,Ralu Venn,ROZ4V2126101,T-158.220.114-0,Sebastian Tolbaru,00131994523,40
+S040,Velvet Static,Mirto,ROA7K2554322,T-951.482.263-9,Andrei Mărgineanu,00786579303,75
+S040,Velvet Static,Mirto,ROA7K2554322,T-951.482.263-9,Victor Albeanu,00868820204,25
+S041,Tăceri Pe Repeat,Elian Dorcas; Zefir,ROB2Q2431980,T-158.453.521-0,Bianca Drăgulescu,00896233790,100
+S042,Afterglow Avenue,Kassia,ROB2Q2123054,T-863.406.382-8,Tudor Belcin,00642621108,50
+S042,Afterglow Avenue,Kassia,ROB2Q2123054,T-863.406.382-8,Lena Holtzer,00334760738,50
+S043,Mă Cauți Prin Fum,Noira,ROM3D1959830,T-143.171.768-7,Cosmin Ionaș,00890779946,100
+S044,Frig În Iulie,Fluxo,ROB2Q2520862,T-798.493.949-7,Diana Ostafie,00193349856,40
+S044,Frig În Iulie,Fluxo,ROB2Q2520862,T-798.493.949-7,Victor Albeanu,00868820204,40
+S044,Frig În Iulie,Fluxo,ROB2Q2520862,T-798.493.949-7,Alexia Cozmuță,00895285932,20
+S045,Clipe Pe Datorie,Ilka,ROB2Q2135993,T-472.309.605-1,Ilinca Sârbulescu,00249827706,65
+S045,Clipe Pe Datorie,Ilka,ROB2Q2135993,T-472.309.605-1,Paul Strejaru,00553035110,35
+S046,Parfum De Vișine Verzi,Kaio Brandt,ROM3D2030312,T-411.281.012-2,Robert Nedelcovici,00734036506,34
+S046,Parfum De Vișine Verzi,Kaio Brandt,ROM3D2030312,T-411.281.012-2,Radu Pâslaru,00395310485,33
+S046,Parfum De Vișine Verzi,Kaio Brandt,ROM3D2030312,T-411.281.012-2,Teodora Văleanu,00362950628,33
+S047,Cartierul Meu De Aur,Maelis,ROB2Q1827111,T-894.310.083-6,Robert Nedelcovici,00734036506,34
+S047,Cartierul Meu De Aur,Maelis,ROB2Q1827111,T-894.310.083-6,Ioana Șerban,00219540831,33
+S047,Cartierul Meu De Aur,Maelis,ROB2Q1827111,T-894.310.083-6,Ilinca Sârbulescu,00249827706,33
+S048,Rochie De Fum,Velora,ROB2Q2500773,T-377.698.143-4,Mihai Bîrsănescu,00339670711,60
+S048,Rochie De Fum,Velora,ROB2Q2500773,T-377.698.143-4,Carina Volbea,00134126396,40
+S049,Inima Mea E Offline,Mirto,ROB2Q2163994,T-235.602.191-4,Paul Strejaru,00553035110,100
+S050,Faded Arcade,Ralu Venn,ROB2Q2061262,T-987.350.298-2,Ilinca Sârbulescu,00249827706,70
+S050,Faded Arcade,Ralu Venn,ROB2Q2061262,T-987.350.298-2,Andrei Mărgineanu,00786579303,30
+S051,Inimă De Asfalt Cald,Fluxo,ROA7K1984247,T-460.219.456-2,Victor Albeanu,00868820204,34
+S051,Inimă De Asfalt Cald,Fluxo,ROA7K1984247,T-460.219.456-2,Darius Vârlan,00826600539,33
+S051,Inimă De Asfalt Cald,Fluxo,ROA7K1984247,T-460.219.456-2,Iris Gavrilet,00746412689,33
+S052,Trenul De Patru Fără Zece,Zefir,ROZ4V2159599,T-350.948.014-5,Nadia Cerneaga,00349817734,70
+S052,Trenul De Patru Fără Zece,Zefir,ROZ4V2159599,T-350.948.014-5,Radu Pâslaru,00395310485,30
+S053,Când Se Stinge Orașul,Elian Dorcas,ROA7K2329390,T-698.086.909-1,Lena Holtzer,00334760738,33.33
+S053,Când Se Stinge Orașul,Elian Dorcas,ROA7K2329390,T-698.086.909-1,Teodora Văleanu,00362950628,33.33
+S053,Când Se Stinge Orașul,Elian Dorcas,ROA7K2329390,T-698.086.909-1,Vlad Țîrlea,00126855092,33.34
+S054,Zâmbet De Carusel,Ralu Venn,ROA7K1832412,T-214.061.901-0,Sebastian Tolbaru,00131994523,100
+S055,Orașul Nu Doarme Azi,Fluxo,ROM3D2591681,T-275.139.575-5,Diana Ostafie,00193349856,33.33
+S055,Orașul Nu Doarme Azi,Fluxo,ROM3D2591681,T-275.139.575-5,Teodora Văleanu,00362950628,33.33
+S055,Orașul Nu Doarme Azi,Fluxo,ROM3D2591681,T-275.139.575-5,Darius Vârlan,00826600539,33.34
+S056,Țărm De Hârtie,Fluxo,ROA7K2040769,T-116.070.149-9,Bianca Drăgulescu,00896233790,100
+S057,Doi Străini La Semafor,Ilka,ROB2Q2493719,T-212.954.978-1,Ioana Șerban,00219540831,100
+S058,Glass Highway,Kaio Brandt,ROZ4V1974178,T-840.348.305-0,Diana Ostafie,00193349856,60
+S058,Glass Highway,Kaio Brandt,ROZ4V1974178,T-840.348.305-0,Lena Holtzer,00334760738,40
+S059,Fluturi Din Beton,Zefir,ROZ4V1966318,T-695.294.275-5,Ilinca Sârbulescu,00249827706,100
+S060,Vântul Știe Tot,Kaio Brandt,ROB2Q2383308,T-957.321.378-7,Ioana Șerban,00219540831,55
+S060,Vântul Știe Tot,Kaio Brandt,ROB2Q2383308,T-957.321.378-7,Sorina Mățăuanu,00210053353,45
+S061,Electric Orchard,Zefir,ROM3D2280729,T-867.797.300-8,Carina Volbea,00134126396,100
+S062,Overdrive Summer,Ilka,ROZ4V2111360,T-299.496.923-7,Erik Dalgren,00200604502,34
+S062,Overdrive Summer,Ilka,ROZ4V2111360,T-299.496.923-7,Matei Coravu,00685582861,33
+S062,Overdrive Summer,Ilka,ROZ4V2111360,T-299.496.923-7,Nadia Cerneaga,00349817734,33
+S063,Nu Mai Sun Pe Nimeni,Ralu Venn,ROB2Q2303762,T-530.757.561-5,Mihai Bîrsănescu,00339670711,75
+S063,Nu Mai Sun Pe Nimeni,Ralu Venn,ROB2Q2303762,T-530.757.561-5,Matei Coravu,00685582861,25
+S064,Bilet Doar Dus Spre Mare,DJ Orvan,ROZ4V2244609,T-300.281.010-9,Teodora Văleanu,00362950628,100
+S065,Neon Driftwood,Noira,ROM3D1931636,T-773.174.285-6,Sebastian Tolbaru,00131994523,50
+S065,Neon Driftwood,Noira,ROM3D1931636,T-773.174.285-6,Cosmin Ionaș,00890779946,50
+S066,Cerul Meu De Carton,Elian Dorcas,ROB2Q2502261,T-099.915.275-4,Diana Ostafie,00193349856,40
+S066,Cerul Meu De Carton,Elian Dorcas,ROB2Q2502261,T-099.915.275-4,Erik Dalgren,00200604502,30
+S066,Cerul Meu De Carton,Elian Dorcas,ROB2Q2502261,T-099.915.275-4,Carina Volbea,00134126396,30
+S067,Ne Vedem La Răsărit Târziu,Ralu Venn,ROZ4V2572545,T-570.073.085-5,Mihai Bîrsănescu,00339670711,70
+S067,Ne Vedem La Răsărit Târziu,Ralu Venn,ROZ4V2572545,T-570.073.085-5,Sebastian Tolbaru,00131994523,30
+S068,Golden Static,Tavo Rennick,ROB2Q2240190,T-269.942.642-3,Alexia Cozmuță,00895285932,70
+S068,Golden Static,Tavo Rennick,ROB2Q2240190,T-269.942.642-3,Erik Dalgren,00200604502,30
+S069,Fără Semnal În Inimă,Elian Dorcas,ROB2Q2294973,T-633.064.117-8,Robert Nedelcovici,00734036506,40
+S069,Fără Semnal În Inimă,Elian Dorcas,ROB2Q2294973,T-633.064.117-8,Erik Dalgren,00200604502,30
+S069,Fără Semnal În Inimă,Elian Dorcas,ROB2Q2294973,T-633.064.117-8,Mihai Bîrsănescu,00339670711,30
+S070,Șapte Etaje De Dor,Ilka,ROM3D2323520,T-324.557.359-0,Paul Strejaru,00553035110,60
+S070,Șapte Etaje De Dor,Ilka,ROM3D2323520,T-324.557.359-0,Victor Albeanu,00868820204,40
+S071,Starlight Receipt,Seline Mavra,ROZ4V1807147,T-594.164.665-4,Sebastian Tolbaru,00131994523,100
+S072,Petale În Benzinărie,Kaio Brandt,ROA7K2261525,T-514.015.466-7,Sebastian Tolbaru,00131994523,55
+S072,Petale În Benzinărie,Kaio Brandt,ROA7K2261525,T-514.015.466-7,Bianca Drăgulescu,00896233790,45
+S073,Cherry Voltage,Velora; Ilka,ROB2Q1908565,T-430.256.336-7,Alexia Cozmuță,00895285932,100
+S074,Valuri Pe Tavan,Kaio Brandt,ROB2Q2168495,T-408.427.798-7,Mihai Bîrsănescu,00339670711,40
+S074,Valuri Pe Tavan,Kaio Brandt,ROB2Q2168495,T-408.427.798-7,Paul Strejaru,00553035110,30
+S074,Valuri Pe Tavan,Kaio Brandt,ROB2Q2168495,T-408.427.798-7,Sorina Mățăuanu,00210053353,30
+S075,Lumini Pe Șoseaua Veche,Zefir; Ilka,ROA7K1999974,T-223.110.563-3,Ovidiu Pantazescu,00702632297,75
+S075,Lumini Pe Șoseaua Veche,Zefir; Ilka,ROA7K1999974,T-223.110.563-3,Alexia Cozmuță,00895285932,25
+S076,Febră De Sâmbătă,Kaio Brandt,ROM3D1853546,T-483.724.666-9,Alexia Cozmuță,00895285932,34
+S076,Febră De Sâmbătă,Kaio Brandt,ROM3D1853546,T-483.724.666-9,Vlad Țîrlea,00126855092,33
+S076,Febră De Sâmbătă,Kaio Brandt,ROM3D1853546,T-483.724.666-9,Sorina Mățăuanu,00210053353,33
+S077,Silver Mirage Club,Elian Dorcas,ROB2Q1990097,T-250.636.897-4,Paul Strejaru,00553035110,50
+S077,Silver Mirage Club,Elian Dorcas,ROB2Q1990097,T-250.636.897-4,Vlad Țîrlea,00126855092,25
+S077,Silver Mirage Club,Elian Dorcas,ROB2Q1990097,T-250.636.897-4,Alexia Cozmuță,00895285932,25
+S078,Cuvinte În Cerneală Rece,Kassia,ROM3D2415044,T-584.719.405-3,Tudor Belcin,00642621108,65
+S078,Cuvinte În Cerneală Rece,Kassia,ROM3D2415044,T-584.719.405-3,Sebastian Tolbaru,00131994523,35
+S079,Echoes In Chrome,Velora; Seline Mavra,ROZ4V2257561,T-133.523.720-7,Carina Volbea,00134126396,33.33
+S079,Echoes In Chrome,Velora; Seline Mavra,ROZ4V2257561,T-133.523.720-7,Ovidiu Pantazescu,00702632297,33.33
+S079,Echoes In Chrome,Velora; Seline Mavra,ROZ4V2257561,T-133.523.720-7,Iris Gavrilet,00746412689,33.34
+S080,Satellite Kisses,Noira,ROB2Q2510544,T-642.136.977-0,Erik Dalgren,00200604502,70
+S080,Satellite Kisses,Noira,ROB2Q2510544,T-642.136.977-0,Lena Holtzer,00334760738,30

@@ -1,6 +1,7 @@
 from fastapi.testclient import TestClient
 
 from royaltyradar import api
+from royaltyradar.loader import load_answer_key
 from royaltyradar.api import app
 
 client = TestClient(app)
@@ -73,7 +74,8 @@ def test_overview_has_headline_matches_and_score():
     body = client.get("/api/overview").json()
     assert "€ blocați" in body["headline"]
     assert body["match_stats"]["usage"]["isrc"] > 0
-    assert body["score"]["planted"] == 40 and body["score"]["text"].endswith("greșeli găsite")
+    planted = len(load_answer_key(api.DATA_DIR))
+    assert body["score"]["planted"] == planted and body["score"]["text"].endswith("greșeli găsite")
     assert body["settings"]["rates"]["DE"] > 0
 
 

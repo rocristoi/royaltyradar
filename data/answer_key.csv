@@ -1,41 +1,31 @@
 song_id,territory,error_type,note
-S004,DE,unregistered,Not registered at GEMA
-S004,RO,missing_iswc,ISWC missing in registration
-S005,FR,wrong_writer,Wrong IPI for Delia Cristea
-S005,TR,split_not_100,Tudor Munteanu registered with 20% (shares sum to 95%)
-S008,RO,title_mismatch,Registered as 'PLOAIE DE VARĂ'
-S008,TR,unregistered,Not registered at MESAM
-S010,RO,missing_iswc,ISWC missing in registration
-S019,TR,wrong_writer,Wrong IPI for Vlad Stan
-S020,DE,title_mismatch,Registered as 'ULTIMUL TREN'
-S020,RO,wrong_writer,Writer name misspelled: 'Robert Dnu' instead of 'Robert Dinu'
-S022,DE,split_not_100,Delia Cristea registered with 10% (shares sum to 80%)
-S025,RO,split_not_100,Delia Cristea registered with 15% (shares sum to 85%)
-S026,TR,split_mismatch,Shares of Vlad Stan and Carla Matei swapped
-S027,RO,split_not_100,Adrian Zamfir registered with 10% (shares sum to 85%)
-S029,RO,title_mismatch,Registered as 'VÂNTUL DE EST'
-S029,TR,unregistered,Not registered at MESAM
-S031,TR,split_not_100,Ana Ilie registered with 15% (shares sum to 95%)
-S036,RO,split_mismatch,Shares of Elena Badea and Cătălin Dumitrescu swapped
-S037,RO,wrong_writer,Writer name misspelled: 'Ana Ile' instead of 'Ana Ilie'
-S041,DE,missing_iswc,ISWC missing in registration
-S043,FR,missing_iswc,ISWC missing in registration
-S049,TR,split_mismatch,Shares of Ana Ilie and Andrei Radu swapped
-S053,RO,missing_iswc,ISWC missing in registration
-S054,FR,split_mismatch,Shares of Mihai Ene and Răzvan Stoica swapped
-S055,RO,split_mismatch,Shares of Alexandra Neagu and Marius Pătrașcu swapped
-S056,DE,wrong_writer,Wrong IPI for Robert Dinu
-S057,DE,missing_iswc,ISWC missing in registration
-S057,FR,split_not_100,Adrian Zamfir registered with 5% (shares sum to 80%)
-S061,DE,title_mismatch,Registered as 'Zbor feat. DJ Sava'
-S061,TR,unregistered,Not registered at MESAM
-S063,TR,unregistered,Not registered at MESAM
-S064,TR,unregistered,Not registered at MESAM
-S068,RO,title_mismatch,Registered as 'Șoapte (Radio Edit)'
-S068,TR,title_mismatch,Registered as 'Soapte'
-S069,DE,unregistered,Not registered at GEMA
-S070,RO,split_mismatch,Shares of Carla Matei and Marius Pătrașcu swapped
-S072,DE,wrong_writer,Wrong IPI for Elena Badea
-S074,DE,split_mismatch,Shares of Vlad Stan and Ionuț Marinescu swapped
-S075,RO,title_mismatch,Registered as 'Ecou feat. Lili'
-S078,DE,unregistered,Not registered at GEMA
+S001,DE,wrong_writer,"GEMA: 'Andrei Mărgineanu' apare ca 'Andrei Margineanu', IPI 'lipsă'"
+S002,DE,unregistered,2.600.000 ascultări în DE. nicio înregistrare la GEMA
+S003,TR,unregistered,2.200.000 ascultări în TR. nicio înregistrare la MESAM
+S004,TR,unregistered,2.500.000 ascultări în TR. nicio înregistrare la MESAM
+S005,DE,unregistered,1.900.000 ascultări în DE. nicio înregistrare la GEMA
+S006,FR,unregistered,1.100.000 ascultări în FR. nicio înregistrare la SACEM
+S007,TR,unregistered,1.300.000 ascultări în TR. nicio înregistrare la MESAM
+S008,TR,split_mismatch,"MESAM: Diana Ostafie 40->50, Victor Albeanu 40->30"
+S009,DE,split_mismatch,"GEMA: Darius Vârlan 60->70, Vlad Țîrlea 40->30"
+S010,TR,wrong_writer,"MESAM: 'Ioana Șerban' apare ca 'Ioana Serban', IPI 'lipsă'"
+S011,TR,missing_iswc,MESAM: înregistrare fără ISWC
+S012,DE,wrong_writer,"GEMA: 'Radu Pâslaru' apare ca 'R. Paslaru', IPI 'lipsă'"
+S015,FR,wrong_writer,"SACEM: 'Ioana Șerban' apare ca 'Ioana Șerban', IPI '00219540942'"
+S025,TR,title_mismatch,MESAM: înregistrată ca 'Sărut Pe Linia Trei (Radio Edit)'
+S027,DE,split_not_100,GEMA: 55+30+10=95
+S035,TR,wrong_writer,"MESAM: 'Vlad Țîrlea' apare ca 'Vlad Tirlea', IPI 'lipsă'"
+S039,FR,missing_iswc,SACEM: înregistrare fără ISWC
+S041,DE,unregistered,420.000 ascultări în DE. nicio înregistrare la GEMA
+S048,TR,split_not_100,MESAM: 60+30=90
+S051,FR,title_mismatch,SACEM: înregistrată ca 'inima de asfalt cald'
+S052,DE,title_mismatch,GEMA: înregistrată ca 'TRENUL DE PATRU FĂRĂ ZECE'
+S052,FR,title_mismatch,SACEM: înregistrată ca 'Trenul De Patru Fara Zece'
+S053,DE,split_not_100,GEMA: 33.33+33.33+30.34=97
+S066,FR,split_not_100,SACEM: 40+30+40=110
+S067,DE,missing_iswc,GEMA: înregistrare fără ISWC
+S067,FR,missing_iswc,SACEM: înregistrare fără ISWC
+S070,DE,split_mismatch,"GEMA: Paul Strejaru 60->70, Victor Albeanu 40->30"
+S072,FR,title_mismatch,SACEM: înregistrată ca 'Petale În Benzinărie feat. Kaio Brandt'
+S073,TR,missing_iswc,MESAM: înregistrare fără ISWC
+S080,FR,split_mismatch,"SACEM: Erik Dalgren 70->80, Lena Holtzer 30->20"

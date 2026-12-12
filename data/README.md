@@ -10,8 +10,11 @@ datele sintetice (80 de piese, RO/DE/TR/FR, ~40 de greșeli plantate) le înlocu
 | `dsp_usage.csv` | territory, dsp, reported_title, isrc, streams, period |
 | `answer_key.csv` | song_id, territory, error_type, note (doar pentru test) |
 
-Datele demo se generează determinist cu `python scripts/generate_data.py` (seed 42): 80 de piese, 40 de greșeli plantate,
-plus teste de potrivire care NU sunt greșeli (variante „Radio Edit”/„feat.”, ISRC lipsă, titluri străine asemănătoare).
+Datele din acest folder sunt **setul echipei** (fictiv): catalogul de 80 de piese a fost generat cu Claude, iar
+`registrations.csv`, `dsp_usage.csv` și `answer_key.csv` sunt construite din el cu
+`python scripts/team_data/build.py scripts/team_data data` (seed 1213): 30 de greșeli plantate pe cele 6 tipuri,
+plus teste de potrivire care NU sunt greșeli (8 variante de titlu fără ISRC, 5 rânduri fără ISRC, 5 titluri-momeală
+ale altor piese). Generatorul vechi `scripts/generate_data.py` (seed 42, 40 de greșeli) rămâne ca alternativă.
 
 `catalog.csv` și `registrations.csv` au câte un rând per autor (o piesă cu 3 autori = 3 rânduri).
 `share_pct` e în procente (0–100). `territory` e cod ISO din 2 litere: RO, DE, TR, FR.
