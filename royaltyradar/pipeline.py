@@ -10,14 +10,16 @@ from dataclasses import dataclass, field
 
 import pandas as pd
 
-from .diagnose import Issue, diagnose
+from .diagnose import Issue, diagnose_frames
 from .estimate import blocked_eur, totals_by_territory
+from .matching import Matches
 
 
 @dataclass
 class Analysis:
     issues: list[Issue] = field(default_factory=list)
     by_territory: pd.DataFrame | None = None
+    matches: Matches | None = None
     pending: str | None = None  # name of the first step that is not implemented yet
 
     @property
@@ -27,7 +29,7 @@ class Analysis:
 
 def analyze(frames: dict[str, pd.DataFrame]) -> Analysis:
     try:
-        issues = diagnose(frames["catalog"], frames["registrations"], frames["dsp_usage"])
+        issues, matches = diagnose_frames(frames)
     except NotImplementedError:
         return Analysis(pending="diagnose")
 
@@ -39,5 +41,5 @@ def analyze(frames: dict[str, pd.DataFrame]) -> Analysis:
     try:
         by_territory = totals_by_territory(issues)
     except NotImplementedError:
-        return Analysis(issues=issues, pending="totals_by_territory")
-    return Analysis(issues=issues, by_territory=by_territory)
+        return Analysis(issues=issues, matches=matches, pending="totals_by_territory")
+    return Analysis(issues=issues, by_territory=by_territory, matches=matches)

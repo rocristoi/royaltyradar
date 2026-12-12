@@ -30,8 +30,9 @@ def test_overview_reports_pending_steps():
     assert body["territories"] == ["RO", "DE", "TR", "FR"]
     assert body["settings"]["rate_eur_per_stream"] > 0
     assert set(body["dataset"]["counts"]) == {"catalog", "registrations", "dsp_usage"}
-    # Remove once diagnose() is implemented.
-    assert body["pending"] == "diagnose"
+    # Remove once totals_by_territory() is implemented.
+    assert body["pending"] == "totals_by_territory"
+    assert body["issue_count"] > 0
 
 
 def test_upload_and_song_detail():
