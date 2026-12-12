@@ -14,7 +14,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import pandas as pd
+from rapidfuzz import fuzz, process
 
+from .config import settings
 from .loader import clean
 from .normalize import normalize_title, version_tag
 
@@ -121,6 +123,62 @@ def match_by_codes(songs: pd.DataFrame, items: pd.DataFrame, code: str) -> tuple
     return matched, items[~found]
 
 
+# ---------- tier 2 · similar titles ----------
+
+IPI_BONUS = 10  # a registration whose writers' IPIs overlap the song's: more likely the same work
+IPI_PENALTY = 15  # registered writers, none of them the song's: less likely
+
+
+def title_score(item: pd.Series, song: pd.Series) -> float:
+    """token_sort_ratio on normalised titles, nudged by writer IPIs when the item has writers.
+    Not token_set_ratio: it scores 'Dor' vs 'Dor de mare' as 100."""
+    score = fuzz.token_sort_ratio(item["norm_title"], song["norm_title"])
+    item_ipis = item.get("ipis")
+    if item_ipis and song["ipis"]:
+        score += IPI_BONUS if item_ipis & song["ipis"] else -IPI_PENALTY
+    return round(max(0.0, min(100.0, score)), 1)
+
+
+def match_by_title(
+    songs: pd.DataFrame, items: pd.DataFrame, high: float | None = None, low: float | None = None
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Returns (matched, ambiguous, unmatched). score >= high and no tie -> matched;
+    low <= score < high, or a tie between two songs -> ambiguous (left to Claude)."""
+    high = settings.fuzzy_high if high is None else high
+    low = settings.fuzzy_low if low is None else low
+    choices = songs["norm_title"].tolist()
+    buckets: dict[str, list] = {"matched": [], "ambiguous": [], "unmatched": []}
+
+    for _, item in items.iterrows():
+        hits = process.extract(item["norm_title"], choices, scorer=fuzz.token_sort_ratio, limit=5)
+        cands = sorted(
+            ((songs.iloc[i]["song_id"], title_score(item, songs.iloc[i])) for _, _, i in hits),
+            key=lambda c: -c[1],
+        )[:3]
+        best_id, best = cands[0] if cands else (None, 0.0)
+        tie = len(cands) > 1 and cands[1][1] >= best
+        row = item.to_dict()
+        if best >= high and not tie:
+            buckets["matched"].append(
+                {**row, "song_id": best_id, "match_method": "title", "match_score": best,
+                 "match_reason": f"titlu asemănător (scor {best:.0f})", "candidates": cands}
+            )
+        elif best >= low:
+            buckets["ambiguous"].append(
+                {**row, "song_id": None, "match_method": "none", "match_score": best,
+                 "match_reason": "neclar: titlu parțial asemănător", "candidates": [c for c in cands if c[1] >= low]}
+            )
+        else:
+            buckets["unmatched"].append(
+                {**row, "song_id": None, "match_method": "none", "match_score": best,
+                 "match_reason": "niciun titlu asemănător în catalog", "candidates": cands[:1]}
+            )
+    columns = list(items.columns) + MATCH_COLUMNS
+    out = tuple(pd.DataFrame(buckets[k], columns=columns, index=[r["item_id"] for r in buckets[k]])
+                for k in ("matched", "ambiguous", "unmatched"))
+    return out  # type: ignore[return-value]
+
+
 # ---------- all tiers ----------
 
 
@@ -154,8 +212,11 @@ def match_all(frames: dict[str, pd.DataFrame]) -> Matches:
 
     linked = {}
     for name, items, code in (("usage", usage, "isrc"), ("registrations", regs, "iswc")):
-        matched, rest = match_by_codes(songs, items, code)
-        rest = _with_match(rest, None, "none", 0.0, "fără potrivire")
-        linked[name] = pd.concat([matched, rest]).sort_index()
+        by_code, rest = match_by_codes(songs, items, code)
+        by_title, ambiguous, unmatched = match_by_title(songs, rest)
+        parts = [df for df in (by_code, by_title, ambiguous, unmatched) if not df.empty]
+        order = {item_id: i for i, item_id in enumerate(items["item_id"])}
+        merged = pd.concat(parts, ignore_index=True) if parts else _with_match(items, None, "none", 0.0, "")
+        linked[name] = merged.sort_values("item_id", key=lambda s: s.map(order)).reset_index(drop=True)
 
     return Matches(songs=songs, usage=linked["usage"], registrations=linked["registrations"])

@@ -100,3 +100,44 @@ def test_demo_data_codes_link_most_lines():
     m = match_all(load_dir(DATA))
     assert m.stats["usage"]["isrc"] > 0.8 * len(m.usage)
     assert m.stats["registrations"]["iswc"] > 0.8 * len(m.registrations)
+
+
+from royaltyradar.matching import match_by_title  # noqa: E402
+
+
+def usage_lines(*titles: str) -> pd.DataFrame:
+    rows = [{"territory": "DE", "dsp": "Spotify", "reported_title": t, "isrc": "", "streams": "10", "period": "Q3"}
+            for t in titles]
+    return group_usage(frames([], rows)["dsp_usage"])
+
+
+def test_tier2_links_versions_and_leaves_lookalikes_to_the_ai():
+    songs = song_index(frames([], [])["catalog"])
+    matched, ambiguous, unmatched = match_by_title(
+        songs, usage_lines("Piesa X (Radio Edit)", "PIESA X feat. Y", "Piesa X - Remix 2024", "Dor de tin",
+                           "Dor de mine", "Dor de mare", "Altceva complet"), high=92, low=75)
+    by_title = dict(zip(matched["title"], matched["song_id"]))
+    assert by_title == {"Piesa X (Radio Edit)": "S1", "PIESA X feat. Y": "S1", "Piesa X - Remix 2024": "S1",
+                        "Dor de tin": "S2"}  # a typo scores 95: still a match
+    assert ambiguous["title"].tolist() == ["Dor de mine"]  # 91: a different song? Claude decides
+    assert ambiguous.iloc[0]["candidates"][0][0] == "S2"
+    assert sorted(unmatched["title"]) == ["Altceva complet", "Dor de mare"]
+
+
+def test_tier2_writer_ipis_confirm_a_registration():
+    regs = [{"territory": "DE", "society": "GEMA", "title": "Piesa X", "iswc": "", "writer_name": "Ana Pop",
+             "writer_ipi": "111", "share_pct": "60"},
+            {"territory": "DE", "society": "GEMA", "title": "Dor de mine", "iswc": "", "writer_name": "Alt Autor",
+             "writer_ipi": "999", "share_pct": "100"}]
+    f = frames(regs, [])
+    matched, ambiguous, unmatched = match_by_title(song_index(f["catalog"]), group_registrations(f["registrations"]),
+                                                   high=92, low=75)
+    assert matched["title"].tolist() == ["Piesa X"] and matched.iloc[0]["match_score"] == 100
+    # 91 for the title, minus the penalty (none of the registered writers is the song's): 76, Claude decides
+    assert ambiguous["title"].tolist() == ["Dor de mine"] and ambiguous.iloc[0]["match_score"] == 75.9
+
+
+def test_demo_data_every_registration_is_linked():
+    m = match_all(load_dir(DATA))
+    assert m.registrations["song_id"].notna().all()
+    assert m.stats["registrations"]["title"] == 6  # the six planted missing ISWCs
