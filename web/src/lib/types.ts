@@ -196,5 +196,7 @@ export interface ResolvePreview {
   recipient: string;
   language: string;
   society_language: string;
+  /** The society's demo outbox address (.example domain): pre-fills To. */
+  recipient_email: string;
   changes: ResolveChange[];
 }

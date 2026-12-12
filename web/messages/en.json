@@ -342,5 +342,47 @@
     "title": "No connection",
     "body": "Royalty Radar needs the network to read the analysis. This page reloads on its own when the connection is back.",
     "retry": "Try again"
+  },
+  "outbox": {
+    "title": "Outbox",
+    "demoNote": "Demo outbox: each request is composed and queued as a real email, but nothing ever leaves the server.",
+    "count": "{count, plural, one {# email} other {# emails}}",
+    "empty": "Nothing sent yet. Open an issue and send its request.",
+    "loading": "Loading the outbox…",
+    "clear": "Clear outbox",
+    "clearConfirm": "Remove every message from the demo outbox? Every issue will show as not sent again.",
+    "back": "Outbox",
+    "listLabel": "Sent requests",
+    "status": {
+      "queued": "Queued",
+      "sending": "Sending",
+      "delivered": "Delivered",
+      "failed": "Failed",
+      "emailApp": "Email app"
+    },
+    "send": "Send to {society}",
+    "sending": "Sending…",
+    "sendAgain": "Send again",
+    "queuedFor": "Queued for {to}…",
+    "sendingTo": "Sending to {to}…",
+    "deliveredTo": "Delivered to {to} · {time}",
+    "failed": "Not sent: {error}",
+    "failedGeneric": "Could not send. Try again.",
+    "badAddress": "That doesn't look like an email address.",
+    "sentElsewhere": "Sent from your email app · {time}",
+    "markSentElsewhere": "I sent it from my email app",
+    "undo": "Undo",
+    "viewInOutbox": "View in outbox",
+    "fields": {
+      "from": "From",
+      "to": "To",
+      "date": "Date",
+      "subject": "Subject",
+      "messageId": "Message-ID"
+    },
+    "downloadEml": "Download .eml",
+    "openSong": "Open the song",
+    "noCopy": "Sent from your email app: the final email isn't stored here, only the request as it was drafted.",
+    "notFound": "This message is no longer in the outbox."
   }
 }
