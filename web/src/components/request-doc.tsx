@@ -8,9 +8,9 @@ import { usePublisher } from "@/components/chrome/account";
 import { Segmented } from "@/components/controls";
 import { SendControls } from "@/components/outbox/send-controls";
 import { Loader } from "@/components/ui";
-import { formatDate } from "@/lib/labels";
 import { haptic } from "@/lib/native/haptics";
 import { setSocietyEmail, useSocietyEmail, type IssueRef } from "@/lib/requests";
+import { useToday } from "@/lib/today";
 import type { ErrorType, ResolvePreview } from "@/lib/types";
 
 export type RequestIssue = IssueRef & { error_type: ErrorType; title: string; society: string; rank: number };
@@ -38,7 +38,7 @@ function split(text: string) {
  * The request for one issue, as the design's generated document (white paper, 1 px ink outline): the email
  * Claude writes from the catalog (To, Subject, Body), streamed in, in English or the society's language.
  * It can be copied, opened in the email app, or sent from the outbox (SendControls).
- * `work` is the identifying line ("ISWC … / ISRC … / artist"); `aside` sits right of the actions (ready state).
+ * `work` is the identifying line ("ISWC … / ISRC … / artist"); `aside` sits under the paper (whether it is marked ready).
  */
 export function RequestDoc({ issue, work, aside }: { issue: RequestIssue; work: string; aside?: ReactNode }) {
   const t = useTranslations("request");
@@ -107,6 +107,7 @@ export function RequestDoc({ issue, work, aside }: { issue: RequestIssue; work: 
   const languages = Array.from(new Set(["en", preview?.society_language ?? "en"]));
   const mailto = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   const ref = `RR-${issue.territory}-${String(issue.rank).padStart(4, "0")}`;
+  const today = useToday();
   const from = publisher ? `${publisher.contact} · ${publisher.name}` : "";
 
   return (
@@ -115,7 +116,7 @@ export function RequestDoc({ issue, work, aside }: { issue: RequestIssue; work: 
         <div className="rr-doc-line flex items-baseline justify-between gap-4 border-b-2 border-ink pb-4" style={{ animationDelay: "0.25s" }}>
           <span className="font-display text-[30px] leading-none">{t("brand")}</span>
           <span className="num text-[12px] text-gray">
-            {t("ref", { ref, date: formatDate(new Date()) })}
+            {today ? t("ref", { ref, date: today }) : ref}
           </span>
         </div>
 
@@ -169,35 +170,31 @@ export function RequestDoc({ issue, work, aside }: { issue: RequestIssue; work: 
           </div>
         </div>
 
-        {preview && preview.changes.length > 0 && (
-          <div className="rr-doc-line flex flex-col gap-2" style={{ animationDelay: "0.55s" }}>
-            <span className="paper-label">{t("changes")}</span>
-            <table className="dt-paper">
-              <thead>
-                <tr>
-                  <th scope="col" style={{ width: "28%" }}>
-                    {t("changeField")}
-                  </th>
-                  <th scope="col" style={{ width: "36%" }}>
-                    {t("changeRegistered", { society: issue.society })}
-                  </th>
-                  <th scope="col" style={{ width: "36%" }}>
-                    {t("changeCorrect")}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {preview.changes.map((c) => (
-                  <tr key={`${c.field}-${c.correct}`}>
-                    <td>{c.field}</td>
-                    <td className="num">{c.registered}</td>
-                    <td className="num font-bold">{c.correct}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        {/* Send it: right under the address and subject, like an email composer, not after the whole letter. */}
+        <div className="rr-doc-line flex flex-col gap-3 border-y border-ink/15 py-4" style={{ animationDelay: "0.55s" }}>
+          <span className="paper-label">3 · {t("sendLabel")}</span>
+          <div className="flex flex-wrap items-center gap-3">
+            <SendControls
+              issue={{ issue_id: issue.issue_id, song_id: issue.song_id, territory: issue.territory, error_type: issue.error_type, work_id: issue.work_id }}
+              society={issue.society}
+              to={email}
+              subject={subject}
+              body={body}
+              lang={lang}
+              ready={ready}
+              variant="ghost"
+            />
+            <a
+              href={ready ? mailto : undefined}
+              aria-disabled={!ready}
+              onClick={() => haptic("tap")}
+              className={`btn-text ${ready ? "" : "pointer-events-none text-gray-dim!"}`}
+            >
+              {t("openInEmailApp")}
+            </a>
           </div>
-        )}
+          {!ready && draft.status !== "error" && <span className="text-[12px] text-gray">{t("sendWhenWritten")}</span>}
+        </div>
 
         <div className="rr-doc-line flex flex-col gap-2" style={{ animationDelay: "0.7s" }}>
           <span className="flex items-center justify-between gap-3">
@@ -220,27 +217,7 @@ export function RequestDoc({ issue, work, aside }: { issue: RequestIssue; work: 
         </div>
       </article>
 
-      <div className="rr-doc-actions flex flex-wrap items-center gap-3">
-        <a
-          href={ready ? mailto : undefined}
-          aria-disabled={!ready}
-          onClick={() => haptic("tap")}
-          className={`btn-ghost ${ready ? "" : "pointer-events-none"}`}
-        >
-          {t("openInEmailApp")}
-        </a>
-        <SendControls
-          issue={{ issue_id: issue.issue_id, song_id: issue.song_id, territory: issue.territory, error_type: issue.error_type, work_id: issue.work_id }}
-          society={issue.society}
-          to={email}
-          subject={subject}
-          body={body}
-          lang={lang}
-          ready={ready}
-          variant="ghost"
-        />
-        {aside && <span className="ml-auto flex items-center gap-3 text-[13px] text-gray">{aside}</span>}
-      </div>
+      {aside && <div className="rr-doc-actions flex flex-wrap items-center justify-end gap-3 text-[13px] text-gray">{aside}</div>}
     </div>
   );
 }

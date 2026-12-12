@@ -147,59 +147,67 @@ export function SongScreen({ detail, issue, rows, rate }: { detail: SongDetail; 
 
       {issue && (
         <div className="dt-cards">
-          {register ? (
-            <div className="glass-card flex max-w-[460px] min-w-0 flex-[1_1_340px] flex-col gap-[18px] px-8 pt-8 pb-[30px]" style={vt("info")}>
-              <h2 className="font-display m-0 text-[40px]">{issue.error_type === "unregistered" ? t("nothingToCompare") : t("catalogData")}</h2>
-              <p className="m-0 text-[15px] leading-[1.6] text-gray">{issue.error_type === "unregistered" ? t("nothingNote") : t(`why.${issue.error_type}`)}</p>
-              <table className="df">
-                <thead>
-                  <tr>
-                    <th scope="col">{t("writer")}</th>
-                    <th scope="col">IPI</th>
-                    <th scope="col" className="text-right!">
-                      {t("share")}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {song.writers.map((w) => (
-                    <tr key={`${w.writer_ipi}-${w.writer_name}`}>
-                      <td className="font-bold">{w.writer_name}</td>
-                      <td className="num">{w.writer_ipi || "—"}</td>
-                      <td className="num text-right">{pct(w.share_pct)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <p className="num m-0 flex flex-wrap gap-x-6 gap-y-1.5 text-[13px] text-gray">
-                <span className="font-bold text-ink">{song.artists}</span>
-                {song.isrc && <span>ISRC {song.isrc}</span>}
-                <span>{song.iswc ? `ISWC ${song.iswc}` : t("noIswc")}</span>
-              </p>
-              {rate !== null && <p className="num m-0 text-[13px] text-gray">{t("assumedRate", { country, rate: formatRate(rate) })}</p>}
-            </div>
-          ) : (
-            <section aria-label={t("differences")} className="glass-card min-w-0 flex-[999_1_640px] px-10 pt-10 pb-9 max-sm:px-5 max-sm:pt-7" style={vt("diff")}>
-              <Comparison song={song} place={place!} />
-              {!isReady && (
-                <div className="mt-9 flex flex-wrap items-center gap-5">
-                  <button
-                    type="button"
-                    className="btn-main h-[60px]! px-10! text-[18px]!"
-                    onClick={() => {
-                      setAsked(true);
-                      mark(true);
-                    }}
-                  >
-                    {t("fixThis")}
-                  </button>
-                  <span className="max-w-[380px] text-[14px] leading-normal text-gray">{t("fixThisNote", { society: issue.society })}</span>
+          {/* Step 1: what is wrong, in a few lines. Only the fields that differ; the rest are one click away. */}
+          <section aria-label={t("step1")} className="glass-card flex max-w-[600px] min-w-0 flex-[1_1_380px] flex-col gap-5 px-8 pt-8 pb-8 max-sm:px-5" style={vt("info")}>
+            <span className="readout">1 · {t("step1")}</span>
+            {register ? (
+              <>
+                <div>
+                  <h2 className="font-display m-0 text-[40px] max-sm:text-[32px]">
+                    {issue.error_type === "unregistered" ? t("notRegistered", { society: issue.society }) : t("catalogData")}
+                  </h2>
+                  <p className="m-0 mt-3 text-[15px] leading-[1.6] text-gray">
+                    {issue.error_type === "unregistered" ? t("notRegisteredNote", { society: issue.society, country }) : t(`why.${issue.error_type}`)}
+                  </p>
                 </div>
-              )}
-            </section>
-          )}
+                <table className="df">
+                  <thead>
+                    <tr>
+                      <th scope="col">{t("writer")}</th>
+                      <th scope="col">IPI</th>
+                      <th scope="col" className="text-right!">
+                        {t("share")}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {song.writers.map((w) => (
+                      <tr key={`${w.writer_ipi}-${w.writer_name}`}>
+                        <td className="font-bold">{w.writer_name}</td>
+                        <td className="num">{w.writer_ipi || "—"}</td>
+                        <td className="num text-right">{pct(w.share_pct)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {rate !== null && <p className="num m-0 text-[13px] text-gray">{t("assumedRate", { country, rate: formatRate(rate) })}</p>}
+              </>
+            ) : (
+              <Comparison song={song} place={place!} />
+            )}
+            {!showDoc && (
+              <div className="mt-2 flex flex-wrap items-center gap-5">
+                <button
+                  type="button"
+                  className="btn-main h-[60px]! px-10! text-[18px]!"
+                  onClick={() => {
+                    setAsked(true);
+                    mark(true);
+                  }}
+                >
+                  {t("fixThis")}
+                </button>
+                <span className="max-w-[300px] text-[14px] leading-normal text-gray">{t("fixThisNote", { society: issue.society })}</span>
+              </div>
+            )}
+          </section>
 
-          <section aria-label={t("requestLabel")} className={`min-w-0 ${register ? "flex-[999_1_640px]" : "flex-[1_1_500px]"}`} style={vt("doc")}>
+          {/* Step 2 and 3: the request, then sending it (the send buttons sit under its subject). */}
+          <section aria-label={t("requestLabel")} className="flex min-w-0 flex-[999_1_600px] flex-col gap-3" style={vt("doc")}>
+            <p className="rr-clear m-0 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span className="readout">2 · {t("step2", { society: issue.society })}</span>
+              <span className="text-[13px] text-gray">{t("step2Hint")}</span>
+            </p>
             {showDoc ? (
               <RequestDoc
                 issue={{ ...issueRef(issue), error_type: issue.error_type, title: song.title, society: issue.society, rank: issue.rank }}
@@ -207,18 +215,16 @@ export function SongScreen({ detail, issue, rows, rate }: { detail: SongDetail; 
                 aside={
                   isReady ? (
                     <>
-                      {t("readyToSend", { society: issue.society })}
+                      {t("markedReady")}
                       <button type="button" className="btn-text text-[13px]!" onClick={() => setReady([issue.issue_id], false)}>
                         {t("notReadyYet")}
                       </button>
                     </>
-                  ) : (
-                    t("notReady")
-                  )
+                  ) : null
                 }
               />
             ) : (
-              <div className="glass-card flex min-h-[360px] md:min-h-[640px] flex-col items-center justify-center gap-3 border-dashed! border-ink/28! p-10 text-center">
+              <div className="glass-card flex min-h-[320px] flex-col items-center justify-center gap-3 border-dashed! border-ink/28! p-10 text-center md:min-h-[480px]">
                 <p className="font-display m-0 text-[40px]">{t("yourCorrection")}</p>
                 <p className="m-0 max-w-[300px] text-[14px] leading-normal text-gray">{t("yourCorrectionNote")}</p>
               </div>
@@ -283,61 +289,65 @@ type Row = { field: string; catalog: string; registered: string; differs: boolea
 
 function Comparison({ song, place }: { song: SongDetail["song"]; place: SongDetail["territories"][number] }) {
   const t = useTranslations("comparison");
+  const [all, setAll] = useState(false);
   const regs = place.registrations;
   const society = regs[0]?.society ?? place.society;
   const rows = rowsFor(t, song, regs);
-  const off = rows.filter((r) => r.differs).length;
+  const off = rows.filter((r) => r.differs);
+  const same = rows.length - off.length;
+  const shown = all ? rows : off;
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
-        <h2 className="font-display m-0 text-[48px] max-sm:text-[36px]">{t("title", { society })}</h2>
-        <span className="text-[13px] text-gray">{t("summary", { off, same: rows.length - off })}</span>
+      <div>
+        <h2 className="font-display m-0 text-[40px] max-sm:text-[32px]">{t("title", { society })}</h2>
+        <p className="m-0 mt-3 text-[15px] leading-[1.6] text-gray">{t("summary", { off: off.length, total: rows.length })}</p>
       </div>
-      <div className="overflow-x-auto">
-        <table className="d" style={{ minWidth: 620 }}>
-          <thead>
-            <tr>
-              <th scope="col" style={{ width: "22%" }}>
-                {t("field")}
-              </th>
-              <th scope="col" style={{ width: "28%" }}>
-                {t("catalog")}
-              </th>
-              <th scope="col" style={{ width: "28%" }}>
-                {t("registeredAt", { society })}
-              </th>
-              <th scope="col" style={{ width: "22%" }}>
-                {t("status")}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={`${r.field}-${r.catalog}-${r.registered}`} data-off={r.differs}>
-                <th scope="row">{r.field}</th>
-                <td className={r.code ? "num" : ""}>
-                  <span className={r.differs ? "font-bold" : ""}>
-                    <Marked value={r.catalog} other={r.registered} />
+      <table className="d">
+        <thead>
+          <tr>
+            <th scope="col" style={{ width: "30%" }}>
+              {t("field")}
+            </th>
+            <th scope="col" style={{ width: "35%" }}>
+              {t("catalog")}
+            </th>
+            <th scope="col" style={{ width: "35%" }}>
+              {t("registeredAt", { society })}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {shown.map((r) => (
+            <tr key={`${r.field}-${r.catalog}-${r.registered}`} data-off={all && r.differs}>
+              <th scope="row">
+                <span className={r.differs ? "text-ink" : ""}>{r.field}</span>
+                {r.differs && (
+                  <span className="mt-1 flex items-center gap-1.5 text-[12px] font-bold" style={{ color: SEVERITY_COLOR.yellow }}>
+                    <SeverityIcon severity="yellow" size={10} />
+                    {r.status}
                   </span>
-                </td>
-                <td className={r.code ? "num" : ""}>
-                  {r.registered ? <Marked value={r.registered} other={r.catalog} /> : <span className="diff-missing">{t("missing")}</span>}
-                </td>
-                <td>
-                  {r.differs ? (
-                    <span className="sev-badge" style={{ color: SEVERITY_COLOR.yellow }}>
-                      <SeverityIcon severity="yellow" />
-                      {r.status}
-                    </span>
-                  ) : (
-                    <span className="text-[13px] text-gray">{t("identical")}</span>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                )}
+              </th>
+              <td className={`${r.code ? "num" : ""} ${r.differs ? "" : "text-gray"}`}>
+                <span className={r.differs ? "font-bold" : ""}>
+                  <Marked value={r.catalog} other={r.registered} />
+                </span>
+              </td>
+              <td className={`${r.code ? "num" : ""} ${r.differs ? "" : "text-gray"}`}>
+                {r.registered ? <Marked value={r.registered} other={r.catalog} /> : <span className="diff-missing">{t("missing")}</span>}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {same > 0 && (
+        <button type="button" className="btn-text self-start text-[13px]!" onClick={() => setAll(!all)} aria-expanded={all}>
+          {all ? t("hideMatching") : t("showMatching", { count: same })}
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true" style={{ transform: all ? "rotate(180deg)" : "none" }}>
+            <path d="M2.5 4.5 6 8l3.5-3.5" />
+          </svg>
+        </button>
+      )}
     </>
   );
 }

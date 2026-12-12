@@ -266,39 +266,38 @@
       "possibly_registered": "The society seems to have the work under another title, so the streams are not linked to it: ask it to identify the work, not to register it again."
     },
     "blockedAt": "blocked at {society}",
-    "readyAt": "ready to claim at {society}",
+    "readyAt": "request written for {society}",
     "ofTheRights": ", {share} of the rights",
-    "differences": "Differences",
-    "nothingToCompare": "Nothing to compare",
-    "nothingNote": "There is nothing to compare when a song is not registered. Royalty Radar goes straight to the registration request, filled in from your catalog and ready to send.",
     "catalogData": "Your catalog",
     "writer": "Writer",
     "share": "Share",
     "assumedRate": "Assumed rate in {country}: {rate} per stream",
     "fixThis": "Fix this",
-    "fixThisNote": "Writes the request to {society}, using the values from your catalog.",
+    "fixThisNote": "Writes the request to {society} with the values from your catalog.",
     "requestLabel": "Request",
     "yourCorrection": "Your request",
-    "yourCorrectionNote": "Click Fix this. We fill in the request from your catalog, ready to send.",
-    "readyToSend": "Ready to send to {society}",
+    "yourCorrectionNote": "Click Fix this. Royalty Radar writes the request to the society from your catalog.",
     "notReadyYet": "Not ready yet",
-    "notReady": "Not marked as ready",
     "toastReady": "{song} is ready. {amount} to claim.",
     "leftText": "{amount} still blocked in {count, plural, one {# issue} other {# issues}}.",
     "allReady": "All {count} issues are ready.",
     "fixNext": "Fix next issue",
     "finish": "Finish",
-    "markReady": "Mark as ready"
+    "markReady": "Mark as ready",
+    "step1": "What's wrong",
+    "step2": "Your request to {society}",
+    "step2Hint": "Written from your catalog. Check it, then send it.",
+    "notRegistered": "Not registered at {society}",
+    "notRegisteredNote": "{society} has no record of this song, so it cannot pay for its streams in {country}. Your request registers it, with these details from your catalog.",
+    "markedReady": "Marked as ready."
   },
   "comparison": {
-    "title": "Your catalog vs. {society}",
-    "summary": "{off} to fix, {same} match",
+    "title": "What's wrong at {society}",
+    "summary": "{off, plural, one {# field differs} other {# fields differ}} from your catalog, out of {total}.",
     "field": "Field",
-    "catalog": "Catalog",
-    "registeredAt": "On file at {society}",
-    "status": "Status",
+    "catalog": "Your catalog",
+    "registeredAt": "At {society}",
     "missing": "missing",
-    "identical": "Match",
     "fields": {
       "title": "Title",
       "iswc": "ISWC",
@@ -319,7 +318,9 @@
       "differentShare": "Different share",
       "notInCatalog": "Not in catalog",
       "not100": "Not 100%"
-    }
+    },
+    "showMatching": "Show the {count, plural, one {# field that matches} other {# fields that match}}",
+    "hideMatching": "Hide the fields that match"
   },
   "request": {
     "brand": "Royalty Radar",
@@ -345,12 +346,10 @@
     "copyBody": "Copy letter",
     "emailPlaceholder": "{society} registration email",
     "emailRemembered": "Remembered for every {society} request on this device.",
-    "changes": "Correct values",
-    "changeField": "Field",
-    "changeRegistered": "On file at {society}",
-    "changeCorrect": "Correct",
     "openInEmailApp": "Open in email app",
-    "writing": "Writing the request…"
+    "writing": "Writing the request…",
+    "sendLabel": "Send it",
+    "sendWhenWritten": "You can send it once the letter is written."
   },
   "errors": {
     "apiUnreachable": "The Python API is not responding at {url}."
