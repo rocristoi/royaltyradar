@@ -13,7 +13,10 @@ FILES = {
     "dsp_usage": ("dsp_usage.csv", DSP_USAGE_COLUMNS),
 }
 
+ANSWER_KEY = ("answer_key.csv", ANSWER_KEY_COLUMNS)
+
 TERRITORIES = ["RO", "DE", "TR", "FR"]
+SOCIETIES = {"RO": "UCMR-ADA", "DE": "GEMA", "TR": "MESAM", "FR": "SACEM"}
 
 
 class Severity(str, Enum):
