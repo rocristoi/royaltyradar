@@ -34,7 +34,7 @@
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
 
-  /* The globe's stage, shared by Import (spin) and Hartă (map): pages reserve the same height. */
+  /* The globe's stage, shared by Import (spin) and Map (map): pages reserve the same height. */
   --globe-h-import: clamp(260px, 38svh, 380px);
   --globe-h-map: clamp(360px, 56svh, 560px);
 }
@@ -227,43 +227,14 @@ nav {
   animation: rr-fade-in 240ms var(--rr-ease) 320ms both;
 }
 /* Content that arrives after loading fades up instead of popping in. */
+/* backwards, not both: once done it leaves no opacity/transform behind, so glass above still blurs the globe. */
 .reveal {
-  animation: rr-reveal 420ms var(--rr-ease) both;
+  animation: rr-reveal 420ms var(--rr-ease) backwards;
 }
 @media (prefers-reduced-motion: reduce) {
   .reveal {
-    animation: rr-fade-in 200ms linear both;
+    animation: rr-fade-in 200ms linear backwards;
   }
-}
-
-/* ---------- the correction document ---------- */
-
-@keyframes doc-in {
-  from {
-    opacity: 0;
-    transform: translateY(28px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes line-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.doc {
-  animation: doc-in 0.7s var(--rr-ease) both;
-}
-.doc .doc-line {
-  animation: line-in 0.45s var(--rr-ease) both;
-  animation-delay: calc(0.25s + var(--i, 0) * 0.15s);
 }
 
 /* ---------- view transitions (React <ViewTransition>) ---------- */
@@ -370,44 +341,9 @@ nav {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .doc,
-  .doc .doc-line {
-    animation: none;
-  }
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
-    animation: none !important;
-  }
-}
-
-/* ---------- print: only the correction document ---------- */
-
-@media print {
-  @page {
-    margin: 18mm;
-  }
-  html,
-  body {
-    background: #fff !important;
-    color: #000 !important;
-  }
-  body * {
-    visibility: hidden;
-  }
-  .print-doc,
-  .print-doc * {
-    visibility: visible;
-  }
-  .print-doc {
-    position: absolute;
-    inset: 0 auto auto 0;
-    width: 100%;
-    background: #fff !important;
-    animation: none !important;
-    padding: 0 !important;
-  }
-  .print-doc * {
     animation: none !important;
   }
 }

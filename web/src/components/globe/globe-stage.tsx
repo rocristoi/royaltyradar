@@ -426,8 +426,8 @@ export function GlobeStage() {
   const lit = rows.filter((r) => r.blocked_eur > 0);
   const label =
     mode === "map"
-      ? `Harta sumelor blocate: ${lit.map((r) => `${TERRITORY_NAMES[r.territory] ?? r.territory} ${formatEur(r.blocked_eur)}`).join(", ")}. România e țara catalogului.`
-      : "Globul se rotește în timp ce încarci fișierele.";
+      ? `Map of blocked money: ${lit.map((r) => `${TERRITORY_NAMES[r.territory] ?? r.territory} ${formatEur(r.blocked_eur)}`).join(", ")}. Romania is the catalog's home country.`
+      : "The globe turns while you upload your files.";
 
   return (
     <div
@@ -467,7 +467,7 @@ export function GlobeStage() {
               {money ? (
                 <span className="font-display num mt-1 text-[13px] text-money md:text-[16px]">{formatEur(row.blocked_eur)}</span>
               ) : (
-                <span className="readout mt-1 text-[10px]">catalog</span>
+                <span className="readout mt-1 text-[10px]">home</span>
               )}
             </Link>
           );

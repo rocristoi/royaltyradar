@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-/** Chromium's install prompt, kept so the app can offer "Instalează" from its own menu instead of a banner. */
+/** Chromium's install prompt, kept so the app can offer "Install" from its own menu instead of a banner. */
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
 
 let deferred: InstallEvent | null = null;

@@ -7,7 +7,7 @@ import { haptic } from "@/lib/native/haptics";
 import { canShareFiles, shareFile } from "@/lib/native/share";
 
 /**
- * All corrections as one zip. Where the system share sheet takes files (phones, Safari), "Trimite"
+ * All corrections as one zip. Where the system share sheet takes files (phones, Safari), "Share"
  * hands the zip to Mail, Drive, WhatsApp…; elsewhere it downloads.
  */
 export function ShareZip({ territory, label }: { territory?: string; label: string }) {
@@ -37,8 +37,8 @@ export function ShareZip({ territory, label }: { territory?: string; label: stri
     () => false,
   );
   return (
-    <Button onClick={run} pending={state === "busy"} pendingLabel="Pregătesc arhiva…">
-      {state === "done" ? "Gata" : state === "error" ? "Nu a mers, reîncearcă" : mobileShare ? `Trimite ${label}` : `Descarcă ${label}`}
+    <Button onClick={run} pending={state === "busy"} pendingLabel="Preparing the zip…">
+      {state === "done" ? "Done" : state === "error" ? "Failed, try again" : mobileShare ? `Share ${label}` : `Download ${label}`}
     </Button>
   );
 }

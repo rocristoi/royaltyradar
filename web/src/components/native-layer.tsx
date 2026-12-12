@@ -21,7 +21,7 @@ export function OfflineBar() {
       role="status"
       className="fixed inset-x-0 top-[calc(48px+var(--safe-top))] z-30 border-b border-line bg-step-2 px-5 py-2 text-center text-[13px] text-bone md:top-[88px] md:mx-auto md:max-w-[480px] md:rounded-full md:border"
     >
-      Offline: reîncerc când revine conexiunea.
+      Offline: retrying when the connection is back.
     </div>
   );
 }

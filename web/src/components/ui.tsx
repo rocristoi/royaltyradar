@@ -10,7 +10,7 @@ import type { MatchMethod, Severity } from "@/lib/types";
 const LOADER_SIZE = { sm: 18, md: 36, lg: 60 } as const;
 
 /** The one loader in the app (ldrs Grid), in bone. */
-export function Loader({ size = "md", label = "Se încarcă" }: { size?: keyof typeof LOADER_SIZE; label?: string }) {
+export function Loader({ size = "md", label = "Loading" }: { size?: keyof typeof LOADER_SIZE; label?: string }) {
   return (
     <span role="status" aria-label={label} className="inline-flex">
       <Grid size={LOADER_SIZE[size]} speed={1.5} color="#EFE7D6" />
@@ -150,13 +150,13 @@ export function MethodBadge({ method, rejected = false }: { method: MatchMethod;
         <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
           <path d="M2 2l6 6M8 2l-6 6" />
         </svg>
-        Respinsă de AI
+        Rejected by AI
       </span>
     );
   if (method === "llm") return <span className={`${base} bg-bone text-black`}>AI</span>;
   if (method === "isrc" || method === "iswc") return <span className={`${base} border border-line-strong text-gray`}>{MATCH_METHODS[method]}</span>;
-  if (method === "title") return <span className={`${base} border border-line-strong text-bone`}>Titlu</span>;
-  return <span className={`${base} border border-dashed border-gray-dim text-gray`}>Nepotrivit</span>;
+  if (method === "title") return <span className={`${base} border border-line-strong text-bone`}>Title</span>;
+  return <span className={`${base} border border-dashed border-gray-dim text-gray`}>Unmatched</span>;
 }
 
 /* ---------- notices ---------- */
@@ -175,17 +175,16 @@ export function Notice({ tone = "info", title, children }: { tone?: "info" | "er
 
 export function PendingNotice({ step }: { step: string }) {
   return (
-    <Notice title="Analiza nu rulează încă">
-      Următorul pas de implementat: <Code>{PENDING_STEPS[step] ?? step}</Code>. Datele sunt încărcate; cifrele apar aici imediat ce pasul
-      întoarce rezultate.
+    <Notice title="The analysis is not running yet">
+      Next step to implement: <Code>{PENDING_STEPS[step] ?? step}</Code>. The data is loaded; the numbers appear here as soon as that step returns results.
     </Notice>
   );
 }
 
 export function ApiDown({ message }: { message: string }) {
   return (
-    <Notice tone="error" title="Nu pot citi datele">
-      {message} Pornește API-ul: <Code>uvicorn royaltyradar.api:app --reload</Code>
+    <Notice tone="error" title="Can't read the data">
+      {message} Start the API: <Code>uvicorn royaltyradar.api:app --reload</Code>
     </Notice>
   );
 }

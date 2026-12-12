@@ -16,7 +16,7 @@ const archivo = Archivo({ subsets: ["latin", "latin-ext"], axes: ["wdth"], varia
 
 export const metadata: Metadata = {
   title: { default: "Royalty Radar", template: "%s · Royalty Radar" },
-  description: "Găsește banii blocați ai autorilor, pe fiecare țară, și generează corecturile.",
+  description: "Find songwriters' blocked royalties, country by country, and get the requests to fix them.",
   applicationName: "Royalty Radar",
   appleWebApp: { capable: true, title: "Royalty Radar", statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false, address: false, email: false },
@@ -32,7 +32,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ro" className={archivo.variable}>
+    <html lang="en" className={archivo.variable}>
       <body className="min-h-dvh font-sans">
         <TopNav />
         <MobileBar />

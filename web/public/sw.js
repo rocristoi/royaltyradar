@@ -4,7 +4,7 @@
 // - Page navigations: network first, keep the last good copy, fall back to it (or to /offline.html).
 // - API calls and RSC/data requests: never cached. Next's useOffline retries them when the network returns.
 
-const VERSION = "rr-v1";
+const VERSION = "rr-v2";
 const STATIC = `${VERSION}-static`;
 const PAGES = `${VERSION}-pages`;
 const SHELL = ["/offline.html", "/icons/icon-192.png", "/icons/icon-512.png"];

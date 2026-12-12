@@ -6,8 +6,8 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "Royalty Radar",
     short_name: "Royalty Radar",
-    description: "Găsește banii blocați ai autorilor, pe fiecare țară, și generează corecturile.",
-    lang: "ro",
+    description: "Find songwriters' blocked royalties, country by country, and get the requests to fix them.",
+    lang: "en",
     dir: "ltr",
     start_url: "/",
     scope: "/",
@@ -23,7 +23,7 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       { name: "Import", short_name: "Import", url: "/import", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
-      { name: "Top probleme", short_name: "Probleme", url: "/issues", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "Issues", short_name: "Issues", url: "/issues", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
     ],
     // Installed on desktop Chromium: "Open with Royalty Radar" on .csv files lands on Import.
     file_handlers: [{ action: "/import", accept: { "text/csv": [".csv"] } }],

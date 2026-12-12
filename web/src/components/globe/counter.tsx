@@ -32,9 +32,9 @@ export function MapCounter({ total }: { total: number }) {
   return (
     <>
       <span aria-hidden className="num">
-        {formatInt(shown)} €
+        €{formatInt(shown)}
       </span>
-      <span className="sr-only">{formatInt(target)} €</span>
+      <span className="sr-only">€{formatInt(target)}</span>
     </>
   );
 }

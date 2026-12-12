@@ -65,7 +65,7 @@ export function PullToRefresh() {
       className="pointer-events-none fixed inset-x-0 top-[calc(48px+var(--safe-top))] z-30 flex justify-center md:top-24"
       style={{ transform: `translateY(${shown - 40}px)`, opacity: Math.min(1, shown / THRESHOLD) }}
     >
-      <Loader size="sm" label="Reîncarc" />
+      <Loader size="sm" label="Refreshing" />
     </div>
   );
 }

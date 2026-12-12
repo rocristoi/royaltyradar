@@ -27,7 +27,7 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     res = await fetch(`${API_URL}${path}`, { ...init, cache: "no-store" });
   } catch {
-    throw new ApiError(`API-ul Python nu răspunde la ${API_URL}.`, 503);
+    throw new ApiError(`The Python API is not responding at ${API_URL}.`, 503);
   }
   if (!res.ok) throw new ApiError(await detail(res), res.status);
   return res.json() as Promise<T>;

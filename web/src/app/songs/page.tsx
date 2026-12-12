@@ -5,13 +5,13 @@ import { ApiDown, DataTable, Fallback, Loading, Money, ScreenTitle } from "@/com
 import { api, attempt } from "@/lib/api";
 import { formatInt } from "@/lib/labels";
 
-export const metadata: Metadata = { title: "Piese" };
+export const metadata: Metadata = { title: "Songs" };
 
 /** The whole catalogue, by money blocked. Reached from a song, not from the tabs. */
 export default function SongsPage() {
   return (
     <div className="pt-2 md:pt-10">
-      <ScreenTitle>Piese</ScreenTitle>
+      <ScreenTitle>Songs</ScreenTitle>
       <Loading fallback={<Fallback className="min-h-[40vh]" />}>
         <Songs />
       </Loading>
@@ -26,9 +26,9 @@ async function Songs() {
   if (songs.length === 0) {
     return (
       <p className="mt-8 text-gray">
-        Catalogul e gol.{" "}
+        The catalog is empty.{" "}
         <Link href="/import" className="text-bone underline underline-offset-4">
-          Importă fișierele
+          Import the files
         </Link>
         .
       </p>
@@ -36,20 +36,20 @@ async function Songs() {
   }
   return (
     <div className="mt-10">
-      <p className="m-0 mb-5 text-[15px] text-gray">{formatInt(songs.length)} piese în catalog.</p>
+      <p className="m-0 mb-5 text-[15px] text-gray">{formatInt(songs.length)} songs in the catalog.</p>
       <DataTable minWidth={760}>
         <thead>
           <tr>
             <th scope="col">Titlu</th>
-            <th scope="col">Artiști</th>
+            <th scope="col">Artists</th>
             <th scope="col" className="text-right">
-              Autori
+              Writers
             </th>
             <th scope="col" className="text-right">
-              Probleme
+              Issues
             </th>
             <th scope="col" className="text-right">
-              Blocat
+              Blocked
             </th>
           </tr>
         </thead>
@@ -66,16 +66,16 @@ async function Songs() {
                 </Link>
                 <span className="ml-2 font-mono text-xs text-gray-dim">{song.song_id}</span>
               </td>
-              <td data-label="Artiști" className="text-gray">
+              <td data-label="Artists" className="text-gray">
                 {song.artists}
               </td>
-              <td data-label="Autori" className="num text-right">
+              <td data-label="Writers" className="num text-right">
                 {song.writers}
               </td>
-              <td data-label="Probleme" className={`num text-right ${song.issues ? "" : "text-gray-dim"}`}>
+              <td data-label="Issues" className={`num text-right ${song.issues ? "" : "text-gray-dim"}`}>
                 {song.issues || "—"}
               </td>
-              <td data-label="Blocat" className="text-right">
+              <td data-label="Blocked" className="text-right">
                 {song.blocked_eur ? <Money value={song.blocked_eur} className="text-[24px]" /> : <span className="text-gray-dim">—</span>}
               </td>
             </tr>

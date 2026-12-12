@@ -32,7 +32,7 @@ export function Button({
     >
       {pending ? (
         <>
-          <Loader size="sm" label={pendingLabel ?? "Se lucrează"} />
+          <Loader size="sm" label={pendingLabel ?? "Working"} />
           {pendingLabel ?? children}
         </>
       ) : (

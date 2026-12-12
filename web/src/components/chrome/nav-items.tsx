@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** The four tabs, in the design's order: the flow goes Import → Hartă → Probleme, Potriviri explains the links. */
+/** The four tabs, in the design's order: the flow goes Import → Map → Issues; AI Matches explains the links. */
 export const TABS: { href: string; label: string; short: string; match: (p: string) => boolean; icon: ReactNode }[] = [
   {
     href: "/import",
@@ -13,8 +13,8 @@ export const TABS: { href: string; label: string; short: string; match: (p: stri
   },
   {
     href: "/",
-    label: "Hartă",
-    short: "Hartă",
+    label: "Map",
+    short: "Map",
     match: (p) => p === "/",
     icon: (
       <>
@@ -25,15 +25,15 @@ export const TABS: { href: string; label: string; short: string; match: (p: stri
   },
   {
     href: "/issues",
-    label: "Probleme",
-    short: "Probleme",
+    label: "Issues",
+    short: "Issues",
     match: (p) => p.startsWith("/issues") || p.startsWith("/songs"),
     icon: <path d="M9 6.5h11M9 12h11M9 17.5h11M4 5.2 5.6 8H2.4ZM4 10.4l1.6 1.6L4 13.6 2.4 12ZM4 16.1a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8Z" />,
   },
   {
     href: "/matches",
-    label: "Potriviri AI",
-    short: "Potriviri",
+    label: "AI Matches",
+    short: "Matches",
     match: (p) => p.startsWith("/matches"),
     icon: <path d="M4 7h6.5a3 3 0 0 1 3 3v4a3 3 0 0 0 3 3H20M4 17h3.5M16.5 7H20M17 4l3 3-3 3M17 14l3 3-3 3" />,
   },

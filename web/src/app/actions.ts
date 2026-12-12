@@ -16,7 +16,7 @@ async function run<T>(fn: () => Promise<T>): Promise<ActionResult<T>> {
   }
 }
 
-/** Step 6 · "Rezolvă": document kind, recipient and the exact changes (instant; the letter streams separately). */
+/** Step 6 · "Get request": document kind, recipient and the exact changes (instant; the letter streams separately). */
 export async function previewResolve(song_id: string, territory: string, error_type: ErrorType, lang: string) {
   return run(() =>
     request<ResolvePreview>("/api/resolve/preview", {

@@ -7,7 +7,7 @@ export async function GET(request: Request) {
   try {
     upstream = await fetch(`${API_URL}/api/corrections.zip?${searchParams}`, { cache: "no-store" });
   } catch {
-    return new Response(`API-ul Python nu răspunde la ${API_URL}.`, { status: 503 });
+    return new Response(`The Python API is not responding at ${API_URL}.`, { status: 503 });
   }
   if (!upstream.ok || !upstream.body) {
     return new Response(await upstream.text(), { status: upstream.status });

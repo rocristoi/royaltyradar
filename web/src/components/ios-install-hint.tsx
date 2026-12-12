@@ -18,7 +18,7 @@ export function IosInstallHint() {
   if (!ios || standalone) return null;
   return (
     <p className="mt-10 border-t border-line pt-4 text-[13px] text-gray">
-      Pe iPhone, Royalty Radar se instalează ca aplicație: Distribuie, apoi „Adaugă pe ecranul principal”.
+      On iPhone, Royalty Radar installs as an app: tap Share, then “Add to Home Screen”.
     </p>
   );
 }

@@ -8,29 +8,29 @@ import { api, attempt } from "@/lib/api";
 import { formatInt } from "@/lib/labels";
 import type { MatchLink, MatchMethod } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Potriviri AI" };
+export const metadata: Metadata = { title: "AI Matches" };
 
 const rejectedByAI = (m: MatchLink) => m.match_method === "none" && m.match_reason.startsWith("Claude");
 const reason = (m: MatchLink) => m.match_reason.replace(/^Claude:\s*/, "");
 
 const FILTERS = {
-  all: { label: "Toate", test: () => true },
-  ai: { label: "Legate de AI", test: (m: MatchLink) => m.match_method === "llm" },
-  rejected: { label: "Respinse de AI", test: rejectedByAI },
-  title: { label: "Prin titlu", test: (m: MatchLink) => m.match_method === "title" },
-  none: { label: "Nepotrivite", test: (m: MatchLink) => m.match_method === "none" && !rejectedByAI(m) },
+  all: { label: "All", test: () => true },
+  ai: { label: "Linked by AI", test: (m: MatchLink) => m.match_method === "llm" },
+  rejected: { label: "Rejected by AI", test: rejectedByAI },
+  title: { label: "By title", test: (m: MatchLink) => m.match_method === "title" },
+  none: { label: "Unmatched", test: (m: MatchLink) => m.match_method === "none" && !rejectedByAI(m) },
 } as const;
 type Filter = keyof typeof FILTERS;
 
-/** 05 · Potriviri AI: how every reported line was tied to a catalog song, and why. */
+/** 05 · AI Matches: how every reported line was tied to a catalog song, and why. */
 export default function MatchesPage({ searchParams }: PageProps<"/matches">) {
   return (
     <Screen>
       <div className="pt-2 md:pt-10">
-        <ScreenTitle>Potriviri AI</ScreenTitle>
+        <ScreenTitle>AI Matches</ScreenTitle>
         <p className="m-0 mt-6 max-w-[680px] text-[17px] leading-normal text-gray md:text-lg">
-          Întâi după cod, apoi după titlu. Ce rămâne neclar decide AI-ul: versiuni radio, remixuri, titluri scrise altfel. Fiecare decizie
-          vine cu motivul ei, inclusiv când refuză să lege o piesă.
+          First by code, then by title. What is still unclear, the AI decides: radio edits, remixes, titles spelled differently. Every
+          decision comes with its reason, including when it refuses to link a song.
         </p>
         <Loading fallback={<Fallback className="min-h-[40vh]" />}>
           <Matches searchParams={searchParams} />
@@ -51,13 +51,13 @@ async function Matches({ searchParams }: { searchParams: PageProps<"/matches">["
   const sum = (m: MatchMethod) => (stats ? stats.usage[m] + stats.registrations[m] : 0);
   const rows = list.matches.filter(FILTERS[filter].test);
   const columns = [
-    { value: sum("isrc") + sum("iswc"), label: "Prin cod", hint: "ISRC sau ISWC identic" },
-    { value: sum("title"), label: "Prin titlu", hint: "același titlu după normalizare" },
-    { value: sum("llm"), label: "Prin AI", hint: "versiuni, remixuri, titluri scrise altfel" },
+    { value: sum("isrc") + sum("iswc"), label: "By code", hint: "same ISRC or ISWC" },
+    { value: sum("title"), label: "By title", hint: "same title once normalised" },
+    { value: sum("llm"), label: "By AI", hint: "versions, remixes, titles spelled differently" },
     {
       value: sum("none"),
-      label: "Fără potrivire",
-      hint: `din care ${list.matches.filter(rejectedByAI).length} respinse de AI: seamănă, dar sunt alte piese`,
+      label: "No match",
+      hint: `of which ${list.matches.filter(rejectedByAI).length} rejected by AI: similar, but different songs`,
     },
   ];
 
@@ -76,11 +76,11 @@ async function Matches({ searchParams }: { searchParams: PageProps<"/matches">["
         ))}
       </dl>
 
-      <section aria-label="Toate deciziile" className="mt-16 md:mt-20">
+      <section aria-label="All decisions" className="mt-16 md:mt-20">
         <div className="mb-5 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <h2 className="font-display text-section m-0">Toate deciziile</h2>
+          <h2 className="font-display text-section m-0">All decisions</h2>
           <ChipLinks
-            label="Filtru metodă"
+            label="Filter by method"
             items={(Object.keys(FILTERS) as Filter[])
               .map((k) => ({
                 href: k === "all" ? "/matches" : `/matches?m=${k}`,
@@ -93,25 +93,25 @@ async function Matches({ searchParams }: { searchParams: PageProps<"/matches">["
         </div>
 
         {rows.length === 0 ? (
-          <p className="text-gray">Niciun rând pentru filtrul ales.</p>
+          <p className="text-gray">No rows for this filter.</p>
         ) : (
           <DataTable minWidth={1000}>
             <thead>
               <tr>
                 <th scope="col" className="w-[27%]">
-                  Titlu raportat
+                  Reported title
                 </th>
                 <th scope="col" className="w-[22%]">
-                  Piesa din catalog
+                  Catalog song
                 </th>
                 <th scope="col" className="w-[12%]">
-                  Metodă
+                  Method
                 </th>
                 <th scope="col" className="w-[8%] text-right">
-                  Scor
+                  Score
                 </th>
                 <th scope="col" className="w-[31%]">
-                  Motiv
+                  Reason
                 </th>
               </tr>
             </thead>
@@ -120,13 +120,13 @@ async function Matches({ searchParams }: { searchParams: PageProps<"/matches">["
                 <tr key={`${m.kind}-${m.item_id}`}>
                   <td data-primary>
                     <span className="flex flex-col gap-1">
-                      <span className="text-[15px]">„{m.title}”</span>
+                      <span className="text-[15px]">&ldquo;{m.title}&rdquo;</span>
                       <span className="num text-xs text-gray">
-                        {m.territory} · {m.kind === "usage" ? `${formatInt(m.streams ?? 0)} ascultări` : `înregistrare ${m.society}`}
+                        {m.territory} · {m.kind === "usage" ? `${formatInt(m.streams ?? 0)} streams` : `${m.society} registration`}
                       </span>
                     </span>
                   </td>
-                  <td data-label="Din catalog">
+                  <td data-label="Catalog song">
                     {m.song_id ? (
                       <Link
                         href={`/songs/${encodeURIComponent(m.song_id)}`}
@@ -136,13 +136,13 @@ async function Matches({ searchParams }: { searchParams: PageProps<"/matches">["
                         {m.song_title}
                       </Link>
                     ) : (
-                      <span className="text-sm text-gray">Nicio potrivire</span>
+                      <span className="text-sm text-gray">No match</span>
                     )}
                   </td>
-                  <td data-label="Metodă">
+                  <td data-label="Method">
                     <MethodBadge method={m.match_method} rejected={rejectedByAI(m)} />
                   </td>
-                  <td data-label="Scor titlu" className="num text-right text-gray">
+                  <td data-label="Title score" className="num text-right text-gray">
                     {Math.round(m.match_score)}
                   </td>
                   <td data-full className="leading-normal">
@@ -154,7 +154,7 @@ async function Matches({ searchParams }: { searchParams: PageProps<"/matches">["
           </DataTable>
         )}
         <p className="m-0 mt-6 border-t border-line pt-5 text-[13px] text-gray">
-          Potrivirile după cod (ISRC, ISWC) sunt numărate, nu listate: acolo nu e nimic de explicat. Scorul e asemănarea titlurilor, 0–100.
+          Matches by code (ISRC, ISWC) are counted, not listed: there is nothing to explain. The score is title similarity, 0–100.
         </p>
       </section>
     </>

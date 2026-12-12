@@ -12,14 +12,14 @@ export const metadata: Metadata = { title: "Import" };
 export default function ImportPage() {
   return (
     <Screen>
-      <section aria-label="Încarcă fișierele" className="pointer-events-none relative flex h-(--globe-h-import) flex-col justify-center">
+      <section aria-label="Upload the files" className="pointer-events-none relative flex h-(--globe-h-import) flex-col justify-center">
         <h1 className="font-display text-hero m-0 tracking-[-0.02em]">
-          Încarcă
+          Upload
           <br />
-          catalogul
+          your catalog
         </h1>
         <p className="m-0 mt-5 max-w-[420px] text-base leading-normal text-gray md:text-[17px]">
-          Royalty Radar compară catalogul cu ce e înregistrat la organismele de colectare și cu ce s-a ascultat, țară cu țară.
+          Royalty Radar compares your catalog with what is registered at the collecting societies and with what was streamed, country by country.
         </p>
       </section>
 

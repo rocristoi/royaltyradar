@@ -28,7 +28,7 @@ function InstallButton() {
       }}
       className="press inline-flex h-9 items-center rounded-full border border-line-strong px-3.5 font-label text-[12px] text-bone"
     >
-      Instalează
+      Install
     </button>
   );
 }
@@ -84,7 +84,7 @@ function TopNavView({ pathname }: { pathname: string }) {
     <div className="pointer-events-none fixed inset-x-0 top-0 z-40 hidden px-12 pt-5 md:block">
       <header className="glass-bar vt-top-nav pointer-events-auto mx-auto flex min-h-[60px] max-w-[1344px] items-center justify-between gap-6 rounded-full py-2 pr-2.5 pl-6">
         <Wordmark />
-        <nav aria-label="Secțiuni" className="flex items-center gap-0.5">
+        <nav aria-label="Sections" className="flex items-center gap-0.5">
           {TABS.map((tab) => {
             const on = tab.match(pathname);
             return (
@@ -131,7 +131,7 @@ function MobileBarView({ pathname }: { pathname: string }) {
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="m15 5-7 7 7 7" />
             </svg>
-            Probleme
+            Issues
           </button>
         ) : (
           <Wordmark />
@@ -146,7 +146,7 @@ function MobileBarView({ pathname }: { pathname: string }) {
 function TabBarView({ pathname }: { pathname: string }) {
   return (
     <nav
-      aria-label="Secțiuni"
+      aria-label="Sections"
       className="glass-bar vt-tab-bar fixed inset-x-0 bottom-0 z-40 border-x-0! border-b-0! pb-(--safe-bottom) md:hidden"
     >
       <ul className="m-0 grid h-(--rr-tab-h) list-none grid-cols-4 p-0 px-[var(--safe-left)]">

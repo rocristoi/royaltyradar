@@ -10,9 +10,9 @@ import { formatInt, plural } from "@/lib/labels";
 import { haptic } from "@/lib/native/haptics";
 
 const FILES = [
-  { name: "catalog", title: "Catalog", what: "piese, coduri, autori, procente" },
-  { name: "registrations", title: "Înregistrări", what: "ce e declarat la GEMA, MESAM, SACEM, UCMR-ADA" },
-  { name: "dsp_usage", title: "Ascultări", what: "rapoartele platformelor, pe țară" },
+  { name: "catalog", title: "Catalog", what: "songs, codes, writers, shares" },
+  { name: "registrations", title: "Registrations", what: "what is registered at GEMA, MESAM, SACEM, UCMR-ADA" },
+  { name: "dsp_usage", title: "Streams", what: "platform reports, by country" },
 ] as const;
 
 type Key = (typeof FILES)[number]["name"];
@@ -37,7 +37,7 @@ async function countRows(file: File): Promise<number | null> {
 
 type LaunchQueue = { setConsumer: (fn: (params: { files: { getFile: () => Promise<File> }[] }) => void) => void };
 
-/** 01 · Import: three files in a plain list. Drop them anywhere; Analizează sends the globe into the map. */
+/** 01 · Import: three files in a plain list. Drop them anywhere; Analyze sends the globe into the map. */
 export function UploadForm({ current }: { current: Record<Key, number> | null }) {
   const router = useRouter();
   const [picked, setPicked] = useState<Partial<Record<Key, Picked>>>({});
@@ -64,7 +64,7 @@ export function UploadForm({ current }: { current: Record<Key, number> | null })
     }
     if (unknown.length) {
       haptic("warning");
-      setError(`Nu știu unde merge ${unknown.join(", ")}. Alege-l din rândul potrivit.`);
+      setError(`Not sure where ${unknown.join(", ")} goes. Pick it from the right row.`);
     }
   }
 
@@ -150,22 +150,22 @@ export function UploadForm({ current }: { current: Record<Key, number> | null })
                   {p ? (
                     <span className="num truncate text-sm text-bone">
                       {p.file.name}
-                      <span className="text-gray">{p.rows === null ? "" : ` · ${plural(p.rows, "rând", "rânduri")}`}</span>
+                      <span className="text-gray">{p.rows === null ? "" : ` · ${plural(p.rows, "row", "rows")}`}</span>
                     </span>
                   ) : (
                     <span className="truncate text-sm text-gray">
                       {f.what}
-                      {current ? <span className="max-md:hidden"> · acum {formatInt(current[f.name])} rânduri</span> : null}
+                      {current ? <span className="max-md:hidden"> · now {formatInt(current[f.name])} rows</span> : null}
                     </span>
                   )}
                 </span>
-                <span className="shrink-0 text-sm font-semibold underline decoration-gray-dim underline-offset-4">{p ? "Schimbă" : "Alege"}</span>
+                <span className="shrink-0 text-sm font-semibold underline decoration-gray-dim underline-offset-4">{p ? "Change" : "Choose"}</span>
               </label>
               <input
                 id={`file-${f.name}`}
                 type="file"
                 accept=".csv,text/csv"
-                aria-label={`Fișierul ${f.title}`}
+                aria-label={`${f.title} file`}
                 className="sr-only"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
@@ -179,23 +179,23 @@ export function UploadForm({ current }: { current: Record<Key, number> | null })
       </ul>
 
       <p className="m-0 mt-4 text-[13px] text-gray">
-        Fișiere CSV. <span className="max-md:hidden">Poți trage toate trei deodată, oriunde pe ecran.</span>
+        CSV files. <span className="max-md:hidden">You can drop all three at once, anywhere on the screen.</span>
       </p>
 
       {error && (
         <div className="mt-6">
-          <Notice tone="error" title="Nu am putut citi fișierele">
+          <Notice tone="error" title="Couldn't read the files">
             {error}
           </Notice>
         </div>
       )}
 
       <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
-        <Button variant="primary" onClick={() => submit("upload")} disabled={!ready} pending={pending && action === "upload"} pendingLabel="Analizez…">
-          {ready ? "Analizează" : `Analizează (${n} din 3)`}
+        <Button variant="primary" onClick={() => submit("upload")} disabled={!ready} pending={pending && action === "upload"} pendingLabel="Analyzing…">
+          {ready ? "Analyze" : `Analyze (${n} of 3)`}
         </Button>
-        <Button variant="quiet" onClick={() => submit("demo")} disabled={pending} pending={pending && action === "demo"} pendingLabel="Încarc…">
-          sau folosește datele demo
+        <Button variant="quiet" onClick={() => submit("demo")} disabled={pending} pending={pending && action === "demo"} pendingLabel="Loading…">
+          or use the demo data
         </Button>
       </div>
     </div>
