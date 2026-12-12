@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Screen } from "@/components/screen";
 import { Suspense, ViewTransition, type ReactNode } from "react";
 
 import { ChipLinks } from "@/components/controls";
@@ -18,9 +19,11 @@ export async function generateMetadata({ params }: PageProps<"/songs/[id]">): Pr
 /** 04 · Detaliul piesei (and 03b, the registration request, when the song is not registered). */
 export default function SongPage({ params, searchParams }: PageProps<"/songs/[id]">) {
   return (
-    <Suspense fallback={<Fallback />}>
-      <Song params={params} searchParams={searchParams} />
-    </Suspense>
+    <Screen>
+      <Suspense fallback={<Fallback />}>
+        <Song params={params} searchParams={searchParams} />
+      </Suspense>
+    </Screen>
   );
 }
 
@@ -48,7 +51,7 @@ async function Song({ params, searchParams }: { params: PageProps<"/songs/[id]">
   return (
     <article className="pt-2 md:pt-8">
       <nav aria-label="Cale" className="hidden items-center gap-2.5 text-[13px] text-gray md:flex">
-        <Link href="/issues" className="hover:text-bone">
+        <Link href="/issues" transitionTypes={["nav-back"]} className="hover:text-bone">
           Top probleme
         </Link>
         <span aria-hidden>/</span>

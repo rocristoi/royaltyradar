@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Screen } from "@/components/screen";
 import { Suspense, ViewTransition } from "react";
 
 import { ButtonLink, ChipLinks } from "@/components/controls";
@@ -21,9 +22,11 @@ const issueKey = (i: Issue) => `${i.song_id}-${i.territory}-${i.error_type}`;
 /** 03 · Top probleme: the most expensive problem first, then the rest by €. */
 export default function IssuesPage({ searchParams }: PageProps<"/issues">) {
   return (
-    <Suspense fallback={<Fallback />}>
-      <Issues searchParams={searchParams} />
-    </Suspense>
+    <Screen>
+      <Suspense fallback={<Fallback />}>
+        <Issues searchParams={searchParams} />
+      </Suspense>
+    </Screen>
   );
 }
 
@@ -80,7 +83,7 @@ async function Issues({ searchParams }: { searchParams: PageProps<"/issues">["se
 
         <ViewTransition name={`song-${top.song_id}`} share="morph" default="none">
           <h1 className="font-display m-0 mt-7 text-[clamp(56px,12vw,196px)] tracking-[-0.015em] text-balance md:mt-9">
-            <Link href={fixHref(top)}>{top.title}</Link>
+            <Link href={fixHref(top)} transitionTypes={["nav-forward"]}>{top.title}</Link>
           </h1>
         </ViewTransition>
 
@@ -140,7 +143,7 @@ async function Issues({ searchParams }: { searchParams: PageProps<"/issues">["se
               {visible.map((issue, i) => {
                 const title = (
                   <Link
-                    href={fixHref(issue)}
+                    href={fixHref(issue)} transitionTypes={["nav-forward"]}
                     className="text-[15px] font-bold underline decoration-gray-dim underline-offset-4 hover:decoration-bone after:absolute after:inset-0 after:content-['']"
                   >
                     {issue.title}

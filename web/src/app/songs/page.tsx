@@ -60,6 +60,7 @@ async function Songs() {
               <td data-primary>
                 <Link
                   href={`/songs/${encodeURIComponent(song.song_id)}`}
+                  transitionTypes={["nav-forward"]}
                   className="text-[15px] font-bold after:absolute after:inset-0 after:content-['']"
                 >
                   {song.title}

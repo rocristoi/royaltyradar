@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Screen } from "@/components/screen";
 import { Suspense } from "react";
 
 import { ChipLinks } from "@/components/controls";
@@ -27,16 +28,18 @@ type Filter = keyof typeof FILTERS;
 /** 05 · Potriviri AI: how every reported line was tied to a catalog song, and why. */
 export default function MatchesPage({ searchParams }: PageProps<"/matches">) {
   return (
-    <div className="pt-2 md:pt-10">
-      <ScreenTitle>Potriviri AI</ScreenTitle>
-      <p className="m-0 mt-6 max-w-[680px] text-[17px] leading-normal text-gray md:text-lg">
-        Întâi după cod, apoi după titlu. Ce rămâne neclar decide AI-ul: versiuni radio, remixuri, titluri scrise altfel. Fiecare decizie vine cu
-        motivul ei, inclusiv când refuză să lege o piesă.
-      </p>
-      <Suspense fallback={<Fallback className="min-h-[40vh]" />}>
-        <Matches searchParams={searchParams} />
-      </Suspense>
-    </div>
+    <Screen>
+      <div className="pt-2 md:pt-10">
+        <ScreenTitle>Potriviri AI</ScreenTitle>
+        <p className="m-0 mt-6 max-w-[680px] text-[17px] leading-normal text-gray md:text-lg">
+          Întâi după cod, apoi după titlu. Ce rămâne neclar decide AI-ul: versiuni radio, remixuri, titluri scrise altfel. Fiecare decizie
+          vine cu motivul ei, inclusiv când refuză să lege o piesă.
+        </p>
+        <Suspense fallback={<Fallback className="min-h-[40vh]" />}>
+          <Matches searchParams={searchParams} />
+        </Suspense>
+      </div>
+    </Screen>
   );
 }
 
@@ -55,7 +58,11 @@ async function Matches({ searchParams }: { searchParams: PageProps<"/matches">["
     { value: sum("isrc") + sum("iswc"), label: "Prin cod", hint: "ISRC sau ISWC identic" },
     { value: sum("title"), label: "Prin titlu", hint: "același titlu după normalizare" },
     { value: sum("llm"), label: "Prin AI", hint: "versiuni, remixuri, titluri scrise altfel" },
-    { value: sum("none"), label: "Fără potrivire", hint: `din care ${list.matches.filter(rejectedByAI).length} respinse de AI: seamănă, dar sunt alte piese` },
+    {
+      value: sum("none"),
+      label: "Fără potrivire",
+      hint: `din care ${list.matches.filter(rejectedByAI).length} respinse de AI: seamănă, dar sunt alte piese`,
+    },
   ];
 
   return (
@@ -64,15 +71,30 @@ async function Matches({ searchParams }: { searchParams: PageProps<"/matches">["
         <section aria-label="O decizie a AI-ului" className="mt-12 border-t border-line pt-8 md:mt-14">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 text-[17px] md:text-lg">
             <span>„{featured.title}”</span>
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden className="text-gray">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              aria-hidden
+              className="text-gray"
+            >
               <path d="M3 8h10M9 4l4 4-4 4" />
             </svg>
             {featured.song_id ? (
-              <Link href={`/songs/${encodeURIComponent(featured.song_id)}`} className="underline decoration-gray-dim underline-offset-4">
+              <Link
+                href={`/songs/${encodeURIComponent(featured.song_id)}`}
+                transitionTypes={["nav-forward"]}
+                className="underline decoration-gray-dim underline-offset-4"
+              >
                 {featured.song_title}
               </Link>
             ) : (
-              <span className="text-gray">{featured.candidates[0] ? `nu „${featured.candidates[0].title}”` : "nicio piesă din catalog"}</span>
+              <span className="text-gray">
+                {featured.candidates[0] ? `nu „${featured.candidates[0].title}”` : "nicio piesă din catalog"}
+              </span>
             )}
             <MethodBadge method={featured.match_method} rejected={rejectedByAI(featured)} />
           </div>
@@ -90,7 +112,10 @@ async function Matches({ searchParams }: { searchParams: PageProps<"/matches">["
 
       <dl className="m-0 mt-14 grid grid-cols-2 gap-y-8 border-t border-line pt-6 md:mt-16 md:grid-cols-4">
         {columns.map((c, i) => (
-          <div key={c.label} className={`flex min-w-0 flex-col gap-2 pr-6 md:px-7 md:first:pl-0 ${i > 0 ? "md:border-l md:border-line" : ""}`}>
+          <div
+            key={c.label}
+            className={`flex min-w-0 flex-col gap-2 pr-6 md:px-7 md:first:pl-0 ${i > 0 ? "md:border-l md:border-line" : ""}`}
+          >
             <dd className="font-display num m-0 text-[clamp(56px,6vw,88px)]">{formatInt(c.value)}</dd>
             <dt className="text-[15px] font-bold">{c.label}</dt>
             <span className="text-[13px] leading-normal text-gray">{c.hint}</span>
@@ -150,7 +175,11 @@ async function Matches({ searchParams }: { searchParams: PageProps<"/matches">["
                   </td>
                   <td data-label="Din catalog">
                     {m.song_id ? (
-                      <Link href={`/songs/${encodeURIComponent(m.song_id)}`} className="text-[15px] font-bold underline decoration-gray-dim underline-offset-4 hover:decoration-bone">
+                      <Link
+                        href={`/songs/${encodeURIComponent(m.song_id)}`}
+                        transitionTypes={["nav-forward"]}
+                        className="text-[15px] font-bold underline decoration-gray-dim underline-offset-4 hover:decoration-bone"
+                      >
                         {m.song_title}
                       </Link>
                     ) : (

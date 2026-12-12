@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense } from "react";
 
-import { TabIcon, TABS } from "@/components/chrome/nav-items";
+import { TabIcon, tabIndex, TABS } from "@/components/chrome/nav-items";
 import { haptic } from "@/lib/native/haptics";
 import { useInstallPrompt } from "@/lib/native/install";
 
@@ -70,6 +70,14 @@ function TabBarLive() {
   return <TabBarView pathname={usePathname() ?? "/"} />;
 }
 
+/** Slide toward the tab you picked: right of the current one moves forward, left moves back. */
+function direction(pathname: string, href: string) {
+  const from = tabIndex(pathname);
+  const to = TABS.findIndex((t) => t.href === href);
+  if (from === to || from < 0) return undefined;
+  return [to > from ? "nav-forward" : "nav-back"];
+}
+
 /** Desktop: a floating glass bar. The page scrolls under it. */
 function TopNavView({ pathname }: { pathname: string }) {
   return (
@@ -83,6 +91,7 @@ function TopNavView({ pathname }: { pathname: string }) {
               <Link
                 key={tab.href}
                 href={tab.href}
+                transitionTypes={direction(pathname, tab.href)}
                 aria-current={on ? "page" : undefined}
                 onClick={() => haptic("select")}
                 className={`press inline-flex h-10 items-center rounded-full px-4 font-label text-[14px] tracking-[0.04em] ${
@@ -147,6 +156,7 @@ function TabBarView({ pathname }: { pathname: string }) {
             <li key={tab.href}>
               <Link
                 href={tab.href}
+                transitionTypes={direction(pathname, tab.href)}
                 aria-current={on ? "page" : undefined}
                 onClick={() => haptic("select")}
                 className={`press flex h-full flex-col items-center justify-center gap-0.5 ${on ? "text-bone" : "text-gray"}`}

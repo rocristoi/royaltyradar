@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Screen } from "@/components/screen";
 import { Suspense } from "react";
 
 import { ButtonLink } from "@/components/controls";
@@ -10,9 +11,11 @@ import { formatInt, formatRate, percent, plural, TERRITORY_NAMES } from "@/lib/l
 /** 02 · Hartă. The globe (mounted in the layout) lands here as a flat map; the panel reads the money. */
 export default function MapPage() {
   return (
-    <Suspense fallback={<MapFrame />}>
-      <Overview />
-    </Suspense>
+    <Screen>
+      <Suspense fallback={<MapFrame />}>
+        <Overview />
+      </Suspense>
+    </Screen>
   );
 }
 

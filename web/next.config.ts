@@ -8,6 +8,12 @@ const nextConfig: NextConfig = {
   experimental: {
     // CSV uploads go through a Server Action to the Python API.
     serverActions: { bodySizeLimit: "20mb" },
+    // Offline: navigations, prefetches and Server Actions wait and retry instead of failing (useOffline).
+    useOffline: true,
+  },
+  async headers() {
+    // The service worker must always be revalidated, or an old one keeps serving an old app.
+    return [{ source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }] }];
   },
   turbopack: {
     rules: {

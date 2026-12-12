@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Screen } from "@/components/screen";
 import { Suspense } from "react";
 
 import { IosInstallHint } from "@/components/ios-install-hint";
@@ -12,7 +13,7 @@ export const metadata: Metadata = { title: "Import" };
 /** 01 · Import. The globe spins behind the heading (it lives in the layout). */
 export default function ImportPage() {
   return (
-    <>
+    <Screen>
       <section aria-label="Încarcă fișierele" className="pointer-events-none relative flex h-(--globe-h-import) flex-col justify-start pt-4 md:pt-24 md:pl-14">
         <h1 className="font-display text-hero m-0 tracking-[-0.02em]">
           Încarcă
@@ -27,7 +28,7 @@ export default function ImportPage() {
       <Suspense fallback={<Fallback className="min-h-[300px]" />}>
         <Form />
       </Suspense>
-    </>
+    </Screen>
   );
 }
 

@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { MobileBar, TabBar, TopNav } from "@/components/chrome/app-chrome";
 import { GlobeFeed } from "@/components/globe/globe-feed";
 import { GlobeStage } from "@/components/globe/globe-stage";
+import { AppBadge, OfflineBar, ServiceWorker } from "@/components/native-layer";
 import { api, attempt } from "@/lib/api";
 
 import "./globals.css";
@@ -47,6 +48,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <main className="pb-chrome relative z-10 pt-6 md:pt-0">{children}</main>
         </div>
         <TabBar />
+        <OfflineBar />
+        <ServiceWorker />
       </body>
     </html>
   );
@@ -56,9 +59,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 async function GlobeData() {
   const [overview] = await attempt(api.overview());
   if (!overview || overview.pending) return <GlobeFeed data={null} />;
+  const badge = <AppBadge count={overview.issue_count} />;
   const rows = overview.territories.map(
     (t) => overview.by_territory.find((r) => r.territory === t) ?? { territory: t, blocked_eur: 0, issues: 0, songs: 0 },
   );
   const key = `${overview.dataset.source}:${Math.round(overview.total_eur)}:${overview.issue_count}:${overview.dataset.counts.dsp_usage}`;
-  return <GlobeFeed data={{ rows, total: overview.total_eur, key }} />;
+  return (
+    <>
+      <GlobeFeed data={{ rows, total: overview.total_eur, key }} />
+      {badge}
+    </>
+  );
 }
