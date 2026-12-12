@@ -32,6 +32,15 @@ class Settings:
     # (the society may fail to link the streams). Assumptions: shown on screen.
     risk_missing_iswc: float = float(os.getenv("RR_RISK_MISSING_ISWC", "50"))
     risk_title: float = float(os.getenv("RR_RISK_TITLE", "25"))
+    # A registered writer's share at risk when the society has no IPI for them / only spells the
+    # name differently (societies pay by IPI), and the share at risk when a work is registered twice.
+    risk_missing_ipi: float = float(os.getenv("RR_RISK_MISSING_IPI", "50"))
+    risk_name: float = float(os.getenv("RR_RISK_NAME", "10"))
+    risk_duplicate: float = float(os.getenv("RR_RISK_DUPLICATE", "50"))
+    # Ambiguous matches sent to Claude per call; letters in the zip written by Claude (the rest: template).
+    llm_batch: int = int(os.getenv("RR_LLM_BATCH", "50"))
+    zip_claude_max: int = int(os.getenv("RR_ZIP_CLAUDE_MAX", "40"))
+    max_upload_mb: float = float(os.getenv("RR_MAX_UPLOAD_MB", "20"))
     # Plan B #3: RR_LLM_MATCHING=0 keeps matching to codes + similar titles.
     llm_matching: bool = os.getenv("RR_LLM_MATCHING", "1").lower() not in ("0", "false", "no")
     # The publisher using the app (a hypothetical label for the demo): shown as the signed-in account

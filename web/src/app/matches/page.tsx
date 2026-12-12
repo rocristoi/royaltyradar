@@ -58,7 +58,7 @@ async function Matches({ searchParams }: { searchParams: PageProps<"/matches">["
   const rows = list.matches.filter(FILTERS[filter].test);
   const columns = [
     { value: sum("isrc") + sum("iswc"), label: t("columns.byCode.label"), hint: t("columns.byCode.hint") },
-    { value: sum("title"), label: t("columns.byTitle.label"), hint: t("columns.byTitle.hint") },
+    { value: sum("title") + sum("ipi"), label: t("columns.byTitle.label"), hint: t("columns.byTitle.hint") },
     { value: sum("llm"), label: t("columns.byAi.label"), hint: t("columns.byAi.hint") },
     {
       value: sum("none"),

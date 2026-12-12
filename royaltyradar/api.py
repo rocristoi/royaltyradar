@@ -4,18 +4,22 @@
 
 The dataset lives in memory: it starts from RR_DATA_DIR (default data/) and is replaced
 by POST /api/dataset. The analysis (matching, which may call Claude, diagnosis, €) runs
-once per dataset and is memoized; pages only read it.
+once per dataset and is memoized; pages only read it. An upload is analysed before it
+replaces the current dataset, so a file that breaks the analysis never takes the app down.
 """
 
 from __future__ import annotations
 
+import hashlib
+import itertools
 import os
 import threading
-from dataclasses import asdict
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from typing import Literal
 
 import pandas as pd
-from fastapi import FastAPI, HTTPException, UploadFile
+from fastapi import FastAPI, HTTPException, Query, UploadFile
 from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel
 
@@ -25,6 +29,7 @@ from .diagnose import Issue
 from .evaluate import score
 from .loader import SchemaError, clean, load_answer_key, load_dir, read_csv, validate
 from .pipeline import Analysis, analyze
+from .estimate import totals_by_song
 from .resolve import SOCIETY_LANGUAGE, corrections_zip, draft_correction, plan, stream_correction
 from .schema import FILES, SOCIETIES, TERRITORIES, ErrorType
 
@@ -33,31 +38,77 @@ DATA_DIR = Path(os.getenv("RR_DATA_DIR", Path(__file__).resolve().parent.parent 
 app = FastAPI(title="Royalty Radar API", version=__version__)
 
 
+Lang = Literal["en", "ro", "de", "fr", "tr"]
+
+
+def dataset_version(raw: dict[str, pd.DataFrame]) -> str:
+    """Short hash of the data and the assumptions: the client keys its own state (sent requests,
+    drafts) on it, so nothing carries over to another dataset where S001 is another song."""
+    h = hashlib.sha256(repr(settings).encode())
+    for name in sorted(raw):
+        h.update(name.encode())
+        h.update(raw[name].to_csv(index=False).encode())
+    return h.hexdigest()[:10]
+
+
+@dataclass
+class _State:
+    """One dataset and its analysis. Never mutated after it is published, except to fill in the
+    analysis once (under its own lock), so a swap can never mix two datasets."""
+
+    frames: dict[str, pd.DataFrame]
+    warnings: list[str]
+    source: str
+    answer_key: pd.DataFrame | None
+    version: str
+    analysis: Analysis | None = None
+    lock: threading.Lock = field(default_factory=threading.Lock)
+
+    @classmethod
+    def build(cls, raw: dict[str, pd.DataFrame], source: str, answer_key: pd.DataFrame | None) -> _State:
+        frames = clean(raw)
+        return cls(frames, validate(frames), source, answer_key, dataset_version(raw))
+
+    def analyzed(self) -> Analysis:
+        """Computed once (a lock, so parallel page loads don't each call Claude)."""
+        with self.lock:
+            if self.analysis is None:
+                self.analysis = analyze(self.frames)
+            return self.analysis
+
+
+class AnalysisFailed(RuntimeError):
+    pass
+
+
 class _Dataset:
     def __init__(self) -> None:
-        self._lock = threading.Lock()
-        self.reset()
+        # The demo data is analysed lazily, on the first page load.
+        self._state = _State.build(load_dir(DATA_DIR), f"{DATA_DIR.name}/", load_answer_key(DATA_DIR))
 
     def reset(self) -> None:
-        self._set(load_dir(DATA_DIR), f"{DATA_DIR.name}/", load_answer_key(DATA_DIR))
+        self._publish(_State.build(load_dir(DATA_DIR), f"{DATA_DIR.name}/", load_answer_key(DATA_DIR)))
 
     def replace(self, frames: dict[str, pd.DataFrame], source: str) -> None:
-        self._set(frames, source, None)
+        self._publish(_State.build(frames, source, None))
 
-    def _set(self, raw: dict[str, pd.DataFrame], source: str, answer_key: pd.DataFrame | None) -> None:
-        self.frames = clean(raw)
-        self.warnings = validate(self.frames)
-        self.source = source
-        self.answer_key = answer_key
-        self._analysis: Analysis | None = None
+    def _publish(self, state: _State) -> None:
+        """Analyse first, then swap in one assignment: on failure the current dataset stays."""
+        try:
+            state.analyzed()
+        except Exception as e:  # noqa: BLE001: any bug on unexpected data must not replace good data
+            raise AnalysisFailed(f"The files could not be analysed ({e.__class__.__name__}: {e}).") from e
+        self._state = state
+
+    frames = property(lambda self: self._state.frames)
+    warnings = property(lambda self: self._state.warnings)
+    source = property(lambda self: self._state.source)
+    answer_key = property(lambda self: self._state.answer_key)
+    version = property(lambda self: self._state.version)
 
     @property
     def analysis(self) -> Analysis:
-        """Computed once per dataset (a lock, so parallel page loads don't each call Claude)."""
-        with self._lock:
-            if self._analysis is None:
-                self._analysis = analyze(self.frames)
-            return self._analysis
+        return self._state.analyzed()
 
 
 dataset = _Dataset()
@@ -66,8 +117,15 @@ dataset = _Dataset()
 # ---------- serialization ----------
 
 
+def issue_id(issue: Issue) -> str:
+    """Unique per issue and per dataset: two works of one song in one territory are two issues."""
+    return f"{dataset.version}:{issue.song_id}|{issue.territory}|{ErrorType(issue.error_type).value}|{issue.work_id}"
+
+
 def issue_json(issue: Issue) -> dict:
     data = asdict(issue)
+    data.pop("lost_by_writer", None)  # internal: how estimate.py combines issues
+    data["issue_id"] = issue_id(issue)
     error_type = ErrorType(issue.error_type)
     data["error_type"] = error_type.value
     data["severity"] = error_type.severity.name.lower()  # red | orange | yellow
@@ -161,12 +219,16 @@ def overview() -> dict:
             "rates": {t: settings.rates.get(t, settings.rate_eur_per_stream) for t in TERRITORIES},
             "risk_missing_iswc": settings.risk_missing_iswc,
             "risk_title": settings.risk_title,
+            "risk_missing_ipi": settings.risk_missing_ipi,
+            "risk_name": settings.risk_name,
+            "risk_duplicate": settings.risk_duplicate,
             "model": settings.model,
             "fuzzy_high": settings.fuzzy_high,
             "fuzzy_low": settings.fuzzy_low,
         },
         "dataset": {
             "source": dataset.source,
+            "version": dataset.version,
             "counts": {name: len(df) for name, df in dataset.frames.items()},
             "songs": dataset.frames["catalog"]["song_id"].nunique(),
             "warnings": dataset.warnings,
@@ -189,7 +251,7 @@ def issues(territory: str | None = None, severity: str | None = None, song_id: s
     analysis = dataset.analysis
     found = [issue_json(i) for i in analysis.issues]
     if territory:
-        found = [i for i in found if i["territory"] == territory]
+        found = [i for i in found if i["territory"] == territory.upper()]
     if severity:
         found = [i for i in found if i["severity"] == severity]
     if song_id:
@@ -199,10 +261,10 @@ def issues(territory: str | None = None, severity: str | None = None, song_id: s
 
 @app.get("/api/songs")
 def songs() -> dict:
-    eur: dict[str, float] = {}
+    issues = dataset.analysis.issues
+    eur = totals_by_song(issues)  # combined like the overview, so the songs add up to its total
     count: dict[str, int] = {}
-    for i in dataset.analysis.issues:
-        eur[i.song_id] = eur.get(i.song_id, 0) + i.blocked_eur
+    for i in issues:
         count[i.song_id] = count.get(i.song_id, 0) + 1
     return {
         "songs": [
@@ -280,14 +342,18 @@ def score_route() -> dict:
 @app.post("/api/dataset")
 def upload_dataset(catalog: UploadFile, registrations: UploadFile, dsp_usage: UploadFile) -> dict:
     uploads = {"catalog": catalog, "registrations": registrations, "dsp_usage": dsp_usage}
+    limit = settings.max_upload_mb * 1024 * 1024
+    for key, upload in uploads.items():
+        if upload.size is not None and upload.size > limit:
+            raise HTTPException(413, f"{upload.filename or key}: larger than {settings.max_upload_mb:g} MB.")
     try:
         frames = {
             key: read_csv(uploads[key].file, cols, uploads[key].filename or fname)
             for key, (fname, cols) in FILES.items()
         }
-    except (SchemaError, pd.errors.ParserError, UnicodeDecodeError) as e:
+        dataset.replace(frames, "upload")
+    except (SchemaError, pd.errors.ParserError, pd.errors.EmptyDataError, UnicodeDecodeError, AnalysisFailed) as e:
         raise HTTPException(422, str(e)) from e
-    dataset.replace(frames, "upload")
     return dataset_summary()
 
 
@@ -296,6 +362,7 @@ def dataset_summary() -> dict:
     analysis = dataset.analysis
     return {
         "source": dataset.source,
+        "version": dataset.version,
         "counts": {name: len(df) for name, df in dataset.frames.items()},
         "warnings": dataset.warnings,
         "match_stats": analysis.matches.stats if analysis.matches is not None else None,
@@ -316,13 +383,16 @@ class ResolveRequest(BaseModel):
     song_id: str
     territory: str
     error_type: ErrorType
-    lang: str = "en"  # en, or the society's language (de / fr / tr / ro)
+    work_id: str | None = None  # which registered work, when a song has several in one territory
+    lang: Lang = "en"  # en, or the society's language: anything else would only buy uncached LLM calls
 
 
 def find_issue(req: ResolveRequest) -> Issue:
+    wanted = (req.song_id, req.territory.upper(), req.error_type)
     issue = next(
         (i for i in dataset.analysis.issues
-         if (i.song_id, i.territory, ErrorType(i.error_type)) == (req.song_id, req.territory, req.error_type)),
+         if (i.song_id, i.territory, ErrorType(i.error_type)) == wanted
+         and (req.work_id is None or i.work_id == req.work_id)),
         None,
     )
     if issue is None:
@@ -330,15 +400,26 @@ def find_issue(req: ResolveRequest) -> Issue:
     return issue
 
 
+def registration_for(issue: Issue) -> dict | None:
+    """The registered work the issue is about (for possibly_registered: the lookalike work)."""
+    if not issue.work_id:
+        return None
+    regs = dataset.analysis.matches.registrations
+    rows = regs[regs["item_id"] == issue.work_id]
+    if rows.empty:
+        return None
+    work = rows.iloc[0]
+    return {"society": work["society"], "title": work["title"], "iswc": work["iswc"],
+            "writers": registration_rows(work)}
+
+
+def issue_context(issue: Issue) -> tuple[dict, dict | None]:
+    return song_json(song_row(issue.song_id)), registration_for(issue)
+
+
 def resolve_context(req: ResolveRequest) -> tuple[Issue, dict, dict | None]:
     issue = find_issue(req)
-    info = song_json(song_row(req.song_id))
-    works = works_for(req.song_id, req.territory)
-    registration = None
-    if not works.empty:
-        work = works.iloc[0]
-        registration = {"society": work["society"], "title": work["title"], "iswc": work["iswc"],
-                        "writers": registration_rows(work)}
+    info, registration = issue_context(issue)
     return issue, info, registration
 
 
@@ -347,7 +428,7 @@ def resolve_preview(req: ResolveRequest) -> dict:
     """The document kind, recipient and exact changes: instant, no LLM. The letter streams separately."""
     issue, info, _ = resolve_context(req)
     out = plan(issue, info, req.lang).to_json()
-    out["society_language"] = SOCIETY_LANGUAGE.get(req.territory, "en")
+    out["society_language"] = SOCIETY_LANGUAGE.get(req.territory.upper(), "en")
     return out
 
 
@@ -362,24 +443,25 @@ def resolve(req: ResolveRequest) -> dict:
 
 @app.post("/api/resolve/stream")
 def resolve_stream(req: ResolveRequest) -> StreamingResponse:
+    """The letter as it is written. x-rr-source (claude | template) and x-rr-language say what it
+    really is: the template is English whatever language was asked."""
     issue, info, registration = resolve_context(req)
-    return StreamingResponse(stream_correction(issue, info, registration, req.lang),
-                             media_type="text/plain; charset=utf-8")
+    meta: dict = {}
+    chunks = stream_correction(issue, info, registration, req.lang, meta)
+    first = next(chunks, "")  # fills meta: headers go out before the body
+    return StreamingResponse(itertools.chain([first], chunks), media_type="text/plain; charset=utf-8",
+                             headers={"x-rr-source": meta.get("source", ""),
+                                      "x-rr-language": meta.get("language", req.lang)})
 
 
 @app.get("/api/corrections.zip")
-def corrections(lang: str = "en", territory: str | None = None) -> Response:
-    """All corrections at once, ordered by €: one letter per issue + index.csv."""
+def corrections(lang: Lang = "en", territory: str | None = Query(None)) -> Response:
+    """All requests at once, ordered by €: one letter per song × society + index.csv."""
+    territory = territory.upper() if territory else None
     issues = [i for i in dataset.analysis.issues if not territory or i.territory == territory]
     if not issues:
         raise HTTPException(404, "No issues in the current analysis.")
-
-    def context(issue: Issue) -> tuple[dict, dict | None]:
-        req = ResolveRequest(song_id=issue.song_id, territory=issue.territory, error_type=issue.error_type)
-        _, info, registration = resolve_context(req)
-        return info, registration
-
-    data = corrections_zip(issues, context, lang)
+    data = corrections_zip(issues, issue_context, lang)
     name = f"royalty-radar-requests{'-' + territory if territory else ''}.zip"
     return Response(data, media_type="application/zip",
                     headers={"content-disposition": f'attachment; filename="{name}"'})

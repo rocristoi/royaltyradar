@@ -14,7 +14,7 @@ import { ApiDown, DataTable, Fallback, Loading, Money, PendingNotice, ScreenTitl
 import { api, attempt } from "@/lib/api";
 import { territoryName } from "@/lib/i18n";
 import { formatEur, formatInt, formatPct, percent } from "@/lib/labels";
-import { fixHref } from "@/lib/links";
+import { fixHref, issueRef } from "@/lib/links";
 import type { Issue } from "@/lib/types";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -64,9 +64,14 @@ async function Issues({ searchParams }: { searchParams: PageProps<"/issues">["se
   if (list.pending) return <PendingNotice step={list.pending} />;
 
   const all = list.issues;
-  const totalAll = all.reduce((s, i) => s + i.blocked_eur, 0);
+  // Totals come from the API, where issues of one song × territory are combined: adding each issue's
+  // own € would count a writer's missing share twice (a split issue and a writer issue, say).
+  const naive = (issues: Issue[]) => issues.reduce((s, i) => s + i.blocked_eur, 0);
+  const totalAll = overview?.total_eur ?? naive(all);
   const shown = all.filter((i) => !territory || i.territory === territory).sort(SORTS[sort].by);
-  const total = shown.reduce((s, i) => s + i.blocked_eur, 0);
+  const total = territory
+    ? (overview?.by_territory.find((r) => r.territory === territory)?.blocked_eur ?? (overview ? 0 : naive(shown)))
+    : totalAll;
   const rank = new Map([...all].sort(SORTS.blocked.by).map((i, n) => [i, n + 1]));
   const territories = (overview?.territories ?? [...new Set(all.map((i) => i.territory))]).filter((t) => all.some((i) => i.territory === t));
 
@@ -97,7 +102,7 @@ async function Issues({ searchParams }: { searchParams: PageProps<"/issues">["se
       <p className="num m-0 mt-4 text-[15px] text-gray">
         {t.rich("summary", { count: shown.length, total: formatEur(total), money: (chunks) => <span className="text-money">{chunks}</span> })}
         {territory ? t("summaryIn", { country: territoryName(tn, territory), share: percent(total, totalAll) }) : ""}
-        <SentCount refs={shown.map((i) => ({ song_id: i.song_id, territory: i.territory, error_type: i.error_type }))} />
+        <SentCount refs={shown.map(issueRef)} />
       </p>
 
       <div className="mt-8 mb-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -147,7 +152,7 @@ async function Issues({ searchParams }: { searchParams: PageProps<"/issues">["se
           </thead>
           <tbody>
             {shown.map((issue) => {
-              const ref = { song_id: issue.song_id, territory: issue.territory, error_type: issue.error_type };
+              const ref = issueRef(issue);
               const link = (
                 <Link
                   href={fixHref(issue)}
@@ -160,7 +165,7 @@ async function Issues({ searchParams }: { searchParams: PageProps<"/issues">["se
               const morph = !named.has(issue.song_id);
               named.add(issue.song_id);
               return (
-                <tr key={`${issue.song_id}-${issue.territory}-${issue.error_type}`} className="relative hover:[&_td]:bg-step-1">
+                <tr key={issue.issue_id} className="relative hover:[&_td]:bg-step-1">
                   <td data-desktop className="num text-gray">
                     {rank.get(issue)}
                   </td>

@@ -59,15 +59,15 @@ def test_split_mismatch():
 
 
 @pytest.mark.parametrize(
-    "writer, expected",
-    [(("DE", "GEMA", "Piesa X", "T-111.111.111-1", "Ion Ionescu", "229", "40"), "IPI 229"),
-     (("DE", "GEMA", "Piesa X", "T-111.111.111-1", "Ion Ionscu", "222", "40"), '"Ion Ionscu"'),
-     (("DE", "GEMA", "Piesa X", "T-111.111.111-1", "Ion IONESCU", "", "40"),
-      'Ion Ionescu appears as "Ion IONESCU", without an IPI (correct: 222)')],
+    "writer, expected, missing",
+    [(("DE", "GEMA", "Piesa X", "T-111.111.111-1", "Ion Ionescu", "229", "40"), "IPI 229", 40),  # wrong IPI: all of it
+     (("DE", "GEMA", "Piesa X", "T-111.111.111-1", "Ion Ionscu", "222", "40"), '"Ion Ionscu"', 4),  # spelling: 10%
+     (("DE", "GEMA", "Piesa X", "T-111.111.111-1", "Ion IONESCU", "", "40"),  # no IPI: half
+      'Ion Ionescu appears as "Ion IONESCU", without an IPI (correct: 222)', 20)],
 )
-def test_wrong_writer(writer, expected):
+def test_wrong_writer(writer, expected, missing):
     issue = only(run([GOOD[0], writer]))
-    assert issue.error_type == ErrorType.WRONG_WRITER and issue.missing_share_pct == 40
+    assert issue.error_type == ErrorType.WRONG_WRITER and issue.missing_share_pct == missing
     assert expected in issue.note
 
 

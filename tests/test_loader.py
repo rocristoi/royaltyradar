@@ -26,7 +26,7 @@ def test_clean_adds_typed_and_normalised_columns():
     frames = clean(load_dir(DATA))
     catalog, usage = frames["catalog"], frames["dsp_usage"]
     assert {"isrc_n", "iswc_n", "ipi_n", "share"} <= set(catalog.columns)
-    assert catalog["share"].dtype == float
+    assert all(isinstance(x, float) for x in catalog["share"])
     assert usage["streams_n"].notna().all()
     # The original text stays untouched for display.
     assert catalog["isrc"].iloc[0] == pd.read_csv(DATA / "catalog.csv", dtype=str)["isrc"].iloc[0]
@@ -55,3 +55,5 @@ def test_validate_reports_file_problems():
     )
     text = " | ".join(validate(frames))
     assert "XX" in text and "share_pct" in text and "streams" in text and "listed twice" in text
+    assert frames["catalog"]["share"].tolist() == [50.0, None]  # None, not NaN: NaN is not valid JSON
+    assert "do not add up to 100% for S1" in text

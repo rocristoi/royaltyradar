@@ -1,12 +1,13 @@
 """Step 2 · Matching, in three tiers:
 1. exact codes (ISRC for usage, ISWC for registrations)
 2. similar titles (rapidfuzz on normalised titles; writer IPIs as extra evidence)
-3. Claude decides the unclear cases (one batched call, cached)
+   + for registrations still unlinked: the same writers (IPI set), e.g. a translated title
+3. Claude decides the unclear cases (batched calls, cached)
 
 Done when: "Piesa X (Radio Edit)" is linked to "Piesa X".
 
 Every usage line and every registered work ends up with: song_id (or None),
-match_method (isrc | iswc | title | llm | none), match_score (0-100), match_reason.
+match_method (isrc | iswc | title | ipi | llm | none), match_score (0-100), match_reason.
 """
 
 from __future__ import annotations
@@ -21,11 +22,11 @@ from rapidfuzz import fuzz, process
 
 from . import llm
 from .config import settings
-from .loader import clean
+from .loader import clean, usable
 from .prompts import MATCH_SYSTEM, match_prompt
 from .normalize import normalize_title, version_tag
 
-METHODS = ["isrc", "iswc", "title", "llm", "none"]
+METHODS = ["isrc", "iswc", "title", "ipi", "llm", "none"]
 MATCH_COLUMNS = ["song_id", "match_method", "match_score", "match_reason", "candidates"]
 
 
@@ -50,29 +51,50 @@ def song_index(catalog: pd.DataFrame) -> pd.DataFrame:
                 "iswc": first["iswc"],
                 "isrc_n": first["isrc_n"],
                 "iswc_n": first["iswc_n"],
+                # every code on the song's rows: a composition can have several recordings (ISRCs)
+                "isrc_codes": frozenset(g["isrc_n"]) - {""},
+                "iswc_codes": frozenset(g["iswc_n"]) - {""},
                 "norm_title": normalize_title(first["title"]),
                 "writers": _writers(g),
                 "ipis": frozenset(g["ipi_n"]) - {""},
             }
         )
     return pd.DataFrame(rows, columns=["song_id", "title", "artists", "isrc", "iswc", "isrc_n", "iswc_n",
-                                       "norm_title", "writers", "ipis"])
+                                       "isrc_codes", "iswc_codes", "norm_title", "writers", "ipis"])
+
+
+def _work_keys(registrations: pd.DataFrame) -> list[str]:
+    """Which registered work each writer row belongs to, per territory and society: the ISWC when the
+    row has one; a row without ISWC joins the work with the same (normalised) title that has one;
+    otherwise the title alone. So one row with a missing ISWC or a retyped title does not split a work."""
+    norm = [normalize_title(t) for t in registrations["title"]]
+    rows = list(zip(registrations["territory"], registrations["society"], registrations["iswc_n"], norm))
+    coded: dict[tuple, str] = {}
+    for t, soc, iswc_n, nt in rows:
+        if iswc_n:
+            coded.setdefault((t, soc, nt), iswc_n)
+    keys = []
+    for t, soc, iswc_n, nt in rows:
+        code = iswc_n or coded.get((t, soc, nt))
+        keys.append(f"{t}\x1f{soc}\x1f" + (f"iswc\x1f{code}" if code else f"title\x1f{nt}"))
+    return keys
 
 
 def group_registrations(registrations: pd.DataFrame) -> pd.DataFrame:
-    """One row per registered work: all writer rows with the same territory, society, title and ISWC."""
+    """One row per registered work (see _work_keys), with all its writer rows."""
     rows = []
-    for (territory, society, title, iswc_n), g in registrations.groupby(
-        ["territory", "society", "title", "iswc_n"], sort=False
-    ):
+    keyed = registrations.assign(_work=_work_keys(registrations)) if len(registrations) else registrations
+    for _, g in (keyed.groupby("_work", sort=False) if len(keyed) else []):
+        first = g.iloc[0]
+        title = first["title"]
         rows.append(
             {
                 "item_id": f"R{len(rows) + 1}",
-                "territory": territory,
-                "society": society,
+                "territory": first["territory"],
+                "society": first["society"],
                 "title": title,
                 "iswc": next((c for c in g["iswc"] if c), ""),
-                "iswc_n": iswc_n,
+                "iswc_n": next((c for c in g["iswc_n"] if c), ""),
                 "norm_title": normalize_title(title),
                 "writers": _writers(g),
                 "ipis": frozenset(g["ipi_n"]) - {""},
@@ -119,9 +141,15 @@ def _with_match(items: pd.DataFrame, song_id, method: str, score, reason, candid
 
 
 def match_by_codes(songs: pd.DataFrame, items: pd.DataFrame, code: str) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Exact match on a normalised code ('isrc' or 'iswc'). Returns (matched, unmatched)."""
+    """Exact match on a normalised code ('isrc' or 'iswc'), against every code of every song.
+    A code that two catalog songs share proves nothing: those items go on to the title tier.
+    Returns (matched, unmatched)."""
     col = f"{code}_n"
-    lookup = {c: s for c, s in zip(songs[col], songs["song_id"]) if c}
+    owners: dict[str, set] = {}
+    for codes, sid in zip(songs[f"{code}_codes"], songs["song_id"]):
+        for c in codes:
+            owners.setdefault(c, set()).add(sid)
+    lookup = {c: next(iter(s)) for c, s in owners.items() if len(s) == 1}
     hit = items[col].map(lookup)
     found = hit.notna()
     matched = _with_match(items[found], hit[found].values, code, 100.0, f"same {code.upper()}")
@@ -184,6 +212,45 @@ def match_by_title(
     return out  # type: ignore[return-value]
 
 
+# ---------- tier 2b · same writers (registrations only) ----------
+
+IPI_OVERLAP = 0.5  # share of writers in common (Jaccard) for a song to be a candidate
+
+
+def _jaccard(a: frozenset, b: frozenset) -> float:
+    return len(a & b) / len(a | b) if a and b else 0.0
+
+
+def match_by_ipi(
+    songs: pd.DataFrame, items: pd.DataFrame, taken: set[tuple[str, str]]
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Registrations no title resembles, linked by their writers: a translated or retitled work.
+    Matched only when exactly one catalog song has the very same IPIs and no work in that territory
+    yet; other overlaps go to Claude as candidates. Returns (matched, ambiguous, unmatched)."""
+    buckets: dict[str, list] = {"matched": [], "ambiguous": [], "unmatched": []}
+    for _, item in items.iterrows():
+        row = item.to_dict()
+        scored = sorted(
+            ((sid, round(100 * _jaccard(item["ipis"], ipis), 1)) for sid, ipis in zip(songs["song_id"], songs["ipis"])),
+            key=lambda c: -c[1],
+        )
+        cands = [c for c in scored if c[1] >= 100 * IPI_OVERLAP][:3]
+        same = [sid for sid, sc in cands if sc == 100]
+        if len(same) == 1 and (same[0], item["territory"]) not in taken:
+            buckets["matched"].append({**row, "song_id": same[0], "match_method": "ipi", "match_score": 100.0,
+                                       "match_reason": "same writers (IPI), different title", "candidates": cands})
+        elif cands:
+            buckets["ambiguous"].append({**row, "song_id": None, "match_method": "none", "match_score": cands[0][1],
+                                         "match_reason": "unclear: same writers as a catalog song, different title",
+                                         "candidates": cands})
+        else:
+            buckets["unmatched"].append(row)
+    columns = list(items.columns)
+    out = tuple(pd.DataFrame(buckets[k], columns=columns, index=[r["item_id"] for r in buckets[k]])
+                for k in ("matched", "ambiguous", "unmatched"))
+    return out  # type: ignore[return-value]
+
+
 # ---------- tier 3 · Claude decides the unclear cases ----------
 
 
@@ -217,24 +284,32 @@ def _llm_item(item: pd.Series, songs: pd.DataFrame, source: str) -> dict:
 
 
 def match_with_llm(ambiguous: pd.DataFrame, songs: pd.DataFrame, source: str) -> pd.DataFrame:
-    """One batched call for all ambiguous items. A song_id Claude returns is accepted only if it is
+    """Ambiguous items, settings.llm_batch per call. A song_id Claude returns is accepted only if it is
     one of that item's candidates and the confidence is not low. Offline, refused or unreachable:
-    the items stay unmatched, with the reason shown in the UI."""
+    the items of that call stay unmatched, with the reason shown in the UI."""
     if ambiguous.empty or not settings.llm_matching:
         return ambiguous
     items = [_llm_item(row, songs, source) for _, row in ambiguous.sort_values("item_id").iterrows()]
-    try:
-        result = llm.complete_json(MATCH_SYSTEM, match_prompt(items), MatchDecisions)
-    except (llm.LLMUnavailable, RuntimeError, anthropic.APIError) as e:
-        reason = f"neclar; AI indisponibil ({e})"
-        return ambiguous.assign(match_reason=reason)
+    decisions: dict[str, MatchDecision] = {}
+    failed: dict[str, str] = {}
+    size = max(1, settings.llm_batch)
+    for start in range(0, len(items), size):
+        chunk = items[start : start + size]
+        try:
+            result = llm.complete_json(MATCH_SYSTEM, match_prompt(chunk), MatchDecisions)
+        except (llm.LLMUnavailable, RuntimeError, anthropic.APIError) as e:
+            failed.update({i["item_id"]: f"unclear; AI unavailable ({e})" for i in chunk})
+            continue
+        ids = {i["item_id"] for i in chunk}
+        decisions.update({d.item_id: d for d in result.decisions if d.item_id in ids})
 
-    decisions = {d.item_id: d for d in result.decisions}
     out = ambiguous.copy()
     for idx, row in out.iterrows():
         d = decisions.get(row["item_id"])
         allowed = {sid for sid, _ in row["candidates"]}
-        if d is None:
+        if row["item_id"] in failed:
+            out.at[idx, "match_reason"] = failed[row["item_id"]]
+        elif d is None:
             out.at[idx, "match_reason"] = "unclear; Claude did not answer for this row"
         elif d.song_id in allowed and d.confidence != "low":
             out.at[idx, "song_id"] = d.song_id
@@ -272,6 +347,7 @@ def match_all(frames: dict[str, pd.DataFrame]) -> Matches:
     """Run the tiers on cleaned (or raw) frames."""
     if "isrc_n" not in frames["catalog"]:
         frames = clean(frames)
+    frames = usable(frames)
     songs = song_index(frames["catalog"])
     usage = group_usage(frames["dsp_usage"])
     regs = group_registrations(frames["registrations"])
@@ -281,8 +357,14 @@ def match_all(frames: dict[str, pd.DataFrame]) -> Matches:
     for name, items, code in (("usage", usage, "isrc"), ("registrations", regs, "iswc")):
         by_code, rest = match_by_codes(songs, items, code)
         by_title, ambiguous, unmatched = match_by_title(songs, rest)
+        by_ipi = None
+        if name == "registrations" and not unmatched.empty:
+            linked_here = pd.concat([by_code, by_title])
+            taken = set(zip(linked_here["song_id"], linked_here["territory"]))
+            by_ipi, ambiguous_ipi, unmatched = match_by_ipi(songs, unmatched, taken)
+            ambiguous = pd.concat([df for df in (ambiguous, ambiguous_ipi) if not df.empty] or [ambiguous])
         ambiguous = match_with_llm(ambiguous, songs, sources[name])
-        parts = [df for df in (by_code, by_title, ambiguous, unmatched) if not df.empty]
+        parts = [df for df in (by_code, by_title, by_ipi, ambiguous, unmatched) if df is not None and not df.empty]
         order = {item_id: i for i, item_id in enumerate(items["item_id"])}
         merged = pd.concat(parts, ignore_index=True) if parts else _with_match(items, None, "none", 0.0, "")
         linked[name] = merged.sort_values("item_id", key=lambda s: s.map(order)).reset_index(drop=True)

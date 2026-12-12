@@ -81,7 +81,7 @@ function RequestSheet({ issue, onClose }: { issue: RequestIssue; onClose: () => 
   const ta = useTranslations("account");
   const publisher = usePublisher();
   const titleId = useId();
-  const key = `${issue.song_id}|${issue.territory}|${issue.error_type}`;
+  const key = issue.issue_id; // per dataset and per work: a new upload never reopens an old draft
   const [lang, setLang] = useState("en");
   const [, rerender] = useState(0);
   const draft: Draft = drafts.get(`${key}|${lang}`) ?? { preview: null, text: "", status: "loading" };
@@ -131,7 +131,7 @@ function RequestSheet({ issue, onClose }: { issue: RequestIssue; onClose: () => 
     };
     (async () => {
       update({ preview: null, text: "", status: "loading" });
-      const planned = await previewResolve(issue.song_id, issue.territory, issue.error_type, lang);
+      const planned = await previewResolve(issue.song_id, issue.territory, issue.error_type, issue.work_id, lang);
       if (controller.signal.aborted) return;
       if (!planned.ok) {
         haptic("warning");
@@ -143,7 +143,7 @@ function RequestSheet({ issue, onClose }: { issue: RequestIssue; onClose: () => 
         const res = await fetch("/api/resolve", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ song_id: issue.song_id, territory: issue.territory, error_type: issue.error_type, lang }),
+          body: JSON.stringify({ song_id: issue.song_id, territory: issue.territory, error_type: issue.error_type, work_id: issue.work_id, lang }),
           signal: controller.signal,
         });
         if (!res.ok || !res.body) throw new Error((await res.text()) || res.statusText);
@@ -162,7 +162,7 @@ function RequestSheet({ issue, onClose }: { issue: RequestIssue; onClose: () => 
       }
     })();
     return () => controller.abort();
-  }, [key, lang, issue.song_id, issue.territory, issue.error_type]);
+  }, [key, lang, issue.song_id, issue.territory, issue.error_type, issue.work_id]);
 
   const { subject, body } = split(draft.text);
   const ready = draft.status === "done";

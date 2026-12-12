@@ -185,7 +185,7 @@ def test_tier3_offline_leaves_items_unmatched():
     songs, ambiguous = ambiguous_lines()
     out = match_with_llm(ambiguous, songs, "DSP stream report")  # conftest: offline, empty cache
     assert out["song_id"].isna().all()
-    assert out["match_reason"].str.contains("AI indisponibil").all()
+    assert out["match_reason"].str.contains("AI unavailable").all()
 
 
 @pytest.mark.parametrize("title", ["Piesa X [Official Audio]", "Piesa X (Official Music Video)", "Piesa X (Lyric Video)",

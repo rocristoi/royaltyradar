@@ -18,6 +18,12 @@ ANSWER_KEY = ("answer_key.csv", ANSWER_KEY_COLUMNS)
 TERRITORIES = ["RO", "DE", "TR", "FR"]
 SOCIETIES = {"RO": "UCMR-ADA", "DE": "GEMA", "TR": "MESAM", "FR": "SACEM"}
 
+# Checks whose missing share is money that does not reach the writers (combined per writer), and
+# checks whose missing share is a risk that the society fails to link the work (combined as odds).
+SHARE_LOSS = {"unregistered", "possibly_registered", "split_not_100", "split_mismatch", "wrong_writer",
+              "duplicate_registration"}
+LINK_RISK = {"missing_iswc", "iswc_mismatch", "title_mismatch"}
+
 
 class Severity(str, Enum):
     RED = "🔴"  # money fully blocked
@@ -32,11 +38,16 @@ class ErrorType(str, Enum):
     TITLE_MISMATCH = "title_mismatch"  # "Radio Edit", "feat.", case, diacritics
     MISSING_ISWC = "missing_iswc"  # registration in a territory has no ISWC
     WRONG_WRITER = "wrong_writer"  # IPI or writer name misspelled
+    ISWC_MISMATCH = "iswc_mismatch"  # registration carries another ISWC than the catalog
+    DUPLICATE_REGISTRATION = "duplicate_registration"  # the work is registered twice in one territory
+    POSSIBLY_REGISTERED = "possibly_registered"  # streams, no linked work, but a registration that looks like it
 
     @property
     def severity(self) -> Severity:
         return {
             ErrorType.UNREGISTERED: Severity.RED,
+            ErrorType.POSSIBLY_REGISTERED: Severity.RED,
+            ErrorType.DUPLICATE_REGISTRATION: Severity.ORANGE,
             ErrorType.SPLIT_NOT_100: Severity.ORANGE,
             ErrorType.SPLIT_MISMATCH: Severity.ORANGE,
         }.get(self, Severity.YELLOW)

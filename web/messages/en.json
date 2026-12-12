@@ -43,13 +43,17 @@
     "split_mismatch": "Shares differ from catalog",
     "title_mismatch": "Different title",
     "missing_iswc": "Missing ISWC",
-    "wrong_writer": "Wrong writer or IPI"
+    "wrong_writer": "Wrong writer or IPI",
+    "iswc_mismatch": "Different ISWC",
+    "duplicate_registration": "Registered twice",
+    "possibly_registered": "Registered under another title?"
   },
 
   "matchMethods": {
     "isrc": "ISRC",
     "iswc": "ISWC",
     "title": "Title",
+    "ipi": "Writers (IPI)",
     "llm": "AI",
     "none": "Unmatched",
     "rejected": "Rejected by AI"
@@ -185,7 +189,10 @@
       "split_mismatch": "The registered shares differ from the catalog, so money goes to the wrong writers.",
       "title_mismatch": "The registered title differs, so streams can't be linked to the work reliably.",
       "missing_iswc": "Without an ISWC, the society can't link the streams to the work reliably.",
-      "wrong_writer": "Without the right writer or IPI, the society can't pay that writer's share, so the money is held."
+      "wrong_writer": "Without the right writer or IPI, the society can't pay that writer's share, so the money is held.",
+      "iswc_mismatch": "With another work's ISWC, the society may pay the streams to that work.",
+      "duplicate_registration": "With the work registered twice, the society may hold the money until the duplicates are merged.",
+      "possibly_registered": "The society seems to have the work under another title, so the streams are not linked to it: ask it to identify the work, not to register it again."
     },
     "requestLabel": "Request",
     "registrationRequest": "Registration request for {society}",

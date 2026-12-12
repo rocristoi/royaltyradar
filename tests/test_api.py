@@ -75,7 +75,7 @@ def test_overview_has_headline_matches_and_score():
     assert "blocked" in body["headline"] and body["headline"].startswith("€")
     assert body["match_stats"]["usage"]["isrc"] > 0
     planted = len(load_answer_key(api.DATA_DIR))
-    assert body["score"]["planted"] == planted and body["score"]["text"].endswith("planted errors found")
+    assert body["score"]["planted"] == planted and body["score"]["text"].endswith("0 false alarms")
     assert body["settings"]["rates"]["DE"] > 0
 
 

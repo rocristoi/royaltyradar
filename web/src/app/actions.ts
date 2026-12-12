@@ -17,12 +17,12 @@ async function run<T>(fn: () => Promise<T>): Promise<ActionResult<T>> {
 }
 
 /** Step 6 · "Get request": document kind, recipient and the exact changes (instant; the letter streams separately). */
-export async function previewResolve(song_id: string, territory: string, error_type: ErrorType, lang: string) {
+export async function previewResolve(song_id: string, territory: string, error_type: ErrorType, work_id: string, lang: string) {
   return run(() =>
     request<ResolvePreview>("/api/resolve/preview", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ song_id, territory, error_type, lang }),
+      body: JSON.stringify({ song_id, territory, error_type, work_id, lang }),
     }),
   );
 }

@@ -7,8 +7,10 @@ from typing import IO
 
 import pandas as pd
 
-from .normalize import normalize_ipi, normalize_isrc, normalize_iswc, parse_share, parse_streams
-from .schema import ANSWER_KEY, FILES, TERRITORIES
+from .normalize import normalize_ipi, normalize_isrc, normalize_iswc, normalize_title, parse_share, parse_streams
+from .schema import ANSWER_KEY, DSP_USAGE_COLUMNS, FILES, SOCIETIES, TERRITORIES
+
+USAGE_KEY = ["territory", "dsp", "isrc_n", "reported_title", "period"]  # one DSP report line
 
 
 class SchemaError(ValueError):
@@ -52,11 +54,38 @@ def clean(frames: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
         if "writer_ipi" in df:
             df["ipi_n"] = df["writer_ipi"].map(normalize_ipi)
         if "share_pct" in df:
-            df["share"] = df["share_pct"].map(parse_share)
+            # object dtype: an unreadable share stays None (pandas would turn it into NaN, which
+            # slips through `x or 0` and ends up as invalid JSON).
+            df["share"] = pd.Series([parse_share(v) for v in df["share_pct"]], index=df.index, dtype=object)
         if "streams" in df:
             df["streams_n"] = df["streams"].map(parse_streams)
         out[key] = df.reset_index(drop=True)
     return out
+
+
+def usable(frames: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
+    """What the analysis runs on: rows from known territories only, and each DSP line once
+    (validate() reports what is dropped here)."""
+    out = dict(frames)
+    for key in ("registrations", "dsp_usage"):
+        if key in out and "territory" in out[key]:
+            out[key] = out[key][out[key]["territory"].isin(TERRITORIES)].reset_index(drop=True)
+    if "dsp_usage" in out:
+        out["dsp_usage"] = out["dsp_usage"].drop_duplicates(DSP_USAGE_COLUMNS).reset_index(drop=True)
+    return out
+
+
+def catalog_split_broken(catalog: pd.DataFrame) -> list[str]:
+    """Songs whose catalog shares are unreadable or do not add up to 100%: not a truth to check splits against."""
+    share = pd.to_numeric(catalog["share"], errors="coerce")
+    unknown = share.isna().groupby(catalog["song_id"], sort=False).any()
+    totals = share.groupby(catalog["song_id"], sort=False).sum()
+    return [sid for sid in totals.index if unknown[sid] or abs(totals[sid] - 100) > 0.01]
+
+
+def _codes_on_several_songs(catalog: pd.DataFrame, col: str) -> list[str]:
+    songs = catalog[catalog[col] != ""].groupby(col)["song_id"].nunique()
+    return sorted(songs[songs > 1].index)
 
 
 def validate(frames: dict[str, pd.DataFrame]) -> list[str]:
@@ -82,9 +111,39 @@ def validate(frames: dict[str, pd.DataFrame]) -> list[str]:
         dupes = catalog.duplicated(["song_id", "writer_name"]).sum()
         if dupes:
             warnings.append(f"catalog.csv: {dupes} writers listed twice on the same song")
-        totals = catalog.groupby("song_id")["share"].sum()
-        off = totals[(totals - 100).abs() > 0.01]
+        off = catalog_split_broken(catalog)
         if len(off):
-            warnings.append(f"catalog.csv: cotele nu dau 100% la {', '.join(off.index[:5])}"
-                            + ("…" if len(off) > 5 else ""))
+            warnings.append(f"catalog.csv: shares do not add up to 100% for {', '.join(off[:5])}"
+                            + ("…" if len(off) > 5 else "") + "; their splits are not checked")
+        for col, label in (("isrc_n", "ISRC"), ("iswc_n", "ISWC")):
+            shared = _codes_on_several_songs(catalog, col)
+            if shared:
+                warnings.append(f"catalog.csv: {len(shared)} {label} codes are used by more than one song; "
+                                "those songs are matched by title instead")
+        no_ipi = catalog.loc[catalog["ipi_n"] == "", "song_id"].unique()
+        if len(no_ipi):
+            warnings.append(f"catalog.csv: writers without an IPI on {', '.join(no_ipi[:5])}"
+                            + ("…" if len(no_ipi) > 5 else "") + "; their IPIs at the societies are not checked")
+    usage = frames.get("dsp_usage")
+    if usage is not None and not usage.empty:
+        exact = int(usage.duplicated(DSP_USAGE_COLUMNS).sum())
+        if exact:
+            warnings.append(f"dsp_usage.csv: {exact} duplicate rows, counted once")
+        rest = usage.drop_duplicates(DSP_USAGE_COLUMNS)
+        conflicting = int(rest.duplicated(USAGE_KEY).sum())
+        if conflicting:
+            warnings.append(f"dsp_usage.csv: {conflicting} rows report the same track, DSP and period "
+                            "with different streams; all are counted")
+    regs = frames.get("registrations")
+    if regs is not None and not regs.empty:
+        wrong = regs[regs["territory"].isin(TERRITORIES)
+                     & (regs["society"].str.upper() != regs["territory"].map(SOCIETIES).str.upper())]
+        if len(wrong):
+            pairs = sorted({f"{s} in {t}" for t, s in zip(wrong["territory"], wrong["society"])})
+            warnings.append(f"registrations.csv: society does not match the territory ({', '.join(pairs[:5])})")
+        coded = regs[regs["iswc_n"] != ""]
+        titles = coded.assign(t=coded["title"].map(normalize_title)).groupby(["territory", "iswc_n"])["t"].nunique()
+        if int((titles > 1).sum()):
+            warnings.append(f"registrations.csv: {int((titles > 1).sum())} works whose rows have different titles "
+                            "for the same ISWC")
     return warnings

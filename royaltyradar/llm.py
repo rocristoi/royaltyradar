@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import tempfile
 from collections.abc import Iterator
 from functools import cache
 from pathlib import Path
@@ -51,18 +52,33 @@ def cache_key(*parts: str) -> str:
 
 
 def cache_get(key: str) -> dict | None:
+    """The cached answer, or None. An unreadable file counts as a miss (and is asked again)."""
     path = CACHE_DIR / f"{key}.json"
-    return json.loads(path.read_text("utf-8")) if path.exists() else None
+    try:
+        return json.loads(path.read_text("utf-8"))
+    except (OSError, ValueError):
+        return None
 
 
 def cache_put(key: str, value: dict) -> None:
+    """Atomic: written to a temp file, then renamed, so a parallel reader never sees half a file."""
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    (CACHE_DIR / f"{key}.json").write_text(json.dumps(value, ensure_ascii=False, indent=1), "utf-8")
+    fd, tmp = tempfile.mkstemp(dir=CACHE_DIR, suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(json.dumps(value, ensure_ascii=False, indent=1))
+        os.replace(tmp, CACHE_DIR / f"{key}.json")
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
 
 
 def _check(response) -> None:
+    """Refused or cut off: an error, so the answer is never cached as if it were complete."""
     if response.stop_reason == "refusal":
-        raise RuntimeError("Modelul a refuzat cererea.")
+        raise RuntimeError("The model declined the request.")
+    if response.stop_reason == "max_tokens":
+        raise RuntimeError("The answer was cut off (max_tokens).")
 
 
 UNAVAILABLE = (anthropic.APIConnectionError, anthropic.AuthenticationError, anthropic.PermissionDeniedError)
@@ -72,7 +88,7 @@ def _call(fn):
     try:
         return fn()
     except UNAVAILABLE as e:
-        raise LLMUnavailable(f"Claude nu e disponibil: {e.__class__.__name__}") from e
+        raise LLMUnavailable(f"Claude is unavailable: {e.__class__.__name__}") from e
 
 
 # ---------- calls ----------
@@ -146,6 +162,6 @@ def stream_text(system: str, prompt: str, max_tokens: int = 16000) -> Iterator[s
                 yield text
             final = stream.get_final_message()
     except UNAVAILABLE as e:
-        raise LLMUnavailable(f"Claude nu e disponibil: {e.__class__.__name__}") from e
+        raise LLMUnavailable(f"Claude is unavailable: {e.__class__.__name__}") from e
     _check(final)
     cache_put(key, {"text": "".join(parts)})

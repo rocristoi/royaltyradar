@@ -72,6 +72,8 @@ def main(argv: list[str] | None = None) -> None:
             print(f"  missed:   {k}")
         for k in result.extra:
             print(f"  extra:    {k}")
+        if not result.perfect:
+            raise SystemExit(1)  # the H8 checkpoint fails on a miss or a false alarm
 
 
 if __name__ == "__main__":

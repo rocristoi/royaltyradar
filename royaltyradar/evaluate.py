@@ -1,4 +1,5 @@
-"""Step 7 · End-to-end test: compare found issues with answer_key.csv ("38 of 40")."""
+"""Step 7 · End-to-end test: compare found issues with answer_key.csv ("38 of 40 · 2 false alarms").
+Recall alone hides a detector that flags everything: the false alarms are part of the score."""
 
 from __future__ import annotations
 
@@ -21,7 +22,13 @@ class Score:
 
     @property
     def text(self) -> str:
-        return f"{self.found} of {self.planted} planted errors found"
+        alarms = len(self.extra)
+        return (f"{self.found} of {self.planted} planted errors found · "
+                f"{alarms} false alarm{'' if alarms == 1 else 's'}")
+
+    @property
+    def perfect(self) -> bool:
+        return self.found == self.planted and not self.extra
 
 
 def score(issues: list[Issue], answer_key: pd.DataFrame) -> Score:

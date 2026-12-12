@@ -8,10 +8,11 @@ import { useSyncExternalStore } from "react";
  * The analysis API stays read-only; this is the user's own to-do state.
  */
 
-export type IssueRef = { song_id: string; territory: string; error_type: string };
-export const requestKey = (i: IssueRef) => `${i.song_id}|${i.territory}|${i.error_type}`;
+/** issue_id already holds the dataset version and the work: a new upload never inherits "sent" marks. */
+export type IssueRef = { issue_id: string; song_id: string; territory: string; error_type: string; work_id: string };
+export const requestKey = (i: Pick<IssueRef, "issue_id">) => i.issue_id;
 
-const SENT = "rr-sent-v1";
+const SENT = "rr-sent-v2";
 const EMAILS = "rr-society-emails-v1";
 
 type Sent = Record<string, string>; // key -> ISO date

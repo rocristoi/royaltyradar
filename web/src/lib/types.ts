@@ -11,11 +11,18 @@ export type ErrorType =
   | "split_mismatch"
   | "title_mismatch"
   | "missing_iswc"
-  | "wrong_writer";
+  | "wrong_writer"
+  | "iswc_mismatch"
+  | "duplicate_registration"
+  | "possibly_registered";
 
-export type MatchMethod = "isrc" | "iswc" | "title" | "llm" | "none";
+export type MatchMethod = "isrc" | "iswc" | "title" | "ipi" | "llm" | "none";
 
 export interface Issue {
+  /** Unique per issue and per dataset (changes when another dataset is loaded): key client state on it. */
+  issue_id: string;
+  /** The registered work the issue is about ("" when there is none). */
+  work_id: string;
   song_id: string;
   title: string; // catalog title
   territory: string;
@@ -57,12 +64,16 @@ export interface Overview {
     rates: Record<string, number>;
     risk_missing_iswc: number;
     risk_title: number;
+    risk_missing_ipi: number;
+    risk_name: number;
+    risk_duplicate: number;
     model: string;
     fuzzy_high: number;
     fuzzy_low: number;
   };
   dataset: {
     source: string;
+    version: string;
     counts: Record<"catalog" | "registrations" | "dsp_usage", number>;
     songs: number;
     warnings: string[];
@@ -164,6 +175,7 @@ export interface MatchList {
 
 export interface UploadResult {
   source: string;
+  version: string;
   counts: Record<string, number>;
   warnings: string[];
   match_stats: MatchStats | null;

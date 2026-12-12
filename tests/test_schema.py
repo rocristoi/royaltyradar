@@ -26,9 +26,10 @@ def test_missing_column_is_reported(tmp_path):
         read_csv(bad, ["song_id", "title", "isrc"], "catalog.csv")
 
 
-def test_six_error_types_with_severity():
-    assert len(ErrorType) == 6
+def test_error_types_with_severity():
+    assert len(ErrorType) == 9  # the six planted types + iswc_mismatch, duplicate, possibly_registered
     assert ErrorType.UNREGISTERED.severity is Severity.RED
+    assert ErrorType.POSSIBLY_REGISTERED.severity is Severity.RED
     assert ErrorType.MISSING_ISWC.severity is Severity.YELLOW
 
 

@@ -12,7 +12,7 @@ import { ApiDown, DataTable, Fallback, Loading, Meta, Money, PendingNotice, Seve
 import { api, attempt } from "@/lib/api";
 import { territoryName } from "@/lib/i18n";
 import { formatInt, formatPct, SEVERITY_COLOR } from "@/lib/labels";
-import { fixHref } from "@/lib/links";
+import { fixHref, fixKey, issueRef } from "@/lib/links";
 import type { Registration, SongDetail, Writer } from "@/lib/types";
 
 export async function generateMetadata({ params }: PageProps<"/songs/[id]">): Promise<Metadata> {
@@ -46,9 +46,9 @@ async function Song({ params, searchParams }: { params: PageProps<"/songs/[id]">
   }
   const { song } = detail;
   const issues = [...(list?.issues ?? [])].sort((a, b) => b.blocked_eur - a.blocked_eur);
-  const issue = issues.find((i) => `${i.territory}-${i.error_type}` === fix) ?? issues[0];
+  const issue = issues.find((i) => fixKey(i) === fix) ?? issues[0];
   const place = issue ? detail.territories.find((t) => t.territory === issue.territory) : undefined;
-  const ref = issue ? { song_id: issue.song_id, territory: issue.territory, error_type: issue.error_type } : null;
+  const ref = issue ? issueRef(issue) : null;
 
   return (
     <article className="pt-2 md:pt-8">
