@@ -1,14 +1,13 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { EuropeMap } from "@/components/europe-map";
+import { Country } from "@/components/flag";
+import { GlobeHero } from "@/components/globe-hero";
 import CountUp from "@/components/reactbits/CountUp";
 import SplitText from "@/components/reactbits/SplitText";
-import { TerritoryBars } from "@/components/territory-bars";
 import { ApiDown, Card, PendingNotice, SeverityBadge, Skeleton, StatTile, Table } from "@/components/ui";
 import { api, attempt } from "@/lib/api";
-import { europeMap } from "@/lib/geo";
-import { ERROR_TYPES, formatEur, formatRate, TERRITORY_NAMES } from "@/lib/labels";
+import { ERROR_TYPES, formatEur, formatRate } from "@/lib/labels";
 
 export default function MapPage() {
   return (
@@ -29,30 +28,40 @@ async function Overview() {
   const top = list?.issues.slice(0, 5) ?? [];
   const ready = !overview.pending;
 
-  return (
-    <div className="space-y-6">
-      <header className="mb-2">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted">Bani câștigați de autori, neplătiți</p>
-        {ready && overview.headline ? (
-          <SplitText
-            key={overview.headline}
-            text={overview.headline}
-            tag="h1"
-            textAlign="left"
-            splitType="words"
-            effect="rise"
-            trigger="load"
-            className="mt-2 max-w-3xl text-3xl font-semibold tracking-tight md:text-4xl"
-          />
-        ) : (
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight">Bani blocați pe fiecare țară</h1>
-        )}
-        <p className="mt-2 max-w-2xl text-sm text-muted">
-          Piese ascultate într-o țară, dar neînregistrate sau înregistrate greșit la societatea de gestiune de acolo.
-        </p>
-      </header>
+  const headline = (
+    <header>
+      <p className="text-xs font-medium uppercase tracking-wide text-muted">Bani câștigați de autori, neplătiți</p>
+      {ready && overview.headline ? (
+        <SplitText
+          key={overview.headline}
+          text={overview.headline}
+          tag="h1"
+          textAlign="center"
+          splitType="words"
+          effect="rise"
+          trigger="load"
+          className="mx-auto mt-3 max-w-3xl text-3xl font-semibold tracking-tight md:text-[2.6rem] md:leading-[1.1]"
+        />
+      ) : (
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight">Bani blocați pe fiecare țară</h1>
+      )}
+      <p className="mx-auto mt-3 max-w-lg text-sm text-muted">
+        Piese ascultate într-o țară, dar neînregistrate sau înregistrate greșit la societatea de gestiune de acolo.
+      </p>
+    </header>
+  );
 
+  return (
+    <div className="space-y-10">
       {overview.pending && <PendingNotice step={overview.pending} />}
+
+      {ready ? (
+        <GlobeHero rows={byTerritory} societies={overview.societies}>
+          {headline}
+        </GlobeHero>
+      ) : (
+        headline
+      )}
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatTile
@@ -81,53 +90,41 @@ async function Overview() {
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-5">
-        <Card title="Harta banilor blocați" className="lg:col-span-3">
-          {ready ? (
-            <EuropeMap geometry={europeMap()} rows={byTerritory} />
-          ) : (
-            <p className="text-sm text-muted">Harta apare după calculul totalurilor.</p>
-          )}
-        </Card>
-
-        <div className="space-y-6 lg:col-span-2">
-          <Card title="Pe țări, sortat după €">
-            {ready ? <TerritoryBars rows={byTerritory} /> : <p className="text-sm text-muted">—</p>}
-          </Card>
-
-          <Card
-            title="Cele mai scumpe probleme"
-            actions={
-              <Link href="/issues" className="text-xs text-muted hover:text-text">
-                Toate →
-              </Link>
-            }
-          >
-            {top.length === 0 ? (
-              <p className="text-sm text-muted">Nicio problemă găsită încă.</p>
-            ) : (
-              <Table>
-                <tbody>
-                  {top.map((issue) => (
-                    <tr key={`${issue.song_id}-${issue.territory}-${issue.error_type}`}>
-                      <td>
-                        <Link href={`/songs/${encodeURIComponent(issue.song_id)}`} className="font-medium hover:underline">
-                          {issue.title}
-                        </Link>
-                        <div className="mt-1 flex items-center gap-2 text-xs text-muted">
-                          <SeverityBadge severity={issue.severity} />· {ERROR_TYPES[issue.error_type]} ·{" "}
-                          {TERRITORY_NAMES[issue.territory] ?? issue.territory}
-                        </div>
-                      </td>
-                      <td className="tabular text-right font-medium">{formatEur(issue.blocked_eur)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </Table>
-            )}
-          </Card>
-        </div>
-      </div>
+      <Card
+        title="Cele mai scumpe probleme"
+        actions={
+          <Link href="/issues" className="text-xs text-muted hover:text-text">
+            Toate →
+          </Link>
+        }
+      >
+        {top.length === 0 ? (
+          <p className="text-sm text-muted">Nicio problemă găsită încă.</p>
+        ) : (
+          <Table>
+            <tbody>
+              {top.map((issue) => (
+                <tr key={`${issue.song_id}-${issue.territory}-${issue.error_type}`}>
+                  <td>
+                    <Link href={`/songs/${encodeURIComponent(issue.song_id)}`} className="font-medium hover:underline">
+                      {issue.title}
+                    </Link>
+                    <div className="mt-1 text-xs text-muted">{issue.note}</div>
+                  </td>
+                  <td className="whitespace-nowrap text-sm">
+                    <Country code={issue.territory} />
+                  </td>
+                  <td className="whitespace-nowrap">
+                    <SeverityBadge severity={issue.severity} />
+                    <div className="mt-1 text-xs text-muted">{ERROR_TYPES[issue.error_type]}</div>
+                  </td>
+                  <td className="tabular text-right font-medium">{formatEur(issue.blocked_eur)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+        )}
+      </Card>
 
       <p className="text-xs text-muted">
         € blocați = ascultări × tarif mediu presupus pe țară (
@@ -141,17 +138,15 @@ async function Overview() {
 
 function OverviewSkeleton() {
   return (
-    <div className="space-y-6">
-      <Skeleton className="h-20 max-w-3xl" />
+    <div className="space-y-10">
+      <Skeleton className="mx-auto h-24 max-w-3xl" />
+      <Skeleton className="mx-auto aspect-square w-full max-w-[520px] rounded-full" />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => (
           <Skeleton key={i} className="h-28" />
         ))}
       </div>
-      <div className="grid gap-6 lg:grid-cols-5">
-        <Skeleton className="h-96 lg:col-span-3" />
-        <Skeleton className="h-96 lg:col-span-2" />
-      </div>
+      <Skeleton className="h-72" />
     </div>
   );
 }

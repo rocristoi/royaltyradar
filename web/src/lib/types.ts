@@ -164,21 +164,6 @@ export interface UploadResult {
   headline: string;
 }
 
-export interface MapShape {
-  id: string;
-  name: string;
-  territory: string | null;
-  d: string;
-}
-
-/** Country outlines projected on the server (lib/geo.ts); the client only draws them. */
-export interface MapGeometry {
-  width: number;
-  height: number;
-  shapes: MapShape[];
-  labels: { territory: string; x: number; y: number }[];
-}
-
 export interface ResolveChange {
   field: string;
   registered: string;
