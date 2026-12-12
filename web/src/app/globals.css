@@ -168,6 +168,19 @@ nav {
   border: 1px solid rgba(239, 231, 214, 0.12);
 }
 
+/*
+ * Glass for the app bars (nav, tab bar). Nearly opaque underneath the blur: a view-transition snapshot
+ * drops backdrop-filter, and the bar must still read as solid while screens change under it.
+ */
+@utility glass-bar {
+  background:
+    linear-gradient(180deg, rgba(239, 231, 214, 0.08), rgba(239, 231, 214, 0.02)),
+    rgba(12, 12, 11, 0.96);
+  -webkit-backdrop-filter: blur(22px) saturate(130%);
+  backdrop-filter: blur(22px) saturate(130%);
+  border: 1px solid rgba(239, 231, 214, 0.12);
+}
+
 /* Touch feedback: a press on touch screens, hover only where there is a pointer. */
 @utility press {
   transition:
@@ -255,31 +268,71 @@ nav {
 
 /* ---------- view transitions (React <ViewTransition>) ---------- */
 
-::view-transition-old(root),
+/*
+ * The page outside the screens and bars swaps at once: the old snapshot is dropped immediately so
+ * two screens are never painted on top of each other (the screens themselves fade or slide below).
+ */
+::view-transition-old(root) {
+  animation: none;
+  opacity: 0;
+}
 ::view-transition-new(root) {
   animation: none;
 }
+
+/* The app bars stay put above the moving screens: own layer, on top, no animation, new state only. */
+.vt-top-nav {
+  view-transition-name: rr-top-nav;
+}
+.vt-top-bar {
+  view-transition-name: rr-top-bar;
+}
+.vt-tab-bar {
+  view-transition-name: rr-tab-bar;
+}
+::view-transition-group(rr-top-nav),
+::view-transition-group(rr-top-bar),
+::view-transition-group(rr-tab-bar) {
+  z-index: 100;
+  animation: none;
+}
+::view-transition-old(rr-top-nav),
+::view-transition-old(rr-top-bar),
+::view-transition-old(rr-tab-bar) {
+  display: none;
+}
+::view-transition-new(rr-top-nav),
+::view-transition-new(rr-top-bar),
+::view-transition-new(rr-tab-bar) {
+  animation: none;
+}
+
 ::view-transition-group(.morph) {
   animation-duration: 380ms;
   animation-timing-function: var(--rr-ease);
 }
+
+/*
+ * Screens never overlap: the old one leaves first, then the new one arrives.
+ * Tabs crossfade (like a native tab bar); going into a song slides forward, coming back slides back.
+ */
+::view-transition-old(.tab-fade) {
+  animation: 110ms ease-out both vt-fade-out;
+}
+::view-transition-new(.tab-fade) {
+  animation: 220ms var(--rr-ease) 110ms both vt-fade;
+}
 ::view-transition-old(.nav-forward) {
-  animation: 180ms var(--rr-ease) both vt-out-left;
+  animation: 150ms ease-in both vt-out-left;
 }
 ::view-transition-new(.nav-forward) {
-  animation: 320ms var(--rr-ease) both vt-in-right;
+  animation: 300ms var(--rr-ease) 140ms both vt-in-right;
 }
 ::view-transition-old(.nav-back) {
-  animation: 180ms var(--rr-ease) both vt-out-right;
+  animation: 150ms ease-in both vt-out-right;
 }
 ::view-transition-new(.nav-back) {
-  animation: 320ms var(--rr-ease) both vt-in-left;
-}
-::view-transition-new(.reveal) {
-  animation: 320ms var(--rr-ease) both vt-up;
-}
-::view-transition-old(.fade-out) {
-  animation: 120ms ease-out both vt-fade reverse;
+  animation: 300ms var(--rr-ease) 140ms both vt-in-left;
 }
 @keyframes vt-out-left {
   to {
@@ -305,14 +358,13 @@ nav {
     transform: translateX(-32px);
   }
 }
-@keyframes vt-up {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-}
 @keyframes vt-fade {
   from {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-out {
+  to {
     opacity: 0;
   }
 }

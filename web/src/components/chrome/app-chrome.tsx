@@ -70,19 +70,19 @@ function TabBarLive() {
   return <TabBarView pathname={usePathname() ?? "/"} />;
 }
 
-/** Slide toward the tab you picked: right of the current one moves forward, left moves back. */
+/** Switching tabs crossfades, like a native tab bar; tapping the current tab does nothing. */
 function direction(pathname: string, href: string) {
   const from = tabIndex(pathname);
   const to = TABS.findIndex((t) => t.href === href);
-  if (from === to || from < 0) return undefined;
-  return [to > from ? "nav-forward" : "nav-back"];
+  if (from === to) return undefined;
+  return ["tab"];
 }
 
 /** Desktop: a floating glass bar. The page scrolls under it. */
 function TopNavView({ pathname }: { pathname: string }) {
   return (
     <div className="pointer-events-none fixed inset-x-0 top-0 z-40 hidden px-12 pt-5 md:block">
-      <header className="glass pointer-events-auto mx-auto flex min-h-[60px] max-w-[1344px] items-center justify-between gap-6 rounded-full py-2 pr-2.5 pl-6">
+      <header className="glass-bar vt-top-nav pointer-events-auto mx-auto flex min-h-[60px] max-w-[1344px] items-center justify-between gap-6 rounded-full py-2 pr-2.5 pl-6">
         <Wordmark />
         <nav aria-label="Secțiuni" className="flex items-center gap-0.5">
           {TABS.map((tab) => {
@@ -116,7 +116,7 @@ function MobileBarView({ pathname }: { pathname: string }) {
   const router = useRouter();
   const nested = pathname.startsWith("/songs/");
   return (
-    <header className="glass sticky top-0 z-40 border-x-0! border-t-0! pt-(--safe-top) md:hidden">
+    <header className="glass-bar vt-top-bar sticky top-0 z-40 border-x-0! border-t-0! pt-(--safe-top) md:hidden">
       <div className="flex h-12 items-center justify-between gap-3 pr-[max(1.25rem,var(--safe-right))] pl-[max(1.25rem,var(--safe-left))]">
         {nested ? (
           <button
@@ -147,7 +147,7 @@ function TabBarView({ pathname }: { pathname: string }) {
   return (
     <nav
       aria-label="Secțiuni"
-      className="glass fixed inset-x-0 bottom-0 z-40 border-x-0! border-b-0! pb-(--safe-bottom) md:hidden"
+      className="glass-bar vt-tab-bar fixed inset-x-0 bottom-0 z-40 border-x-0! border-b-0! pb-(--safe-bottom) md:hidden"
     >
       <ul className="m-0 grid h-(--rr-tab-h) list-none grid-cols-4 p-0 px-[var(--safe-left)]">
         {TABS.map((tab) => {
