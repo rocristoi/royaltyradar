@@ -1,0 +1,28 @@
+{
+ "decisions": [
+  {
+   "item_id": "U262",
+   "song_id": "S024",
+   "confidence": "high",
+   "reason": "Este același titlu, doar cu traducerea în engleză adăugată în paranteză."
+  },
+  {
+   "item_id": "U263",
+   "song_id": "S045",
+   "confidence": "high",
+   "reason": "Este același titlu, cu un subtitlu cunoscut adăugat în paranteză."
+  },
+  {
+   "item_id": "U264",
+   "song_id": "S062",
+   "confidence": "medium",
+   "reason": "Titlul este identic, iar paranteza pare doar un subtitlu adăugat."
+  },
+  {
+   "item_id": "U265",
+   "song_id": null,
+   "confidence": "high",
+   "reason": "„Inimă rea” are alt sens decât „Inima mea” sau „Inima nebună”, deci este altă piesă."
+  }
+ ]
+}

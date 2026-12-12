@@ -2,7 +2,7 @@
 
 Credentials: `ant auth login`, or set ANTHROPIC_API_KEY in .env.
 
-Every answer is cached on disk (RR_LLM_CACHE_DIR, default .cache/llm/), keyed by model,
+Every answer is cached on disk (RR_LLM_CACHE_DIR, default data/llm_cache/, committed), keyed by model,
 system prompt and prompt, so a demo replays the same text without the network.
 RR_OFFLINE=1 serves the cache only and never calls the API.
 """
@@ -23,7 +23,7 @@ from pydantic import BaseModel
 from .config import settings
 
 ROOT = Path(__file__).resolve().parent.parent
-CACHE_DIR = Path(os.getenv("RR_LLM_CACHE_DIR", ROOT / ".cache" / "llm"))
+CACHE_DIR = Path(os.getenv("RR_LLM_CACHE_DIR", ROOT / "data" / "llm_cache"))
 # Server-side fallback: if a request is declined, the API retries it on another model in the same call.
 FALLBACK = {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
 
