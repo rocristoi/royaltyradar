@@ -50,6 +50,12 @@ Datele demo sunt setul echipei: catalogul nostru de 80 de piese, iar înregistr�
 construite din el cu `python scripts/team_data/build.py` (determinist, seed 1213; 30 de greșeli plantate).
 Alternativa: `python scripts/generate_data.py` (seed 42, 40 de greșeli).
 
+Outbox demo: „Send” compune cererea ca e-mail real (From, To, Date, Message-ID, UTF-8) și o pune în coadă;
+un worker o „livrează” scriind fișierul `.eml` în `data/outbox/` (queued → sending → delivered). Nu se contactează
+niciun server de e-mail, iar adresele societăților sunt pe domeniul rezervat `.example`. Mesajele se văd la `/outbox`
+(fiecare, exact cum îl primește societatea, cu „Download .eml”), iar outbox-ul e și evidența cererilor trimise.
+API: `GET/POST/DELETE /api/outbox`, `GET/DELETE /api/outbox/{id}`, `GET /api/outbox/{id}/eml`.
+
 Toate corecturile deodată: butonul „Toate corecturile (.zip)” din Top probleme, sau `GET /api/corrections.zip`
 (opțional `?territory=DE`): câte o scrisoare per problemă, în ordinea banilor, plus `index.csv`.
 
@@ -71,10 +77,11 @@ Toate corecturile deodată: butonul „Toate corecturile (.zip)” din Top probl
 | 3 · Diagnostic 🔴 🟠 🟡 | `royaltyradar/diagnose.py` |
 | 4 · Estimare € | `royaltyradar/estimate.py` |
 | 2–4 legate | `royaltyradar/pipeline.py` |
-| API HTTP | `royaltyradar/api.py` (`/api/overview`, `/api/issues`, `/api/songs`, `/api/matches`, `/api/score`, `/api/dataset`, `/api/resolve`, `/api/resolve/preview`, `/api/resolve/stream`) |
+| API HTTP | `royaltyradar/api.py` (`/api/overview`, `/api/issues`, `/api/songs`, `/api/matches`, `/api/score`, `/api/dataset`, `/api/resolve`, `/api/resolve/preview`, `/api/resolve/stream`, `/api/outbox`) |
 | 5 · Dashboard: ① harta · ② probleme · ③ detaliu | `web/src/app/page.tsx`, `web/src/app/issues`, `web/src/app/songs/[id]` |
 | Potriviri AI (ce a decis Claude și de ce) | `web/src/app/matches` |
 | 6 · Rezolvă | `royaltyradar/resolve.py`, `royaltyradar/llm.py`, `royaltyradar/prompts.py` · UI: `web/src/components/resolve-button.tsx`, `web/src/app/api/resolve/route.ts` |
+| 6b · Outbox demo (cererea trimisă ca e-mail real, care nu pleacă de pe server) | `royaltyradar/outbox.py` · UI: `web/src/app/outbox`, `web/src/components/outbox/send-controls.tsx`, `web/src/lib/outbox.ts` |
 | 7 · Test față de cheie | `royaltyradar/evaluate.py` |
 
 Contractul JSON dintre API și interfață: `web/src/lib/types.ts` (ține-l în pas cu `api.py`).
