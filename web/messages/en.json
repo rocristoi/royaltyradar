@@ -379,7 +379,7 @@
       },
       "ai": {
         "label": "By AI",
-        "how": "Versions, remixes and different spellings"
+        "how": "Close titles AI judged: versions, remixes, different songs"
       }
     },
     "lines": "{count, plural, one {# reported line} other {# reported lines}}",

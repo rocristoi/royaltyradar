@@ -26,7 +26,7 @@ const reason = (m: MatchLink) => m.match_reason.replace(/^Claude:\s*/, "");
 const FILTERS = {
   all: () => true,
   check: () => true, // "to check": rows the AI was not sure about and nobody answered yet (handled in matches())
-  ai: (m: MatchLink) => m.match_method === "llm",
+  ai: byAI, // linked by AI, or turned down by it (the "Rejected" chip shows those alone)
   title: (m: MatchLink) => m.match_method === "title" || m.match_method === "ipi",
   rejected: rejectedByAI,
   none: (m: MatchLink) => m.match_method === "none" && !rejectedByAI(m),
@@ -74,13 +74,15 @@ export function MatchesScreen({
   useScreenReady();
   const t = useTranslations("matches");
   const checks = useChecks();
-  // The card picked at first: By AI, as in the design, unless the AI linked nothing (then its 0% lights no dots).
-  const [hi, setHi] = useState<Group>(() => ((stats?.usage.llm ?? 0) > 0 ? "ai" : "title"));
+  // The three cards: reported streaming lines by who decided them (the API counts them per tier). "By AI" is
+  // every line the AI judged: the ones it linked and the close titles it turned down as a different song.
+  const usage = stats?.usage;
+  const aiRejected = usage ? Math.min(usage.none, matches.filter((m) => m.kind === "usage" && rejectedByAI(m)).length) : 0;
+  const count = (g: Group) => (usage ? GROUP_METHODS[g].reduce((a, m) => a + usage[m], 0) + (g === "ai" ? aiRejected : 0) : 0);
+  // The card picked at first: By AI, as in the design, unless the AI judged nothing (then its 0% lights no dots).
+  const [hi, setHi] = useState<Group>(() => (count("ai") > 0 ? "ai" : "title"));
   const [filter, setFilter] = useState<Filter>("all");
 
-  // The three cards: reported streaming lines by how they were linked (the API counts them per tier).
-  const usage = stats?.usage;
-  const count = (g: Group) => (usage ? GROUP_METHODS[g].reduce((a, m) => a + usage[m], 0) : 0);
   const totalLines = usage ? Object.values(usage).reduce((a, n) => a + n, 0) : 0;
   const share = (g: Group) => (totalLines ? (count(g) / totalLines) * 100 : 0);
   const groups: Group[] = ["code", "title", "ai"];
