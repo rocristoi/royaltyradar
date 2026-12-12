@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored from reactbits.dev via the shadcn CLI: kept as published, not linted.
+    "src/components/reactbits/**",
   ]),
 ]);
 
