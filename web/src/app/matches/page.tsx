@@ -5,15 +5,13 @@ import { Screen } from "@/components/screen";
 import { ChipLinks } from "@/components/controls";
 import { ApiDown, DataTable, Fallback, Loading, MethodBadge, PendingNotice, ScreenTitle } from "@/components/ui";
 import { api, attempt } from "@/lib/api";
-import { formatInt, TERRITORY_NAMES } from "@/lib/labels";
+import { formatInt } from "@/lib/labels";
 import type { MatchLink, MatchMethod } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Potriviri AI" };
 
 const rejectedByAI = (m: MatchLink) => m.match_method === "none" && m.match_reason.startsWith("Claude");
 const reason = (m: MatchLink) => m.match_reason.replace(/^Claude:\s*/, "");
-/** Quote the AI's reason, unless it already opens with a quotation mark. */
-const quoted = (s: string) => (/^[„"“«]/.test(s) ? s : `„${s}”`);
 
 const FILTERS = {
   all: { label: "Toate", test: () => true },
@@ -51,7 +49,6 @@ async function Matches({ searchParams }: { searchParams: PageProps<"/matches">["
 
   const stats = list.stats;
   const sum = (m: MatchMethod) => (stats ? stats.usage[m] + stats.registrations[m] : 0);
-  const featured = list.matches.find(rejectedByAI) ?? list.matches.find((m) => m.match_method === "llm");
   const rows = list.matches.filter(FILTERS[filter].test);
   const columns = [
     { value: sum("isrc") + sum("iswc"), label: "Prin cod", hint: "ISRC sau ISWC identic" },
@@ -66,50 +63,7 @@ async function Matches({ searchParams }: { searchParams: PageProps<"/matches">["
 
   return (
     <>
-      {featured && (
-        <section aria-label="O decizie a AI-ului" className="mt-12 border-t border-line pt-8 md:mt-14">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 text-[17px] md:text-lg">
-            <span>„{featured.title}”</span>
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              aria-hidden
-              className="text-gray"
-            >
-              <path d="M3 8h10M9 4l4 4-4 4" />
-            </svg>
-            {featured.song_id ? (
-              <Link
-                href={`/songs/${encodeURIComponent(featured.song_id)}`}
-                transitionTypes={["nav-forward"]}
-                className="underline decoration-gray-dim underline-offset-4"
-              >
-                {featured.song_title}
-              </Link>
-            ) : (
-              <span className="text-gray">
-                {featured.candidates[0] ? `nu „${featured.candidates[0].title}”` : "nicio piesă din catalog"}
-              </span>
-            )}
-            <MethodBadge method={featured.match_method} rejected={rejectedByAI(featured)} />
-          </div>
-          <blockquote className="m-0 mt-8 max-w-[1100px] text-[clamp(22px,2.6vw,34px)] leading-[1.2] font-bold tracking-[-0.01em] text-balance md:mt-10">
-            {quoted(reason(featured))}
-          </blockquote>
-          <p className="m-0 mt-7 max-w-[620px] text-[15px] leading-normal text-gray">
-            {featured.kind === "usage"
-              ? `${formatInt(featured.streams ?? 0)} ascultări raportate în ${TERRITORY_NAMES[featured.territory] ?? featured.territory}.`
-              : `Înregistrare la ${featured.society}.`}{" "}
-            {rejectedByAI(featured) ? "Respinsele nu intră în calculul sumelor blocate." : "Legate de AI, intră în calculul sumelor."}
-          </p>
-        </section>
-      )}
-
-      <dl className="m-0 mt-14 grid grid-cols-2 gap-y-8 border-t border-line pt-6 md:mt-16 md:grid-cols-4">
+      <dl className="m-0 mt-10 grid grid-cols-2 gap-y-8 border-t border-line pt-6 md:mt-12 md:grid-cols-4">
         {columns.map((c, i) => (
           <div
             key={c.label}
