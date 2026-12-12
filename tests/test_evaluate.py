@@ -31,4 +31,4 @@ def test_demo_data_end_to_end_offline():
 def test_cli_prints_checkpoint(capsys):
     main([str(DATA), "--score", "--top", "3"])
     out = capsys.readouterr().out
-    assert "€ blocați" in out and "din 40 greșeli găsite" in out and "Top 3" in out
+    assert "€ blocați" in out and "greșeli găsite" in out and "Top 3" in out

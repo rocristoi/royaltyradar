@@ -140,7 +140,8 @@ def test_tier2_writer_ipis_confirm_a_registration():
 def test_demo_data_every_registration_is_linked():
     m = match_all(load_dir(DATA))
     assert m.registrations["song_id"].notna().all()
-    assert m.stats["registrations"]["title"] == 6  # the six planted missing ISWCs
+    planted = (pd.read_csv(DATA / "answer_key.csv")["error_type"] == "missing_iswc").sum()
+    assert m.stats["registrations"]["title"] == planted  # registrations planted without ISWC
 
 
 from royaltyradar import llm  # noqa: E402
