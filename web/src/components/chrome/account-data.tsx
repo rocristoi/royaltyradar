@@ -3,16 +3,16 @@ import { Suspense } from "react";
 import { AccountMenu } from "@/components/chrome/account";
 import { api, attempt } from "@/lib/api";
 
-async function AccountLoaded({ compact }: { compact: boolean }) {
+async function AccountLoaded() {
   const [overview] = await attempt(api.overview());
-  return <AccountMenu publisher={overview?.publisher ?? null} songs={overview?.dataset.songs ?? null} compact={compact} />;
+  return <AccountMenu publisher={overview?.publisher ?? null} songs={overview?.dataset.songs ?? null} />;
 }
 
 /** The signed-in publisher (from the API's settings), streamed into the nav. */
-export function Account({ compact = false }: { compact?: boolean }) {
+export function Account() {
   return (
-    <Suspense fallback={<AccountMenu publisher={null} songs={null} compact={compact} />}>
-      <AccountLoaded compact={compact} />
+    <Suspense fallback={<AccountMenu publisher={null} songs={null} />}>
+      <AccountLoaded />
     </Suspense>
   );
 }

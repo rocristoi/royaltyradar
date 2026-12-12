@@ -64,7 +64,7 @@ export function PullToRefresh() {
   return (
     <div
       aria-hidden={!pending}
-      className="pointer-events-none fixed inset-x-0 top-[calc(48px+var(--safe-top))] z-30 flex justify-center md:top-24"
+      className="pointer-events-none fixed inset-x-0 top-[calc(92px+var(--safe-top))] z-30 flex justify-center"
       style={{ transform: `translateY(${shown - 40}px)`, opacity: Math.min(1, shown / THRESHOLD) }}
     >
       <Loader size="sm" label={t("refreshing")} />

@@ -19,7 +19,7 @@ export function IosInstallHint() {
   );
   if (!ios || standalone) return null;
   return (
-    <p className="mt-10 border-t border-line pt-4 text-[13px] text-gray">
+    <p className="m-0 mt-6 text-[13px] text-gray">
       {t("iosInstall")}
     </p>
   );

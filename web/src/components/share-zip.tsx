@@ -3,20 +3,22 @@
 import { useTranslations } from "next-intl";
 import { useState, useSyncExternalStore } from "react";
 
-import { Button } from "@/components/controls";
 import { haptic } from "@/lib/native/haptics";
 import { canShareFiles, shareFile } from "@/lib/native/share";
 
 /**
- * All corrections as one zip. Where the system share sheet takes files (phones, Safari), "Share"
- * hands the zip to Mail, Drive, WhatsApp…; elsewhere it downloads.
+ * All requests as one zip (one letter per issue + index.csv). Where the system share sheet takes files
+ * (phones, Safari), it hands the zip to Mail, Drive, WhatsApp…; elsewhere it downloads.
+ * `label` is the whole button text ("Download all 30 letters"); while working it says so.
  */
-export function ShareZip({ territory, label }: { territory?: string; label: string }) {
+export function ShareZip({ territory, label, variant = "text" }: { territory?: string; label: string; variant?: "text" | "main" }) {
   const t = useTranslations("share");
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
   const href = `/api/corrections${territory ? `?territory=${territory}` : ""}`;
 
   async function run() {
+    if (state === "busy") return;
+    haptic("tap");
     setState("busy");
     try {
       const res = await fetch(href);
@@ -38,9 +40,12 @@ export function ShareZip({ territory, label }: { territory?: string; label: stri
     () => canShareFiles([new File([], "x.zip", { type: "application/zip" })]),
     () => false,
   );
+  const text =
+    state === "busy" ? t("preparing") : state === "done" ? t("done") : state === "error" ? t("failed") : mobileShare ? t("share", { what: label }) : label;
   return (
-    <Button onClick={run} pending={state === "busy"} pendingLabel={t("preparing")}>
-      {state === "done" ? t("done") : state === "error" ? t("failed") : mobileShare ? t("share", { what: label }) : t("download", { what: label })}
-    </Button>
+    <button type="button" onClick={run} aria-busy={state === "busy" || undefined} className={variant === "main" ? "btn-main btn-lg" : "btn-text"}>
+      {state === "busy" && variant === "main" && <span className="scan-dot" aria-hidden />}
+      {text}
+    </button>
   );
 }

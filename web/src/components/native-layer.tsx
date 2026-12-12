@@ -4,7 +4,6 @@ import { useTranslations } from "next-intl";
 import { useOffline } from "next/offline";
 import { useEffect } from "react";
 
-import { buttonClass } from "@/components/ui";
 
 /** Registers the service worker (production only: in dev it would cache stale bundles). */
 export function ServiceWorker() {
@@ -23,7 +22,7 @@ export function OfflineBar() {
   return (
     <div
       role="status"
-      className="fixed inset-x-0 top-[calc(48px+var(--safe-top))] z-30 border-b border-line bg-step-2 px-5 py-2 text-center text-[13px] text-bone md:top-[88px] md:mx-auto md:max-w-[480px] md:rounded-full md:border"
+      className="fixed inset-x-4 top-[calc(88px+var(--safe-top))] z-40 mx-auto max-w-[480px] rounded-full border border-line bg-white px-5 py-2 text-center text-[13px] text-ink shadow-[0_10px_28px_-20px_rgba(17,17,16,0.35)]"
     >
       {t("offlineBar")}
     </div>
@@ -50,7 +49,7 @@ export function OfflineRetry({ label }: { label: string }) {
     return () => window.removeEventListener("online", reload);
   }, []);
   return (
-    <button type="button" onClick={() => location.reload()} className={buttonClass("primary", "md", "mt-8")}>
+    <button type="button" onClick={() => location.reload()} className="btn-main mt-8">
       {label}
     </button>
   );

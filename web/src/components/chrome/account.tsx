@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 
 import { haptic } from "@/lib/native/haptics";
+import { useInstallPrompt } from "@/lib/native/install";
 import type { Publisher } from "@/lib/types";
 
 /* The signed-in publisher, shared with the request panel (it signs the emails). */
@@ -30,15 +31,17 @@ function Avatar({ size = 32 }: { size?: number }) {
       width={size}
       height={size}
       draggable={false}
-      className="shrink-0 rounded-full bg-step-3 object-cover ring-1 ring-bone/20"
+      className="shrink-0 rounded-full bg-step-3 object-cover ring-1 ring-ink/15"
       style={{ width: size, height: size }}
     />
   );
 }
 
-/** The account in the nav: avatar, name and label; opens a small card with the details. */
-export function AccountMenu({ publisher, songs, compact = false }: { publisher: Publisher | null; songs: number | null; compact?: boolean }) {
+/** The account at the end of the nav pill: only the avatar (the design wants no text in the bar); it opens a card with the details. */
+export function AccountMenu({ publisher, songs }: { publisher: Publisher | null; songs: number | null }) {
   const t = useTranslations("account");
+  const tn = useTranslations("nav");
+  const { available: installable, install } = useInstallPrompt();
   // closed → open (animates in) → closing (animates out) → closed
   const [phase, setPhase] = useState<"closed" | "open" | "closing">("closed");
   const open = phase === "open";
@@ -64,7 +67,7 @@ export function AccountMenu({ publisher, songs, compact = false }: { publisher: 
 
   if (!publisher) {
     // Space held while the account loads, so the bar does not jump.
-    return <span aria-hidden className={`block rounded-full bg-step-3 ${compact ? "size-8" : "h-11 w-44"}`} />;
+    return <span aria-hidden className="ml-1 block size-10 shrink-0 rounded-full bg-step-2" />;
   }
 
   return (
@@ -78,15 +81,9 @@ export function AccountMenu({ publisher, songs, compact = false }: { publisher: 
           haptic("select");
           setPhase((p) => (p === "open" ? "closing" : "open"));
         }}
-        className={`press flex items-center gap-2.5 rounded-full text-right transition-colors hover:bg-bone/8 ${open ? "bg-bone/8" : ""} ${compact ? "p-0.5" : "py-1 pr-1 pl-4"}`}
+        className={`press ml-1 grid size-10 shrink-0 place-items-center rounded-full transition-colors [@media(hover:hover)]:hover:bg-step-2 ${open ? "bg-step-2" : ""}`}
       >
-        {!compact && (
-          <span className="flex flex-col items-end leading-tight">
-            <span className="text-[13px] font-semibold whitespace-nowrap text-bone">{publisher.contact}</span>
-            <span className="text-[12px] whitespace-nowrap text-gray">{publisher.name}</span>
-          </span>
-        )}
-        <Avatar size={compact ? 32 : 36} />
+        <Avatar size={34} />
       </button>
 
       {phase !== "closed" && (
@@ -96,7 +93,7 @@ export function AccountMenu({ publisher, songs, compact = false }: { publisher: 
           aria-label={publisher.contact}
           data-state={phase}
           onAnimationEnd={(e) => e.target === e.currentTarget && phase === "closing" && setPhase("closed")}
-          className="acct-card absolute top-[calc(100%+10px)] right-0 z-50 w-[300px] rounded-doc border border-line-strong bg-step-2 p-5 text-left"
+          className="acct-card absolute top-[calc(100%+14px)] right-0 z-50 w-[300px] rounded-[24px] border border-line bg-white p-5 text-left shadow-[0_18px_40px_-24px_rgba(17,17,16,0.45)]"
         >
           <div className="acct-row flex items-center gap-3.5" style={{ ["--i" as string]: 0 }}>
             <Avatar size={44} />
@@ -108,17 +105,30 @@ export function AccountMenu({ publisher, songs, compact = false }: { publisher: 
           <dl className="acct-row m-0 mt-4 grid gap-1.5 border-t border-line pt-4 text-[13px]" style={{ ["--i" as string]: 1 }}>
             <div className="flex justify-between gap-4">
               <dt className="text-gray">{publisher.name}</dt>
-              <dd className="m-0 text-bone">{publisher.city}</dd>
+              <dd className="m-0 text-ink">{publisher.city}</dd>
             </div>
             {songs !== null && <dd className="m-0 text-gray">{t("catalog", { count: songs })}</dd>}
           </dl>
           <p className="acct-row m-0 mt-4 flex items-center gap-2 text-[12px] text-gray" style={{ ["--i" as string]: 2 }}>
-            <span className="size-1.5 rounded-full bg-[#53c556]" aria-hidden />
+            <span className="size-1.5 rounded-full bg-[#2f9e44]" aria-hidden />
             {t("signedIn")}
           </p>
-          <p className="acct-row m-0 mt-2 text-[12px] leading-snug text-gray-dim" style={{ ["--i" as string]: 3 }}>
+          <p className="acct-row m-0 mt-2 text-[12px] leading-snug text-gray" style={{ ["--i" as string]: 3 }}>
             {t("signs")}
           </p>
+          {installable && (
+            <button
+              type="button"
+              onClick={() => {
+                haptic("tap");
+                void install();
+              }}
+              className="btn-ghost acct-row mt-4 w-full"
+              style={{ ["--i" as string]: 4 }}
+            >
+              {tn("install")}
+            </button>
+          )}
         </div>
       )}
     </div>
