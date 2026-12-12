@@ -3,41 +3,36 @@
 import { useSyncExternalStore } from "react";
 
 /**
- * What the publisher did with each request, kept on this device (localStorage):
- * which requests were sent, and the email address used for each society (typed once, reused).
- * The analysis API stays read-only; this is the user's own to-do state.
+ * The email address used for each society, typed once and reused for every request to it (localStorage).
+ * Whether a request was sent lives in the outbox (lib/outbox.ts); what is ready to send, in lib/progress.ts.
  */
 
-/** issue_id already holds the dataset version and the work: a new upload never inherits "sent" marks. */
+/** The fields that identify an issue for the API; issue_id holds the dataset version and the work. */
 export type IssueRef = { issue_id: string; song_id: string; territory: string; error_type: string; work_id: string };
-export const requestKey = (i: Pick<IssueRef, "issue_id">) => i.issue_id;
 
-const SENT = "rr-sent-v2";
 const EMAILS = "rr-society-emails-v1";
 
-type Sent = Record<string, string>; // key -> ISO date
 type Emails = Record<string, string>; // society -> address
 
-function read<T>(name: string): T {
-  try {
-    return JSON.parse(localStorage.getItem(name) ?? "{}") as T;
-  } catch {
-    return {} as T;
-  }
-}
-
 const listeners = new Set<() => void>();
-const emit = () => listeners.forEach((l) => l());
-let sentCache: Sent | null = null;
-let emailCache: Emails | null = null;
+let cache: Emails | null = null;
+
+function read(): Emails {
+  if (cache) return cache;
+  try {
+    cache = JSON.parse(localStorage.getItem(EMAILS) ?? "{}") as Emails;
+  } catch {
+    cache = {};
+  }
+  return cache;
+}
 
 function subscribe(l: () => void) {
   listeners.add(l);
   const onStorage = (e: StorageEvent) => {
-    if (e.key === SENT || e.key === EMAILS) {
-      sentCache = emailCache = null;
-      l();
-    }
+    if (e.key !== EMAILS) return;
+    cache = null;
+    l();
   };
   window.addEventListener("storage", onStorage);
   return () => {
@@ -46,34 +41,13 @@ function subscribe(l: () => void) {
   };
 }
 
-const getSent = () => (sentCache ??= read<Sent>(SENT));
-const getEmails = () => (emailCache ??= read<Emails>(EMAILS));
-const EMPTY = {};
-
-export function useSentMap(): Sent {
-  return useSyncExternalStore(subscribe, getSent, () => EMPTY);
-}
-
-export function useSentAt(ref: IssueRef): string | null {
-  return useSentMap()[requestKey(ref)] ?? null;
-}
-
-export function setSent(ref: IssueRef, sent: boolean) {
-  const next = { ...getSent() };
-  if (sent) next[requestKey(ref)] = new Date().toISOString();
-  else delete next[requestKey(ref)];
-  localStorage.setItem(SENT, JSON.stringify(next));
-  sentCache = next;
-  emit();
-}
-
 export function useSocietyEmail(society: string): string {
-  return useSyncExternalStore(subscribe, () => getEmails()[society] ?? "", () => "");
+  return useSyncExternalStore(subscribe, () => read()[society] ?? "", () => "");
 }
 
 export function setSocietyEmail(society: string, email: string) {
-  const next = { ...getEmails(), [society]: email.trim() };
+  const next = { ...read(), [society]: email.trim() };
   localStorage.setItem(EMAILS, JSON.stringify(next));
-  emailCache = next;
-  emit();
+  cache = next;
+  listeners.forEach((l) => l());
 }
