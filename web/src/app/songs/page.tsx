@@ -1,25 +1,29 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 
-import { ApiDown, DataTable, Fallback, Loading, Money, ScreenTitle } from "@/components/ui";
+import { ApiDown, Fallback } from "@/components/ui";
 import { api, attempt } from "@/lib/api";
+import { formatEur } from "@/lib/labels";
+import { NavLink } from "@/lib/navigation";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("meta.titles"))("songs") };
 }
 
-/** The whole catalogue, by money blocked. Reached from a song, not from the tabs. */
+/** The whole catalog, by money blocked. Reached by link, not from the nav. */
 export default function SongsPage() {
   const t = useTranslations("songs");
   return (
-    <div className="pt-2 md:pt-10">
-      <ScreenTitle>{t("title")}</ScreenTitle>
-      <Loading fallback={<Fallback className="min-h-[40vh]" />}>
+    <main className="rr-main pg-plain">
+      <div className="plain-head pt-[54px]">
+        <h1 className="font-display hero-title m-0">{t("title")}</h1>
+      </div>
+      <Suspense fallback={<Fallback className="min-h-[40vh]" />}>
         <Songs />
-      </Loading>
-    </div>
+      </Suspense>
+    </main>
   );
 }
 
@@ -31,61 +35,57 @@ async function Songs() {
     return (
       <p className="mt-8 text-gray">
         {t("empty")}{" "}
-        <Link href="/import" className="text-bone underline underline-offset-4">
+        <NavLink href="/" className="text-ink underline underline-offset-4">
           {t("importLink")}
-        </Link>
+        </NavLink>
         .
       </p>
     );
   }
   return (
-    <div className="mt-10">
+    <section className="glass-card iss-list mt-10" aria-label={t("title")}>
       <p className="m-0 mb-5 text-[15px] text-gray">{t("count", { count: songs.length })}</p>
-      <DataTable minWidth={760}>
-        <thead>
-          <tr>
-            <th scope="col">{t("columns.title")}</th>
-            <th scope="col">{t("columns.artists")}</th>
-            <th scope="col" className="text-right">
-              {t("columns.writers")}
-            </th>
-            <th scope="col" className="text-right">
-              {t("columns.issues")}
-            </th>
-            <th scope="col" className="text-right">
-              {t("columns.blocked")}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {songs.map((song) => (
-            <tr key={song.song_id} className="relative hover:[&_td]:bg-step-1">
-              <td data-primary>
-                <Link
-                  href={`/songs/${encodeURIComponent(song.song_id)}`}
-                  transitionTypes={["nav-forward"]}
-                  className="text-[15px] font-bold after:absolute after:inset-0 after:content-['']"
-                >
-                  {song.title}
-                </Link>
-                <span className="ml-2 font-mono text-xs text-gray-dim">{song.song_id}</span>
-              </td>
-              <td data-label={t("columns.artists")} className="text-gray">
-                {song.artists}
-              </td>
-              <td data-label={t("columns.writers")} className="num text-right">
-                {song.writers}
-              </td>
-              <td data-label={t("columns.issues")} className={`num text-right ${song.issues ? "" : "text-gray-dim"}`}>
-                {song.issues || "—"}
-              </td>
-              <td data-label={t("columns.blocked")} className="text-right">
-                {song.blocked_eur ? <Money value={song.blocked_eur} className="text-[24px]" /> : <span className="text-gray-dim">—</span>}
-              </td>
+      <div className="overflow-x-auto">
+        <table className="t" style={{ minWidth: 760 }}>
+          <thead>
+            <tr>
+              <th scope="col">{t("columns.title")}</th>
+              <th scope="col">{t("columns.artists")}</th>
+              <th scope="col" style={{ textAlign: "right" }}>
+                {t("columns.writers")}
+              </th>
+              <th scope="col" style={{ textAlign: "right" }}>
+                {t("columns.issues")}
+              </th>
+              <th scope="col" style={{ textAlign: "right" }}>
+                {t("columns.blocked")}
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </DataTable>
-    </div>
+          </thead>
+          <tbody>
+            {songs.map((song) => (
+              <tr key={song.song_id}>
+                <td>
+                  <NavLink href={`/songs/${encodeURIComponent(song.song_id)}`} className="dlink text-[15px] font-bold">
+                    {song.title}
+                  </NavLink>
+                  <span className="num ml-2 text-xs text-gray-dim">{song.song_id}</span>
+                </td>
+                <td className="text-gray!">{song.artists}</td>
+                <td className="num" style={{ textAlign: "right" }}>
+                  {song.writers}
+                </td>
+                <td className="num" style={{ textAlign: "right" }}>
+                  {song.issues || <span className="text-gray-dim">—</span>}
+                </td>
+                <td style={{ textAlign: "right" }}>
+                  {song.blocked_eur ? <span className="font-display num iss-amt">{formatEur(song.blocked_eur)}</span> : <span className="text-gray-dim">—</span>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }

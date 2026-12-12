@@ -6,37 +6,42 @@
     "titles": {
       "import": "Import",
       "issues": "Issues",
-      "matches": "AI Matches",
+      "matches": "AI matches",
       "songs": "Songs",
-      "offline": "Offline"
+      "offline": "Offline",
+      "map": "Map",
+      "finish": "Ready to claim"
     },
     "shortcuts": {
       "import": "Import",
       "issues": "Issues"
     }
   },
-
   "common": {
     "loading": "Loading",
     "working": "Working",
     "close": "Close",
     "copied": "Copied",
-    "none": "—"
+    "none": "—",
+    "copy": "Copy"
   },
-
   "territories": {
     "RO": "Romania",
     "DE": "Germany",
     "TR": "Turkey",
     "FR": "France"
   },
-
   "severity": {
-    "red": { "label": "Critical" },
-    "orange": { "label": "Medium" },
-    "yellow": { "label": "Info" }
+    "red": {
+      "label": "Critical"
+    },
+    "orange": {
+      "label": "Medium"
+    },
+    "yellow": {
+      "label": "Info"
+    }
   },
-
   "errorTypes": {
     "unregistered": "Not registered",
     "split_not_100": "Shares don't add up to 100%",
@@ -48,7 +53,6 @@
     "duplicate_registration": "Registered twice",
     "possibly_registered": "Registered under another title?"
   },
-
   "matchMethods": {
     "isrc": "ISRC",
     "iswc": "ISWC",
@@ -58,25 +62,17 @@
     "none": "Unmatched",
     "rejected": "Rejected by AI"
   },
-
   "nav": {
     "sections": "Sections",
-    "install": "Install",
-    "back": "Issues",
+    "home": "Royalty Radar, go to Import",
+    "install": "Install the app",
     "tabs": {
       "import": "Import",
       "map": "Map",
       "issues": "Issues",
-      "matches": "AI Matches"
-    },
-    "tabsShort": {
-      "import": "Import",
-      "map": "Map",
-      "issues": "Issues",
-      "matches": "Matches"
+      "matches": "AI matches"
     }
   },
-
   "account": {
     "menu": "Account: {contact}, {label}",
     "signedIn": "Signed in",
@@ -84,105 +80,180 @@
     "signs": "Every request is signed with this name, role and label.",
     "from": "From {contact} · {label}"
   },
-
   "notices": {
     "pendingTitle": "The analysis is not running yet",
     "pendingBody": "Next step to implement: <code>{step}</code>. The data is loaded; the numbers appear here as soon as that step returns results.",
     "apiDownTitle": "Can't read the data",
     "apiDownStart": "Start the API:"
   },
-
   "pwa": {
     "offlineBar": "Offline: retrying when the connection is back.",
     "iosInstall": "On iPhone, Royalty Radar installs as an app: tap Share, then “Add to Home Screen”.",
     "refreshing": "Refreshing"
   },
-
-  "globe": {
-    "mapLabel": "Map of blocked money: {countries}. Romania is the catalog's home country.",
-    "spinLabel": "The globe turns while you upload your files.",
-    "home": "home"
-  },
-
   "map": {
-    "frameLabel": "Blocked money on the map",
-    "blockedIn": "Blocked in {countries, plural, one {# country} other {# countries}}, across {issues, plural, one {# issue} other {# issues}}",
-    "blocked": "blocked",
-    "lead": "Royalties earned but never paid, because the song data broke down between countries.",
-    "countryLine": "{issues, plural, one {# issue} other {# issues}} at {society}, {share}% of the total",
-    "viewAll": "View all {count, plural, one {# issue} other {# issues}}",
-    "reference": "{country} ({society}) is the catalog's home country: its registrations are the reference, so it stays unlit on the map.",
-    "formula": "Blocked € = streams × the assumed rate per stream in each country × the share that doesn't reach the writers. Rates are assumptions, not paid amounts. Without an ISWC or with a different title, we assume {iswc}% and {title}% of the money is at risk.",
-    "ratePerStream": "Rate per stream",
-    "unmatchedStreams": "Streams with no song",
+    "sectionLabel": "Blocked amount",
+    "globeLabel": "Globe turned to Europe. The countries in orange are where money is blocked; Romania, the home country of the catalog, is black.",
+    "scanComplete": "Scan complete",
     "plantedFound": "Planted errors found",
     "plantedValue": "{found} of {planted}",
-    "songsInCatalog": "Songs in the catalog"
+    "blocked": "blocked",
+    "toClaim": "to claim",
+    "intro": "Songwriter royalties not yet paid to you, because your songs were not matched correctly in other countries.",
+    "introAll": "{issues, plural, one {# issue} other {# issues}} in {countries, plural, one {# country} other {# countries}} hold the money back.",
+    "introLeft": "{count, plural, one {# issue still holds} other {# issues still hold}} the money back.",
+    "introDone": "All {count} issues are fixed. {total} is ready to claim.",
+    "introClean": "Every song is registered and matched in {countries}. There is no blocked money in these files.",
+    "byCountry": "Blocked amount by country",
+    "cardLabel": "{country}, see {count, plural, one {# issue} other {# issues}}",
+    "cardText": "{count, plural, one {# issue} other {# issues}} at {society}, {share}% of the total",
+    "cardReady": "{fixed} of {count} issues ready, {claim} to claim",
+    "largest": "Largest: <b>{song}</b>, {amount}",
+    "perStream": "{rate} per stream",
+    "reference": "{country} ({society}) is the home country of this catalog. Its registrations are the reference, so it is black on the globe. Rates per stream are assumed.",
+    "ratesAssumed": "Rates per stream are assumed.",
+    "seeAll": "See all {count} issues",
+    "finish": "Finish",
+    "uploadNew": "Upload new files"
   },
-
   "import": {
-    "sectionLabel": "Upload the files",
+    "sectionLabel": "Upload your files",
+    "globeLabel": "Rotating globe made of orange dots",
+    "countriesChecked": "Countries checked",
     "titleLine1": "Upload",
-    "titleLine2": "your catalog",
-    "lead": "Royalty Radar compares your catalog with what is registered at the collecting societies and with what was streamed, country by country.",
+    "titleLine2": "catalog",
+    "rowsWord": "rows",
+    "lead": "Royalty Radar compares your catalog with what collection societies have on file and what people actually streamed, country by country.",
+    "scan": {
+      "read": "Reading your files.",
+      "match": "Matching songs to what people streamed.",
+      "check": "Checking {societies}."
+    },
     "warningsTitle": "Warnings from the last import"
   },
-
   "upload": {
+    "cardsLabel": "Your 3 files",
     "files": {
-      "catalog": { "title": "Catalog", "what": "songs, codes, writers, shares" },
-      "registrations": { "title": "Registrations", "what": "what is registered at GEMA, MESAM, SACEM, UCMR-ADA" },
-      "dsp_usage": { "title": "Streams", "what": "platform reports, by country" }
+      "catalog": {
+        "title": "Catalog",
+        "what": "Your works and recordings: title, ISRC, ISWC, writers, shares."
+      },
+      "registrations": {
+        "title": "Registrations",
+        "what": "What is on file at GEMA, MESAM, SACEM and UCMR-ADA."
+      },
+      "dsp_usage": {
+        "title": "Streams",
+        "what": "Reports from streaming platforms, by country."
+      }
     },
-    "rows": "{count, plural, one {# row} other {# rows}}",
-    "now": "now {count, plural, one {# row} other {# rows}}",
-    "choose": "Choose",
-    "change": "Change",
+    "preview": "Preview",
+    "columnsWeLookFor": "Columns we look for",
+    "rowsUnit": "{count, plural, one {row} other {rows}}",
+    "replace": "Replace",
+    "dropHere": "Drop your file here",
+    "choose": "Choose file",
+    "chooseAnother": "Choose another file",
+    "formats": "CSV files",
     "fileLabel": "{title} file",
-    "csvOnly": "CSV files.",
-    "dropHint": "You can drop all three at once, anywhere on the screen.",
-    "unknownFile": "Not sure where {files} goes. Pick it from the right row.",
-    "readError": "Couldn't read the files",
+    "addFile": "Add file",
+    "tryAnother": "Try another file",
+    "problems": {
+      "type": "is not a CSV table. Export it as CSV and choose it again.",
+      "column": "has no “{column}” column. Add it, or choose another file.",
+      "columns": "has no columns named {columns}. Add them, or choose another file."
+    },
+    "unknownFile": "Not sure where {files} goes. Drop it on the right card.",
+    "statusReady": "All 3 files are uploaded: {rows} rows in total.",
+    "statusSome": "{count} of 3 files uploaded.",
+    "statusAdd": "Add all of them to start the analysis.",
+    "statusBad": "One file cannot be used yet. Replace it to start the analysis.",
+    "useDemo": "Or use the demo data",
+    "loadingDemo": "Loading the demo data…",
     "analyze": "Analyze",
-    "analyzeProgress": "Analyze ({count} of 3)",
-    "analyzing": "Analyzing…",
-    "useDemo": "or use the demo data",
-    "loadingDemo": "Loading…"
+    "analyzing": "Analyzing",
+    "readError": "Couldn't read the files"
   },
-
   "issues": {
-    "title": "Issues",
-    "summary": "{count, plural, one {# issue} other {# issues}} · <money>{total}</money> blocked",
-    "summaryIn": " in {country} ({share}% of all)",
-    "sent": " · {count} sent",
+    "sectionLabel": "Issues found",
+    "globeLabel": "Globe turned to Europe. The countries in orange are where money is blocked.",
+    "societiesChecked": "Societies checked",
+    "title": "{count} {count, plural, one {issue} other {issues}}<br></br>found",
+    "intro": "Each one holds back money in {countries}. Fix a song and Royalty Radar writes the letter to the society, with the right details from your catalog.",
+    "introClean": "We compared all your files and found no blocked money.",
+    "or": "or",
+    "unitTotal": "blocked in total",
+    "unitStill": "still blocked",
+    "unitBlocked": "blocked",
+    "readyToClaim": "ready to claim",
+    "listLabel": "All issues",
+    "listTitle": "All issues",
+    "listTitleIn": "Issues in {country}",
+    "listLead": "Pick several and fix them at once, or fix one at a time.",
+    "searchPlaceholder": "Search song or cause",
+    "searchLabel": "Search issues",
+    "sortLabel": "Sort issues",
+    "sorts": {
+      "amount": "Largest amount first",
+      "severity": "Most severe first",
+      "country": "By country",
+      "song": "By song title"
+    },
     "filterLabel": "Filter by country",
     "allCountries": "All countries",
-    "zipAll": "all requests (.zip)",
-    "zipCountry": "all {country} requests (.zip)",
-    "empty": "No issues for this filter.",
+    "selectAll": "Select all",
+    "selectAllLabel": "Select all shown issues",
+    "selected": "{count} selected",
+    "selectedBlocked": "{amount} blocked",
+    "readyCount": "{ready} of {count} ready",
+    "zipAll": "Download all {count} requests (.zip)",
+    "zipCountry": "Download the {country} requests (.zip)",
+    "fixSelected": "Fix selected",
+    "fixSelectedN": "Fix selected ({count})",
     "columns": {
-      "rank": "#",
+      "select": "Select",
+      "rank": "No.",
       "song": "Song",
       "country": "Country",
-      "problem": "Problem",
+      "cause": "Cause",
       "streams": "Streams",
       "blocked": "Blocked",
-      "status": "Status",
-      "request": "Request"
+      "action": "Action"
     },
-    "ofRights": "{share} of rights",
-    "footnote": "Blocked = streams × the assumed rate per stream in that country × the share that doesn't reach the writers. Rates are assumptions, not paid amounts."
+    "selectRow": "Select {song}, {country}",
+    "ofRights": "{share} of the rights",
+    "fix": "Fix",
+    "fixLabel": "Fix {song}, {country}",
+    "ready": "Ready",
+    "readyLabel": "Ready. Open the request for {song}, {country}",
+    "seeSmaller": "See {count} smaller issues, {amount} in total",
+    "seeMore": "See {count} more issues, {amount} in total",
+    "showFewer": "Show fewer",
+    "noMatch": "No match",
+    "noMatchBody": "No issue matches “{q}”. Check the spelling, or try part of the song title.",
+    "noMatchBodyIn": "No issue matches “{q}” in {country}. Check the spelling, or try part of the song title.",
+    "clearSearch": "Clear search",
+    "cleanTitle": "Nothing to fix",
+    "cleanBody": "Every song in your catalog is registered and matched at the societies we checked. Come back with the next streaming report to check again.",
+    "toastOne": "{song} is ready. {amount} to claim.",
+    "toastMany": "{count} issues are ready. {amount} to claim.",
+    "footTop": "The top {count} make up {share}% of the blocked amount.",
+    "footAll": "All {count} issues are ready. The last step is to send the letters.",
+    "footnote": "Blocked = streams × the assumed rate per stream in that country × the share that doesn't reach the writers. Rates are assumptions, not paid amounts.",
+    "seeMatches": "See AI matches",
+    "finish": "Finish",
+    "uploadNew": "Upload new files"
   },
-
   "song": {
-    "breadcrumb": "Breadcrumb",
     "notInCatalog": "Song {id} is not in the catalog.",
+    "globeLabel": "Globe turned to the country of this issue.",
+    "breadcrumb": "Breadcrumb",
+    "crumb": "Issues",
+    "heroLabel": "Issue",
     "issuesLabel": "This song's issues",
     "noIswc": "no ISWC",
     "streamsIn": "<strong>{streams}</strong> streams in {country}",
     "noIssues": "No issues for this song: it is registered correctly everywhere.",
-    "blockedAt": "blocked at {society}",
-    "ofTheRights": ", {share} of the rights",
     "why": {
       "unregistered": "There is nothing to compare: the song has to be registered first, with the data from your catalog.",
       "split_not_100": "The registered shares don't add up to 100%, so the missing part is not paid out.",
@@ -194,23 +265,40 @@
       "duplicate_registration": "With the work registered twice, the society may hold the money until the duplicates are merged.",
       "possibly_registered": "The society seems to have the work under another title, so the streams are not linked to it: ask it to identify the work, not to register it again."
     },
+    "blockedAt": "blocked at {society}",
+    "readyAt": "ready to claim at {society}",
+    "ofTheRights": ", {share} of the rights",
+    "differences": "Differences",
+    "nothingToCompare": "Nothing to compare",
+    "nothingNote": "There is nothing to compare when a song is not registered. Royalty Radar goes straight to the registration request, filled in from your catalog and ready to send.",
+    "catalogData": "Your catalog",
+    "writer": "Writer",
+    "share": "Share",
+    "assumedRate": "Assumed rate in {country}: {rate} per stream",
+    "fixThis": "Fix this",
+    "fixThisNote": "Writes the request to {society}, using the values from your catalog.",
     "requestLabel": "Request",
-    "registrationRequest": "Registration request for {society}",
-    "correctionRequest": "Correction request for {society}",
-    "requestHint": "Written from your catalog, ready to paste into an email."
+    "yourCorrection": "Your request",
+    "yourCorrectionNote": "Click Fix this. We fill in the request from your catalog, ready to send.",
+    "readyToSend": "Ready to send to {society}",
+    "notReadyYet": "Not ready yet",
+    "notReady": "Not marked as ready",
+    "toastReady": "{song} is ready. {amount} to claim.",
+    "leftText": "{amount} still blocked in {count, plural, one {# issue} other {# issues}}.",
+    "allReady": "All {count} issues are ready.",
+    "fixNext": "Fix next issue",
+    "finish": "Finish",
+    "markReady": "Mark as ready"
   },
-
   "comparison": {
-    "title": "Catalog vs {society}",
-    "summary": "{off} to correct, {same} identical",
+    "title": "Your catalog vs. {society}",
+    "summary": "{off} to fix, {same} match",
     "field": "Field",
     "catalog": "Catalog",
-    "registeredAt": "Registered at {society}",
-    "atSociety": "At {society}",
+    "registeredAt": "On file at {society}",
     "status": "Status",
     "missing": "missing",
-    "identical": "Identical",
-    "identicalFields": "{count, plural, one {# identical field} other {# identical fields}}",
+    "identical": "Match",
     "fields": {
       "title": "Title",
       "iswc": "ISWC",
@@ -231,20 +319,12 @@
       "differentShare": "Different share",
       "notInCatalog": "Not in catalog",
       "not100": "Not 100%"
-    },
-    "catalogData": "Catalog data",
-    "writers": "{count, plural, one {# writer} other {# writers}}",
-    "writer": "Writer",
-    "ipi": "IPI",
-    "share": "Share"
+    }
   },
-
   "request": {
-    "get": "Get request",
-    "view": "View request",
+    "brand": "Royalty Radar",
+    "ref": "Ref. {ref} / {date}",
     "fallbackKind": "Request",
-    "to": "To {society}",
-    "language": "Language",
     "languageLabel": "Language of the request",
     "languages": {
       "en": "English",
@@ -255,70 +335,99 @@
     },
     "fields": {
       "to": "To",
+      "from": "From",
       "subject": "Subject",
-      "body": "Body"
+      "work": "Work",
+      "body": "Letter"
     },
     "copyAddress": "Copy address",
     "copySubject": "Copy subject",
-    "copyBody": "Copy body",
+    "copyBody": "Copy letter",
     "emailPlaceholder": "{society} registration email",
     "emailRemembered": "Remembered for every {society} request on this device.",
-    "writing": "Writing the request…",
-    "openInEmail": "Open in email",
+    "changes": "Correct values",
+    "changeField": "Field",
+    "changeRegistered": "On file at {society}",
+    "changeCorrect": "Correct",
     "openInEmailApp": "Open in email app",
-    "markSent": "Mark as sent",
-    "markNotSent": "Mark as not sent",
-    "sentOn": "Sent on {date}",
-    "statusSent": "Sent {date}",
-    "statusOpen": "Open"
+    "writing": "Writing the request…"
   },
-
   "errors": {
     "apiUnreachable": "The Python API is not responding at {url}."
   },
-
   "share": {
     "fileName": "royalty-radar-requests.zip",
     "preparing": "Preparing the zip…",
     "done": "Done",
     "failed": "Failed, try again",
-    "share": "Share {what}",
-    "download": "Download {what}"
+    "share": "Share {what}"
   },
-
   "matches": {
-    "title": "AI Matches",
-    "lead": "First by code, then by title. What is still unclear, the AI decides: radio edits, remixes, titles spelled differently. Every decision comes with its reason, including when it refuses to link a song.",
-    "columns": {
-      "byCode": { "label": "By code", "hint": "same ISRC or ISWC" },
-      "byTitle": { "label": "By title", "hint": "same title once normalised" },
-      "byAi": { "label": "By AI", "hint": "versions, remixes, titles spelled differently" },
-      "noMatch": { "label": "No match", "hint": "of which {rejected} rejected by AI: similar, but different songs" }
+    "sectionLabel": "How songs are matched",
+    "globeLabel": "Globe made of dots. The orange dots are the share of reported lines in the chosen card.",
+    "reportedRows": "Reported rows",
+    "title": "AI<br></br>matches",
+    "lead": "We match by code first, then by title. AI compares what is left: radio edits, remixes, titles spelled differently. Every decision comes with a reason.",
+    "cardsLabel": "Matched by. Choose one to see its share on the globe",
+    "groups": {
+      "code": {
+        "label": "By code",
+        "how": "Same ISRC or ISWC in the report and in your catalog"
+      },
+      "title": {
+        "label": "By title",
+        "how": "Same title once the spelling is cleaned up"
+      },
+      "ai": {
+        "label": "By AI",
+        "how": "Versions, remixes and different spellings"
+      }
     },
+    "lines": "{count, plural, one {# reported line} other {# reported lines}}",
+    "listTitle": "Decisions",
+    "toCheck": "AI is not sure about {count, plural, one {# title} other {# titles}}. You have the last word.",
+    "allChecked": "You checked every title AI was not sure about.",
+    "noAi": "Every line that has no code in common with your catalog, and how it was linked.",
+    "filterLabel": "Filter by method",
     "filters": {
       "all": "All",
-      "ai": "Linked by AI",
-      "rejected": "Rejected by AI",
+      "check": "To check",
+      "ai": "By AI",
       "title": "By title",
+      "rejected": "Rejected",
       "none": "Unmatched"
     },
-    "allDecisions": "All decisions",
-    "filterLabel": "Filter by method",
     "empty": "No rows for this filter.",
     "table": {
       "reported": "Reported title",
-      "catalogSong": "Catalog song",
+      "catalogSong": "Song in catalog",
       "method": "Method",
-      "score": "Score",
-      "titleScore": "Title score",
-      "reason": "Reason"
+      "score": "Match score",
+      "reason": "Reason",
+      "check": "Your check"
     },
     "streams": "{count} streams",
     "registration": "{society} registration",
+    "rejected": "REJECTED",
+    "closest": "Closest: {song}",
     "noMatch": "No match",
-    "footnote": "Matches by code (ISRC, ISWC) are counted, not listed: there is nothing to explain. The score is title similarity, 0–100."
+    "methods": {
+      "ai": "AI",
+      "code": "CODE",
+      "title": "TITLE",
+      "none": "NONE"
+    },
+    "exact": "Exact",
+    "askLabel": "Is “{title}” the same song as “{song}”?",
+    "same": "Same song",
+    "notSame": "Not the same",
+    "change": "Change",
+    "noNeed": "No need",
+    "toastSame": "“{title}” marked as the same song.",
+    "toastNot": "“{title}” marked as not the same song.",
+    "footnote": "The percentages are counted from your streaming reports. Matches by code are counted, not listed: there is nothing to explain. Your checks are kept on this device.",
+    "seeIssues": "See all {count} issues"
   },
-
   "songs": {
     "title": "Songs",
     "empty": "The catalog is empty.",
@@ -332,16 +441,42 @@
       "blocked": "Blocked"
     }
   },
-
   "notFound": {
     "title": "Page not found",
     "back": "Back to the map"
   },
-
   "offline": {
     "title": "No connection",
     "body": "Royalty Radar needs the network to read the analysis. This page reloads on its own when the connection is back.",
     "retry": "Try again"
+  },
+  "toast": {
+    "undo": "Undo"
+  },
+  "finish": {
+    "sectionLabel": "Ready to claim",
+    "globeLabel": "Rotating globe made of orange dots",
+    "fixed": "Issues fixed",
+    "fixedValue": "{fixed} of {count}",
+    "toClaim": "to claim",
+    "intro": "{count, plural, one {One letter is} other {# letters are}} ready, one for each issue, filled in from your catalog.",
+    "introAll": "All the money that was blocked can now be claimed.",
+    "introRest": "The other {count, plural, one {issue} other {# issues}} can wait.",
+    "introClean": "There is nothing to claim in these files.",
+    "bySociety": "Letters by society",
+    "letters": "{count, plural, one {# letter} other {# letters}}, {country}",
+    "nothingSent": "Nothing has been sent yet. Download the letters and send them to each society.",
+    "someSent": "{sent} of {count} requests sent.",
+    "openOutbox": "Open the outbox",
+    "backToIssues": "Back to the issues",
+    "download": "Download all {count} letters"
+  },
+  "letterKinds": {
+    "registration": "{count, plural, one {# registration} other {# registrations}}",
+    "update": "{count, plural, one {# correction} other {# corrections}}",
+    "share": "{count, plural, one {# share correction} other {# share corrections}}",
+    "identification": "{count, plural, one {# identification request} other {# identification requests}}",
+    "duplicate": "{count, plural, one {# duplicate notice} other {# duplicate notices}}"
   },
   "outbox": {
     "title": "Outbox",

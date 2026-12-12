@@ -12,10 +12,12 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function OfflinePage() {
   const t = useTranslations("offline");
   return (
-    <div className="max-w-[640px] pt-10 md:pt-24">
-      <h1 className="font-display m-0 text-[clamp(40px,6vw,56px)]">{t("title")}</h1>
-      <p className="m-0 mt-4 text-base leading-normal text-gray">{t("body")}</p>
-      <OfflineRetry label={t("retry")} />
-    </div>
+    <main className="rr-main pg-plain">
+      <div className="plain-head max-w-[720px] pt-[54px]">
+        <h1 className="font-display hero-title m-0">{t("title")}</h1>
+        <p className="m-0 mt-6 text-[17px] leading-normal text-gray">{t("body")}</p>
+        <OfflineRetry label={t("retry")} />
+      </div>
+    </main>
   );
 }

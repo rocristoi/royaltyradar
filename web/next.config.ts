@@ -14,6 +14,10 @@ const nextConfig: NextConfig = {
     // Offline: navigations, prefetches and Server Actions wait and retry instead of failing (useOffline).
     useOffline: true,
   },
+  async redirects() {
+    // Import moved to "/" and the map to "/map" with the white redesign (new-design/).
+    return [{ source: "/import", destination: "/", permanent: false }];
+  },
   async headers() {
     // The service worker must always be revalidated, or an old one keeps serving an old app.
     return [{ source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }] }];
