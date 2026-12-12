@@ -31,7 +31,7 @@ npm run dev                       # http://localhost:3000
 scripts/dev.sh
 
 # Verificări
-python -m royaltyradar data/ --score   # checkpoint H8, în terminal: „40 din 40 greșeli găsite”
+python -m royaltyradar data/ --score   # checkpoint H8, în terminal: „30 din 30 greșeli găsite”
 pytest
 cd web && npm run lint && npm run typecheck && npm run build
 ```
@@ -43,7 +43,12 @@ sunt în cache, în `data/llm_cache/`, versionate în repo. Cu `RR_OFFLINE=1` î
 inclusiv scrisoarea care se scrie „live”, rulează fără rețea și fără cheie API. După ce se schimbă datele
 sau prompturile: `python scripts/warm_cache.py`.
 
-Datele demo: `python scripts/generate_data.py` (determinist, seed 42; 80 de piese, 40 de greșeli plantate).
+Datele demo sunt setul echipei: catalogul nostru de 80 de piese, iar înregistrările, ascultările și cheia
+construite din el cu `python scripts/team_data/build.py` (determinist, seed 1213; 30 de greșeli plantate).
+Alternativa: `python scripts/generate_data.py` (seed 42, 40 de greșeli).
+
+Toate corecturile deodată: butonul „Toate corecturile (.zip)” din Top probleme, sau `GET /api/corrections.zip`
+(opțional `?territory=DE`): câte o scrisoare per problemă, în ordinea banilor, plus `index.csv`.
 
 ## Producție
 
@@ -95,6 +100,7 @@ potrivire, diagnostic, estimare, evaluare), API-ul și interfața Next.js. Compo
 **Biblioteci:** pandas, rapidfuzz, anthropic, FastAPI, uvicorn, pydantic, python-dotenv, pytest ·
 Next.js, React, Tailwind CSS, motion, gsap, d3-geo, topojson-client, world-atlas.
 
-**Date:** sintetice, generate de `scripts/generate_data.py`, cu greșeli plantate intenționat și o cheie
+**Date:** sintetice: catalogul echipei (nume fictive, generat cu Claude) și fișierele construite din el de
+`scripts/team_data/build.py`, cu greșeli plantate intenționat și o cheie
 cu răspunsurile (`data/answer_key.csv`). Tarifele pe ascultare sunt ipoteze, afișate pe ecran.
 Pasul următor: import/export în formatele oficiale CWR (înregistrări) și DDEX (rapoarte DSP).

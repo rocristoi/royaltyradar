@@ -23,20 +23,21 @@ This is a 24h hackathon (HackStage, 12–13 Dec 2026). The jury scores Impact 30
 
 ## Progress (12 Dec 2026)
 
-Done and pushed to `main`, in plan order: commits 1–20 and 23, plus a songs-list and Aurora commit.
-- H8 checkpoint met: `python -m royaltyradar data/ --score` → 17.763 € blocați, cei mai mulți în
-  Germania și Turcia · 40 din 40 greșeli găsite (demo data, offline).
-- All five screens work in the browser: map, top issues, song detail + streaming Rezolvă, Potriviri AI, import.
-- Demo LLM cache committed (`data/llm_cache/`); `RR_OFFLINE=1` runs the whole demo without network.
+Done and pushed to `main`: every numbered commit (1–24) plus the deployment.
+- Team dataset merged (PR #2): 80 songs, 30 planted errors. `python -m royaltyradar data/ --score` →
+  **42.341 € blocați, cei mai mulți în Germania și Turcia · 30 din 30 greșeli găsite**, no false positives,
+  with Claude matching live and offline (committed cache).
+- Tuning on the team data (Commit 22): one real miss fixed: `[Official Audio]`-style tags are now ignored in
+  titles, so "Cherry Voltage [Official Audio]" (124.714 streams, no ISRC) left the black box. Claude
+  rejected all four look-alike titles that reached it. A writer registered without an IPI now reads
+  „apare ca „Andrei Margineanu”, fără IPI (corect: …)”.
+- Pitch hook: S001 „Străzile Ne Țin Minte”, 2,1 mil. ascultări în DE; at GEMA the writer is
+  „Andrei Margineanu” without an IPI → 4.312 € and a generated GEMA letter.
+- Zip export (Commit 21): all corrections, ordered by €, with `index.csv`; per country on the issues page.
+- Production: https://kodianu.koders.ro (Coolify at https://kodianu-serv.koders.ro); every push to `main`
+  redeploys through a GitHub webhook.
 
-Open:
-- **Commit 21, zip export** of all corrections (cut first if late; copy / .txt / print per letter already exist).
-- **Commit 22, tuning** against the Data teammate's own dataset when it lands (thresholds, prompts), then
-  re-run `scripts/warm_cache.py`.
-- Backup video (Step 11).
-
-Deployment (done): Coolify v4 on 132.243.242.78 serves https://kodianu.koders.ro from `docker-compose.yml`;
-the panel is https://kodianu-serv.koders.ro; every push to `main` redeploys through a GitHub webhook.
+Open: the backup video and pitch rehearsals (Step 11). After a data or prompt change: `python scripts/warm_cache.py`.
 
 ## Ground rules
 
