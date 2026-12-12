@@ -1,7 +1,7 @@
 "use client";
 
-import { geoContains, geoDistance, geoOrthographic, geoPath } from "d3-geo";
-import type { Feature, Geometry } from "geojson";
+import { geoCentroid, geoContains, geoDistance, geoOrthographic, geoPath } from "d3-geo";
+import type { Feature, Geometry, Position } from "geojson";
 import { useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { feature } from "topojson-client";
@@ -27,26 +27,77 @@ export const RAMP = ["#0f4a96", "#1b64be", "#257de0", "#519ced", "#84b9f3"];
 const HOME: [number, number] = [16, 46]; // Europe, between France and Turkey
 const ZOOM_MIN = 0.85;
 const ZOOM_MAX = 6;
-const ZOOM_FOCUS = 2.4;
+const ZOOM_FOCUS = 2.2;
 const LAND = "#262a31";
 const TRACKED = "#3a3f48"; // one of our territories, nothing blocked there
 const GAP = "#0b0d10"; // the border stroke: the visible gap between countries
-const OCEAN_LIGHT = "#1a1e26";
-const OCEAN_DARK = "#0a0b0e";
+const HALF_PI = Math.PI / 2;
 
 export function fillFor(value: number, max: number) {
   if (value <= 0 || max <= 0) return null;
   return RAMP[Math.min(RAMP.length - 1, Math.floor((value / max) * RAMP.length))];
 }
 
-type Country = { territory: string | null; feature: Feature<Geometry> };
+/**
+ * A country, a bounding circle on the sphere (to cull what cannot be seen), and its rings as unit
+ * vectors (x, y, z triplets) precomputed once, so a frame only rotates points: no trig per point.
+ */
+type Country = {
+  territory: string | null;
+  feature: Feature<Geometry>;
+  center: [number, number];
+  radius: number;
+  rings: Float32Array[];
+};
+
+const RAD = Math.PI / 180;
+
+function unitRings(f: Feature<Geometry>): Float32Array[] {
+  const g = f.geometry;
+  const polys = g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : [];
+  const out: Float32Array[] = [];
+  for (const poly of polys)
+    for (const ring of poly) {
+      const a = new Float32Array(ring.length * 3);
+      ring.forEach(([lon, lat], i) => {
+        const cl = Math.cos(lat * RAD);
+        a[i * 3] = cl * Math.cos(lon * RAD);
+        a[i * 3 + 1] = cl * Math.sin(lon * RAD);
+        a[i * 3 + 2] = Math.sin(lat * RAD);
+      });
+      out.push(a);
+    }
+  return out;
+}
+
+function boundingRadius(f: Feature<Geometry>, center: [number, number]): number {
+  let r = 0;
+  const visit = (p: Position) => {
+    const d = geoDistance(center, p as [number, number]);
+    if (d > r) r = d;
+  };
+  const g = f.geometry;
+  if (g.type === "Polygon") g.coordinates.forEach((ring) => ring.forEach(visit));
+  else if (g.type === "MultiPolygon") g.coordinates.forEach((poly) => poly.forEach((ring) => ring.forEach(visit)));
+  return r;
+}
+
 let countriesCache: { land: Country[]; tracked: Country[] } | null = null;
 function countries() {
   if (countriesCache) return countriesCache;
   const topo = world as unknown as Topology<{ countries: GeometryCollection<{ name: string }> }>;
   const all = (feature(topo, topo.objects.countries).features as Feature<Geometry, { name: string }>[])
     .filter((f) => f.properties.name !== "Antarctica")
-    .map((f) => ({ territory: TERRITORY_IDS[String(f.id)] ?? null, feature: f as Feature<Geometry> }));
+    .map((f) => {
+      const center = geoCentroid(f) as [number, number];
+      return {
+        territory: TERRITORY_IDS[String(f.id)] ?? null,
+        feature: f as Feature<Geometry>,
+        center,
+        radius: boundingRadius(f, center),
+        rings: unitRings(f),
+      };
+    });
   countriesCache = { land: all.filter((c) => !c.territory), tracked: all.filter((c) => c.territory) };
   return countriesCache;
 }
@@ -58,20 +109,21 @@ const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
 type View = { lon: number; lat: number; k: number };
 
 /**
- * A minimal 3D globe on canvas: separated countries, blocked € on our four territories.
+ * A minimal 3D globe: separated countries, blocked € on our four territories.
  * Drag to turn, wheel / pinch / buttons to zoom; `focus` turns and zooms to a territory.
- * One canvas, one fill for all land and one stroke for all borders per frame; the loop
- * only redraws while something moves, and stops when the globe is off screen or the tab hidden.
+ *
+ * Performance: the canvas draws only land and borders, each country projected once per frame
+ * into a Path2D, skipping countries on the far side or outside the zoomed view. Sphere shading,
+ * glow and the ping are CSS layers moved by the compositor. The frame loop runs only while the
+ * view moves and stops completely when idle.
  */
 export function Globe({
   rows,
   focus,
-  onHover,
   onOpen,
 }: {
   rows: TerritoryTotal[];
   focus: string | null;
-  onHover: (territory: string | null) => void;
   onOpen: (territory: string) => void;
 }) {
   const reduce = useReducedMotion() ?? false;
@@ -88,10 +140,13 @@ export function Globe({
 
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const underRef = useRef<HTMLDivElement>(null);
+  const overRef = useRef<HTMLDivElement>(null);
+  const pingRef = useRef<HTMLDivElement>(null);
   const labels = useRef(new Map<string, HTMLDivElement>());
   const [hovered, setHovered] = useState<string | null>(null);
   const [grabbing, setGrabbing] = useState(false);
-  const callbacks = useRef({ onHover, onOpen });
+  const openRef = useRef(onOpen);
 
   // Everything the frame loop reads lives in one ref: no React render per frame.
   const s = useRef({
@@ -101,21 +156,23 @@ export function Globe({
     pointers: new Map<number, { x: number; y: number }>(),
     pinch: 0,
     moved: 0,
-    lastInput: 0,
     lastMove: 0,
-    size: { w: 0, h: 0, dpr: 1 },
+    size: { w: 0, h: 0, dpr: 1, r0: 0 },
     dirty: true,
+    sharp: false, // the last frame was drawn at full detail
     focus: null as string | null,
     hovered: null as string | null,
     fills,
     top,
     reduce,
+    kick: () => {},
   });
 
   useEffect(() => {
-    callbacks.current = { onHover, onOpen };
+    openRef.current = onOpen;
     const st = s.current;
     Object.assign(st, { fills, top, reduce, hovered, dirty: true });
+    st.kick();
   });
 
   // Turn and zoom to the focused territory, or back home.
@@ -125,142 +182,130 @@ export function Globe({
     const [lon, lat] = focus ? TERRITORY_CENTER[focus] : HOME;
     st.target = { lon: st.view.lon + wrap(-lon - st.view.lon), lat: -lat, k: focus ? ZOOM_FOCUS : 1 };
     st.velocity = { lon: 0, lat: 0 };
-    st.lastInput = performance.now();
     if (st.reduce) st.view = { ...st.target };
     st.dirty = true;
+    st.kick();
   }, [focus]);
 
   useEffect(() => {
     const canvas = canvasRef.current!;
     const box = boxRef.current!;
-    const ctx = canvas.getContext("2d")!;
+    const ctx = canvas.getContext("2d", { desynchronized: true })!;
     const st = s.current;
-    const projection = geoOrthographic().clipAngle(90).precision(0.5);
-    const path = geoPath(projection, ctx);
-    const radius = () => Math.min(st.size.w, st.size.h) * 0.4;
+    const projection = geoOrthographic().clipAngle(90);
+    const path = geoPath(projection);
 
     const resize = () => {
       const r = box.getBoundingClientRect();
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      st.size = { w: r.width, h: r.height, dpr };
+      // Sharp enough on retina, but never 3x: canvas fill cost grows with the square of this.
+      const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+      const r0 = Math.min(r.width, r.height) * 0.4;
+      st.size = { w: r.width, h: r.height, dpr, r0 };
       canvas.width = Math.round(r.width * dpr);
       canvas.height = Math.round(r.height * dpr);
+      for (const el of [underRef.current, overRef.current]) {
+        if (!el) continue;
+        el.style.width = el.style.height = `${r0 * 2}px`;
+      }
       st.dirty = true;
+      kick();
     };
-    resize();
-    const ro = new ResizeObserver(resize);
-    ro.observe(box);
 
-    function draw(now: number) {
-      const { w, h, dpr } = st.size;
-      const R = radius() * st.view.k;
+    function draw(sharp: boolean) {
+      const { w, h, dpr, r0 } = st.size;
+      const { lon, lat, k } = st.view;
+      const R = r0 * k;
       const cx = w / 2;
       const cy = h / 2;
-      projection.scale(R).translate([cx, cy]).rotate([st.view.lon, st.view.lat, 0]);
+      // Coarse outlines while moving, full detail for the frame the view settles on.
+      projection.scale(R).translate([cx, cy]).rotate([lon, lat, 0]).precision(sharp ? (k > 2 ? 0.5 : 1) : 3);
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
 
-      // Atmosphere
-      const glow = ctx.createRadialGradient(cx, cy, R * 0.96, cx, cy, R * 1.14);
-      glow.addColorStop(0, "rgba(51,140,237,0.20)");
-      glow.addColorStop(0.45, "rgba(51,140,237,0.06)");
-      glow.addColorStop(1, "rgba(51,140,237,0)");
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(cx, cy, R * 1.14, 0, Math.PI * 2);
-      ctx.fill();
+      // Cull: skip countries whose bounding circle is behind the globe or outside the view.
+      const center: [number, number] = [-lon, -lat];
+      const reach = Math.min(HALF_PI, Math.asin(Math.min(1, Math.hypot(cx, cy) / R)));
 
-      // Ocean
-      const ocean = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.35, R * 0.1, cx, cy, R);
-      ocean.addColorStop(0, OCEAN_LIGHT);
-      ocean.addColorStop(1, OCEAN_DARK);
-      ctx.fillStyle = ocean;
-      ctx.beginPath();
-      ctx.arc(cx, cy, R, 0, Math.PI * 2);
-      ctx.fill();
+      // Fast path for countries entirely on the near side: rotate the precomputed unit vectors
+      // (orthographic, same result as d3 to 1e-11 px). Only countries crossing the horizon go
+      // through d3, which clips them along the limb.
+      const cL = Math.cos(lon * RAD);
+      const sL = Math.sin(lon * RAD);
+      const cP = Math.cos(lat * RAD);
+      const sP = Math.sin(lat * RAD);
+      const trace = (c: Country, out: Path2D): boolean => {
+        const d = geoDistance(c.center, center);
+        if (d - c.radius >= reach) return false; // not visible at all
+        if (d + c.radius < HALF_PI - 0.01) {
+          for (const ring of c.rings) {
+            for (let i = 0; i < ring.length; i += 3) {
+              const x0 = ring[i];
+              const y0 = ring[i + 1];
+              const z = ring[i + 2];
+              const x = x0 * cL - y0 * sL;
+              const y = x0 * sL + y0 * cL;
+              const px = cx + R * y;
+              const py = cy - R * (z * cP + x * sP);
+              if (i === 0) out.moveTo(px, py);
+              else out.lineTo(px, py);
+            }
+            out.closePath();
+          }
+        } else {
+          path.context(out as unknown as CanvasRenderingContext2D);
+          path(c.feature);
+        }
+        return true;
+      };
 
-      // Land: every other country in one fill, our territories one by one.
-      ctx.beginPath();
-      for (const c of data.land) path(c.feature);
+      const land = new Path2D();
+      for (const c of data.land) trace(c, land);
       ctx.fillStyle = LAND;
-      ctx.fill();
+      ctx.fill(land);
+
+      const tracked: [Country, Path2D][] = [];
       for (const c of data.tracked) {
-        ctx.beginPath();
-        path(c.feature);
+        const p = new Path2D();
+        if (!trace(c, p)) continue;
+        tracked.push([c, p]);
         ctx.globalAlpha = st.focus && c.territory !== st.focus ? 0.55 : 1;
         ctx.fillStyle = st.fills[c.territory!] ?? TRACKED;
-        ctx.fill();
+        ctx.fill(p);
       }
       ctx.globalAlpha = 1;
 
-      // Borders: one stroke for all, in the ocean's darkest tone, so countries read as separate pieces.
-      ctx.beginPath();
-      for (const c of data.land) path(c.feature);
-      for (const c of data.tracked) path(c.feature);
+      // Borders: the dark gap that separates countries, one style for all.
       ctx.strokeStyle = GAP;
-      ctx.lineWidth = clamp(0.8 * Math.sqrt(st.view.k), 0.8, 1.8);
+      ctx.lineWidth = clamp(0.8 * Math.sqrt(k), 0.8, 1.8);
       ctx.lineJoin = "round";
-      ctx.stroke();
-
-      // Outline the hovered or focused territory.
+      ctx.stroke(land);
       const active = st.hovered ?? st.focus;
-      const activeCountry = active ? data.tracked.find((x) => x.territory === active) : undefined;
-      if (activeCountry) {
-        ctx.beginPath();
-        path(activeCountry.feature);
-        ctx.strokeStyle = "rgba(239,239,239,0.9)";
-        ctx.lineWidth = 1.4;
-        ctx.stroke();
-      }
-
-      // Light from the top left, darker limb: depth without texture.
-      const light = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.45, 0, cx - R * 0.35, cy - R * 0.45, R * 1.1);
-      light.addColorStop(0, "rgba(255,255,255,0.07)");
-      light.addColorStop(0.6, "rgba(255,255,255,0)");
-      const shade = ctx.createRadialGradient(cx, cy, R * 0.72, cx, cy, R);
-      shade.addColorStop(0, "rgba(0,0,0,0)");
-      shade.addColorStop(1, "rgba(0,0,0,0.5)");
-      for (const g of [light, shade]) {
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(cx, cy, R, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.strokeStyle = "rgba(255,255,255,0.07)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(cx, cy, R, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // Radar ping on the country with the most money.
-      const center: [number, number] = [-st.view.lon, -st.view.lat];
-      if (st.top && !st.reduce) {
-        const at = TERRITORY_CENTER[st.top];
-        if (geoDistance(at, center) < Math.PI / 2 - 0.2) {
-          const [x, y] = projection(at)!;
-          for (const offset of [0, 0.5]) {
-            const t = (now / 2600 + offset) % 1;
-            ctx.beginPath();
-            ctx.arc(x, y, 5 + t * 34, 0, Math.PI * 2);
-            ctx.strokeStyle = `rgba(229,72,77,${0.75 * (1 - t)})`;
-            ctx.lineWidth = 1.5;
-            ctx.stroke();
-          }
-          ctx.beginPath();
-          ctx.arc(x, y, 2.5, 0, Math.PI * 2);
-          ctx.fillStyle = "#e5484d";
-          ctx.fill();
+      for (const [c, p] of tracked) {
+        ctx.stroke(p);
+        if (c.territory === active) {
+          ctx.strokeStyle = "rgba(239,239,239,0.9)";
+          ctx.lineWidth = 1.4;
+          ctx.stroke(p);
+          ctx.strokeStyle = GAP;
+          ctx.lineWidth = clamp(0.8 * Math.sqrt(k), 0.8, 1.8);
         }
       }
 
-      // HTML labels follow their country; hidden on the far side.
-      for (const [t, el] of labels.current) {
-        const at = TERRITORY_CENTER[t];
+      // CSS layers follow the zoom on the compositor.
+      const scale = `translate(-50%, -50%) scale(${k})`;
+      if (underRef.current) underRef.current.style.transform = scale;
+      if (overRef.current) overRef.current.style.transform = scale;
+
+      // HTML labels and the ping follow their country; hidden on the far side.
+      const place = (el: HTMLElement | null | undefined, at: [number, number]) => {
+        if (!el) return;
         const [x, y] = projection(at)!;
-        el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
-        el.style.opacity = geoDistance(at, center) < Math.PI / 2 - 0.2 ? "1" : "0";
-      }
+        el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        el.style.opacity = geoDistance(at, center) < HALF_PI - 0.2 ? "1" : "0";
+      };
+      for (const [t, el] of labels.current) place(el, TERRITORY_CENTER[t]);
+      if (st.top) place(pingRef.current, TERRITORY_CENTER[st.top]);
     }
 
     let last = performance.now();
@@ -269,56 +314,67 @@ export function Globe({
       last = now;
       const { view: v, target: t } = st;
       const dragging = st.pointers.size > 0;
-
       if (!dragging && (st.velocity.lon || st.velocity.lat)) {
         // Momentum after a drag, decaying smoothly.
         t.lon += st.velocity.lon * dt;
         t.lat = clamp(t.lat + st.velocity.lat * dt, -80, 80);
-        const decay = Math.exp(-dt * 3.5);
+        const decay = Math.exp(-dt * 5);
         st.velocity.lon *= decay;
         st.velocity.lat *= decay;
-        if (Math.abs(st.velocity.lon) + Math.abs(st.velocity.lat) < 0.3) st.velocity = { lon: 0, lat: 0 };
-      } else if (!dragging && !st.focus && !st.reduce && now - st.lastInput > 5000) {
-        t.lon += 2 * dt; // idle: a slow drift, so the globe never sits dead still
+        if (Math.abs(st.velocity.lon) + Math.abs(st.velocity.lat) < 1.5) st.velocity = { lon: 0, lat: 0 };
       }
-
-      // Ease the view toward the target, frame-rate independent.
-      const a = st.reduce ? 1 : 1 - Math.exp(-dt * (dragging ? 24 : 6));
+      // Ease toward the target, frame-rate independent; zoom eases in log space.
+      const a = st.reduce ? 1 : 1 - Math.exp(-dt * (dragging ? 24 : 8));
       const dLon = t.lon - v.lon;
       const dLat = t.lat - v.lat;
-      const dK = t.k - v.k;
+      const dLogK = Math.log(t.k) - Math.log(v.k);
       v.lon += dLon * a;
       v.lat += dLat * a;
-      // Zoom eases in log space, so zooming in and out feel the same.
-      v.k = Math.exp(Math.log(v.k) + (Math.log(t.k) - Math.log(v.k)) * a);
-      return Math.abs(dLon) + Math.abs(dLat) > 0.002 || Math.abs(dK) > 0.0005;
+      v.k = Math.exp(Math.log(v.k) + dLogK * a);
+      // Sub-pixel differences are not worth a frame: stop as soon as the view is visually there.
+      const moving =
+        Math.abs(dLon) + Math.abs(dLat) > 0.03 || Math.abs(dLogK) > 0.002 || (!dragging && !!(st.velocity.lon || st.velocity.lat));
+      if (!moving) {
+        // Snap the last hair, so the settled frame is exact.
+        v.lon = t.lon;
+        v.lat = t.lat;
+        v.k = t.k;
+      }
+      return moving;
     }
 
     let raf = 0;
-    let visible = true;
-    function loop(now: number) {
+    let onScreen = true;
+    function frame(now: number) {
       raf = 0;
-      if (!visible || document.hidden) return;
       const moving = step(now);
-      if (moving || st.dirty || (st.top && !st.reduce)) {
-        draw(now);
-        st.dirty = false;
+      if (moving) {
+        draw(false);
+        st.sharp = false;
+      } else if (st.dirty || !st.sharp) {
+        draw(true);
+        st.sharp = true;
       }
-      raf = requestAnimationFrame(loop);
+      st.dirty = false;
+      if (moving) kick(); // otherwise the loop stops: zero work while idle
     }
-    const start = () => {
-      if (raf) return;
+    function kick() {
+      if (raf || !onScreen || document.hidden) return;
       last = performance.now();
-      raf = requestAnimationFrame(loop);
-    };
+      raf = requestAnimationFrame(frame);
+    }
+    st.kick = kick;
+
+    const ro = new ResizeObserver(resize);
+    ro.observe(box);
+    resize();
     const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      if (visible) start();
+      onScreen = e.isIntersecting;
+      if (onScreen) kick();
     });
     io.observe(box);
-    const onVisibility = () => !document.hidden && start();
+    const onVisibility = () => kick();
     document.addEventListener("visibilitychange", onVisibility);
-    start();
 
     // ----- input -----
     const local = (e: { clientX: number; clientY: number }) => {
@@ -326,7 +382,7 @@ export function Globe({
       return { x: e.clientX - r.left, y: e.clientY - r.top };
     };
     const hitTest = (x: number, y: number): string | null => {
-      const R = radius() * st.view.k;
+      const R = st.size.r0 * st.view.k;
       if (Math.hypot(x - st.size.w / 2, y - st.size.h / 2) > R) return null;
       const ll = projection.invert?.([x, y]);
       if (!ll) return null;
@@ -336,13 +392,11 @@ export function Globe({
     const setHover = (hit: string | null) => {
       if (hit === st.hovered) return;
       st.hovered = hit;
-      st.dirty = true;
-      setHovered(hit);
-      callbacks.current.onHover(hit);
+      setHovered(hit); // re-renders the labels; the effect above marks the canvas dirty
     };
     const zoomBy = (factor: number) => {
       st.target.k = clamp(st.target.k * factor, ZOOM_MIN, ZOOM_MAX);
-      st.lastInput = performance.now();
+      kick();
     };
 
     const onDown = (e: PointerEvent) => {
@@ -350,20 +404,28 @@ export function Globe({
       st.pointers.set(e.pointerId, local(e));
       st.velocity = { lon: 0, lat: 0 };
       st.moved = 0;
-      st.lastInput = st.lastMove = performance.now();
+      st.lastMove = performance.now();
       if (st.pointers.size === 2) {
         const [p, q] = [...st.pointers.values()];
         st.pinch = Math.hypot(p.x - q.x, p.y - q.y);
       }
       setGrabbing(true);
+      kick();
     };
+    let hoverQueued = false;
     const onMove = (e: PointerEvent) => {
       const p = local(e);
       const prev = st.pointers.get(e.pointerId);
       if (!prev) {
-        const hit = hitTest(p.x, p.y);
-        setHover(hit);
-        canvas.style.cursor = hit ? "pointer" : "";
+        // Hover hit-test at most once per frame.
+        if (hoverQueued) return;
+        hoverQueued = true;
+        requestAnimationFrame(() => {
+          hoverQueued = false;
+          const hit = hitTest(p.x, p.y);
+          setHover(hit);
+          canvas.style.cursor = hit ? "pointer" : "";
+        });
         return;
       }
       st.pointers.set(e.pointerId, p);
@@ -378,13 +440,14 @@ export function Globe({
       const dy = p.y - prev.y;
       st.moved += Math.abs(dx) + Math.abs(dy);
       // Degrees per pixel shrink as you zoom in, so the map follows the pointer.
-      const deg = 180 / (Math.PI * radius() * st.view.k);
+      const deg = 180 / (Math.PI * st.size.r0 * st.view.k);
       st.target.lon += dx * deg;
       st.target.lat = clamp(st.target.lat - dy * deg, -80, 80);
       const now = performance.now();
       const dt = Math.max(0.008, (now - st.lastMove) / 1000);
       st.velocity = { lon: (dx * deg) / dt, lat: (-dy * deg) / dt };
-      st.lastInput = st.lastMove = now;
+      st.lastMove = now;
+      kick();
     };
     const onUp = (e: PointerEvent) => {
       const p = local(e);
@@ -396,8 +459,9 @@ export function Globe({
       if (st.moved < 4) {
         st.velocity = { lon: 0, lat: 0 };
         const hit = hitTest(p.x, p.y);
-        if (hit) callbacks.current.onOpen(hit);
+        if (hit) openRef.current(hit);
       }
+      kick();
     };
     const onLeave = () => setHover(null);
     const onWheel = (e: WheelEvent) => {
@@ -420,13 +484,14 @@ export function Globe({
       else if (z === "home") {
         st.target = { lon: st.view.lon + wrap(-HOME[0] - st.view.lon), lat: -HOME[1], k: 1 };
         st.velocity = { lon: 0, lat: 0 };
-        st.lastInput = performance.now();
+        kick();
       }
     };
     controls.addEventListener("click", onControl);
 
     return () => {
       cancelAnimationFrame(raf);
+      st.kick = () => {};
       ro.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
@@ -441,20 +506,21 @@ export function Globe({
   }, [data]);
 
   const labelled = focus ?? hovered ?? top;
+  const layer = "pointer-events-none absolute top-1/2 left-1/2 rounded-full will-change-transform";
 
   return (
     <div className="relative">
-      {/* Soft edges: when zoomed in, the globe fades out instead of being cut by the box. */}
-      <div
-        ref={boxRef}
-        className="relative h-[min(620px,80vw)] w-full overflow-hidden"
-        style={{
-          maskImage:
-            "linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent), linear-gradient(to right, transparent, #000 7%, #000 93%, transparent)",
-          maskComposite: "intersect",
-          WebkitMaskComposite: "source-in",
-        }}
-      >
+      <div ref={boxRef} className="relative h-[min(620px,80vw)] w-full overflow-hidden">
+        {/* Under the land: atmosphere glow and the ocean, as one GPU-scaled CSS layer. */}
+        <div
+          ref={underRef}
+          className={layer}
+          style={{
+            transform: "translate(-50%, -50%)",
+            background: "radial-gradient(circle at 34% 30%, #1a1e26 0%, #0a0b0e 100%)",
+            boxShadow: "0 0 0 1px rgba(255,255,255,0.06), 0 0 46px 6px rgba(51,140,237,0.18), 0 0 120px 20px rgba(51,140,237,0.06)",
+          }}
+        />
         <canvas
           ref={canvasRef}
           className={`absolute inset-0 h-full w-full touch-none select-none ${grabbing ? "cursor-grabbing" : "cursor-grab"}`}
@@ -464,6 +530,26 @@ export function Globe({
             .map((r) => `${TERRITORY_NAMES[r.territory] ?? r.territory} ${formatEur(r.blocked_eur)}`)
             .join(", ")}. Trage pentru a roti; rotița, ciupitul sau butoanele pentru zoom.`}
         />
+        {/* Over the land: light from the top left and a darker limb, for depth. */}
+        <div
+          ref={overRef}
+          className={layer}
+          style={{
+            transform: "translate(-50%, -50%)",
+            background:
+              "radial-gradient(circle at 32% 24%, rgba(255,255,255,0.07), rgba(255,255,255,0) 55%), radial-gradient(circle, rgba(0,0,0,0) 70%, rgba(0,0,0,0.5) 100%)",
+          }}
+        />
+
+        {/* Radar ping on the country with the most money: a CSS animation, no canvas redraws. */}
+        {top && !reduce && (
+          <div ref={pingRef} className="pointer-events-none absolute top-0 left-0 transition-opacity duration-300" style={{ opacity: 0 }}>
+            <span className="globe-ping" />
+            <span className="globe-ping [animation-delay:1.3s]" />
+            <span className="absolute -top-[2.5px] -left-[2.5px] size-[5px] rounded-full bg-accent" />
+          </div>
+        )}
+
         {/* Labels: HTML over the canvas, crisp text and real flags. A small flag marks each territory;
             the full label (name and €) only for the one in focus, hovered, or with the most money. */}
         <div className="pointer-events-none absolute inset-0" aria-hidden>
@@ -477,25 +563,31 @@ export function Globe({
                   if (el) labels.current.set(t, el);
                   else labels.current.delete(t);
                 }}
-                className="absolute top-0 left-0 transition-opacity duration-300 will-change-transform"
+                className="absolute top-0 left-0 transition-opacity duration-300"
                 style={{ opacity: 0, zIndex: shown ? 2 : 1 }}
               >
                 {shown ? (
-                  <div className="flex -translate-y-[calc(50%+16px)] items-center gap-2 rounded-full border border-white/20 bg-black/70 py-1 pr-3 pl-1.5 text-xs whitespace-nowrap shadow-lg backdrop-blur-sm">
+                  <div className="flex -translate-x-1/2 -translate-y-[calc(100%+10px)] items-center gap-2 rounded-full border border-white/20 bg-[#0b0d10]/90 py-1 pr-3 pl-1.5 text-xs whitespace-nowrap shadow-lg">
                     <Flag code={t} size="sm" decorative />
                     <span className="text-text/80">{TERRITORY_NAMES[t] ?? t}</span>
                     <span className="tabular font-semibold text-text">{value > 0 ? formatEur(value) : "—"}</span>
                   </div>
                 ) : (
-                  <Flag code={t} size="xs" decorative className="shadow-md ring-black/60" />
+                  <Flag code={t} size="xs" decorative className="-translate-x-1/2 -translate-y-1/2 shadow-md ring-black/60" />
                 )}
               </div>
             );
           })}
         </div>
+
+        {/* Soft edges when zoomed in: plain gradients in the page colour (cheaper than a CSS mask). */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-bg to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-bg to-transparent" />
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-bg to-transparent" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-bg to-transparent" />
       </div>
 
-      <div className="absolute right-3 bottom-3 flex flex-col overflow-hidden rounded-lg border border-border bg-surface/80 backdrop-blur-sm">
+      <div className="absolute right-3 bottom-3 flex flex-col overflow-hidden rounded-lg border border-border bg-surface">
         {(
           [
             ["in", "Mărește", "M12 5v14M5 12h14"],

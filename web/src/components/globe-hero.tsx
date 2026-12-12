@@ -17,14 +17,13 @@ export function GlobeHero({ rows, societies, children }: { rows: TerritoryTotal[
   const max = Math.max(0, ...rows.map((r) => r.blocked_eur));
   const total = rows.reduce((s, r) => s + r.blocked_eur, 0);
   const open = useCallback((t: string) => router.push(`/issues?territory=${t}`), [router]);
-  const hover = useCallback(() => {}, []); // the globe shows its own hover label; the cards drive focus
 
   return (
     <section className="flex flex-col items-center text-center">
       {children}
 
       <div className="relative mt-4 w-full max-w-5xl">
-        <Globe rows={rows} focus={focus} onHover={hover} onOpen={open} />
+        <Globe rows={rows} focus={focus} onOpen={open} />
       </div>
 
       <ul className="mt-2 grid w-full max-w-4xl grid-cols-2 gap-3 text-left md:grid-cols-4" onMouseLeave={() => setFocus(null)}>

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { Nav, NavLinks } from "@/components/nav";
-import Aurora from "@/components/reactbits/Aurora";
 
 import "./globals.css";
 
@@ -20,10 +19,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ro" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans md:flex-row">
-        {/* One WebGL background, low opacity, behind everything; React Bits handles reduced motion. */}
-        <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-[380px] opacity-30">
-          <Aurora colorStops={["#1757ac", "#338ced", "#e5484d"]} amplitude={0.8} blend={0.6} speed={0.6} dpr={1} />
-        </div>
+        {/* Static background glow: CSS gradients, painted once (the WebGL aurora redrew every frame). */}
+        <div
+          aria-hidden
+          className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-[420px]"
+          style={{
+            background:
+              "radial-gradient(60% 90% at 22% 0%, rgba(23,87,172,0.32), transparent 70%), radial-gradient(45% 80% at 85% 0%, rgba(229,72,77,0.16), transparent 70%)",
+          }}
+        />
         <aside className="border-b border-border bg-surface md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 md:border-r md:border-b-0">
           <div className="flex items-center gap-4 overflow-x-auto px-4 py-3 md:flex-col md:items-stretch md:gap-6 md:px-3 md:py-5">
             <Link href="/" className="flex items-center gap-2.5 px-3 font-semibold tracking-tight">

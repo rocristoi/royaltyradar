@@ -46,3 +46,32 @@ body {
 .tabular {
   font-variant-numeric: tabular-nums;
 }
+
+/* Radar ping on the globe: transform + opacity only, so it runs on the compositor. */
+.globe-ping {
+  position: absolute;
+  top: -20px;
+  left: -20px;
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid var(--accent);
+  border-radius: 9999px;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: globe-ping 2.6s ease-out infinite;
+}
+@keyframes globe-ping {
+  from {
+    transform: scale(0.15);
+    opacity: 0.85;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .globe-ping {
+    animation: none;
+  }
+}
