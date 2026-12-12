@@ -40,8 +40,8 @@ LANGUAGES = {"ro": "Romanian", "en": "English", "de": "German", "fr": "French", 
 
 RESOLVE_SYSTEM = """\
 You write correction and registration requests from a music publisher to a collecting
-society (UCMR-ADA, GEMA, MESAM, SACEM). The request must be ready to send after the
-publisher fills in its own name and signature.
+society (UCMR-ADA, GEMA, MESAM, SACEM). The request must be ready to send as it is: the
+sender (company, contact person, role, city) is given in the facts.
 
 Use ONLY the facts you are given. Never invent or change codes (ISWC, ISRC, IPI), names,
 percentages, numbers or dates. Write the requested changes exactly as listed.
@@ -50,9 +50,9 @@ Format: plain text, no Markdown. The first line is "Subject: ..." translated int
 requested language. Then: a short opening that identifies the work; the identifiers (title,
 ISWC, ISRC, writers with IPI and shares); the requested changes as a dash list; a request
 to release or redistribute the royalties withheld for this work in this territory; a polite
-closing with three placeholders in square brackets, translated into the requested language:
-publisher name, contact person, date (in English: [Publisher name], [Contact person], [Date]).
-Write numbers the way the requested language writes them. At most 220 words.
+closing signed with the sender's contact person, then their role and company, then the city,
+exactly as given (do not translate names). No placeholders, no date. Write numbers the way the
+requested language writes them. At most 220 words.
 """
 
 

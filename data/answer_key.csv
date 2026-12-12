@@ -26,6 +26,6 @@ S066,FR,split_not_100,SACEM: 40+30+40=110
 S067,DE,missing_iswc,GEMA: înregistrare fără ISWC
 S067,FR,missing_iswc,SACEM: înregistrare fără ISWC
 S070,DE,split_mismatch,"GEMA: Paul Strejaru 60->70, Victor Albeanu 40->30"
-S072,FR,title_mismatch,SACEM: înregistrată ca 'Petale În Benzinărie feat. Kaio Brandt'
+S072,FR,title_mismatch,SACEM: înregistrată ca 'Benzinăria De Pe Colț feat. Kaio Brandt'
 S073,TR,missing_iswc,MESAM: înregistrare fără ISWC
 S080,FR,split_mismatch,"SACEM: Erik Dalgren 70->80, Lena Holtzer 30->20"

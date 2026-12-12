@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
+import { Account } from "@/components/chrome/account-data";
 import { MobileBar, TabBar, TopNav } from "@/components/chrome/app-chrome";
 import { GlobeFeed } from "@/components/globe/globe-feed";
 import { GlobeStage } from "@/components/globe/globe-stage";
@@ -41,8 +42,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang={LOCALE} className={archivo.variable}>
       <body className="min-h-dvh font-sans">
         <NextIntlClientProvider>
-          <TopNav />
-          <MobileBar />
+          <TopNav account={<Account />} />
+          <MobileBar account={<Account compact />} />
           <div className="relative mx-auto w-full max-w-[1440px] px-[max(1.25rem,var(--safe-left))] md:px-12 md:pt-[100px]">
             {/* The one globe: it stays mounted across routes and only changes mode. */}
             <div className="absolute inset-x-[max(1.25rem,var(--safe-left))] top-0 md:inset-x-12 md:top-[100px]">

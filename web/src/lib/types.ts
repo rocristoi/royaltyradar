@@ -42,7 +42,16 @@ export interface Score {
   extra: [string, string, string][];
 }
 
+/** The publisher using the app: the signed-in account, and the sender of every request. */
+export interface Publisher {
+  name: string;
+  contact: string;
+  role: string;
+  city: string;
+}
+
 export interface Overview {
+  publisher: Publisher;
   settings: {
     rate_eur_per_stream: number;
     rates: Record<string, number>;

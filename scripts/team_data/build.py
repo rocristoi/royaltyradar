@@ -97,7 +97,7 @@ for j,((s,t),tot) in enumerate(sorted(streams.items())):
     for d,sh in DSPS:
         for m in MONTHS: usage.append([t,d,rt,ri,int(tot*sh/3*random.uniform(.85,1.15)),m])
 # momeli: titluri asemănătoare unor piese din catalog, dar ale altor artiști -> nu trebuie legate
-decoys=[("DE","Străzile Ne Țin Minte Iar"),("TR","Mâini Reci"),("FR","Velvet Static Dreams"),("RO","Golden Statues"),("DE","Ploaie Peste Neon City")]
+decoys=[("DE","Străzile Ne Țin Minte Iar"),("TR","Mâini Reci"),("FR","Strada Mea Veche"),("RO","Banii Nu Mor"),("DE","Soare Pe Blocuri")]
 for t,rt in decoys:
     for d,sh in DSPS[:2]:
         for m in MONTHS: usage.append([t,d,rt,"",random.randint(8_000,40_000),m])

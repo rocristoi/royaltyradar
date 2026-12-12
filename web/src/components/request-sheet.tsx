@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { previewResolve } from "@/app/actions";
+import { usePublisher } from "@/components/chrome/account";
 import { Button, Segmented } from "@/components/controls";
 import { buttonClass, Loader } from "@/components/ui";
 import { territoryName } from "@/lib/i18n";
@@ -77,6 +78,8 @@ function RequestSheet({ issue, onClose }: { issue: RequestIssue; onClose: () => 
   const t = useTranslations("request");
   const tc = useTranslations("common");
   const tn = useTranslations("territories");
+  const ta = useTranslations("account");
+  const publisher = usePublisher();
   const titleId = useId();
   const key = `${issue.song_id}|${issue.territory}|${issue.error_type}`;
   const [lang, setLang] = useState("en");
@@ -223,6 +226,7 @@ function RequestSheet({ issue, onClose }: { issue: RequestIssue; onClose: () => 
                 <span className="text-bone">{issue.title}</span> · {territoryName(tn, issue.territory)} ·{" "}
                 <span className="text-money">{formatEur(issue.blocked_eur)}</span>
               </p>
+              {publisher && <p className="m-0 mt-1 truncate text-[13px] text-gray">{ta("from", { contact: publisher.contact, label: publisher.name })}</p>}
             </div>
             <button
               ref={closeRef}

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import { TabIcon, tabIndex, TABS } from "@/components/chrome/nav-items";
 import { haptic } from "@/lib/native/haptics";
@@ -40,26 +40,26 @@ function InstallButton() {
  * The current route is runtime data: each bar renders once without it (prerendered shell),
  * then streams in with it. Next requires the Suspense boundary for usePathname on dynamic routes.
  */
-export function TopNav() {
+export function TopNav({ account }: { account: ReactNode }) {
   return (
-    <Suspense fallback={<TopNavView pathname="" />}>
-      <TopNavLive />
+    <Suspense fallback={<TopNavView pathname="" account={account} />}>
+      <TopNavLive account={account} />
     </Suspense>
   );
 }
-function TopNavLive() {
-  return <TopNavView pathname={usePathname() ?? "/"} />;
+function TopNavLive({ account }: { account: ReactNode }) {
+  return <TopNavView pathname={usePathname() ?? "/"} account={account} />;
 }
 
-export function MobileBar() {
+export function MobileBar({ account }: { account: ReactNode }) {
   return (
-    <Suspense fallback={<MobileBarView pathname="" />}>
-      <MobileBarLive />
+    <Suspense fallback={<MobileBarView pathname="" account={account} />}>
+      <MobileBarLive account={account} />
     </Suspense>
   );
 }
-function MobileBarLive() {
-  return <MobileBarView pathname={usePathname() ?? "/"} />;
+function MobileBarLive({ account }: { account: ReactNode }) {
+  return <MobileBarView pathname={usePathname() ?? "/"} account={account} />;
 }
 
 export function TabBar() {
@@ -82,7 +82,7 @@ function direction(pathname: string, href: string) {
 }
 
 /** Desktop: a floating glass bar. The page scrolls under it. */
-function TopNavView({ pathname }: { pathname: string }) {
+function TopNavView({ pathname, account }: { pathname: string; account: ReactNode }) {
   const t = useTranslations("nav");
   return (
     <div className="pointer-events-none fixed inset-x-0 top-0 z-40 hidden px-12 pt-5 md:block">
@@ -107,8 +107,9 @@ function TopNavView({ pathname }: { pathname: string }) {
             );
           })}
         </nav>
-        <div className="flex min-w-[120px] justify-end">
+        <div className="flex min-w-[120px] items-center justify-end gap-3">
           <InstallButton />
+          {account}
         </div>
       </header>
     </div>
@@ -116,7 +117,7 @@ function TopNavView({ pathname }: { pathname: string }) {
 }
 
 /** Phones: a slim top bar (wordmark, or back on a song) under the status bar. */
-function MobileBarView({ pathname }: { pathname: string }) {
+function MobileBarView({ pathname, account }: { pathname: string; account: ReactNode }) {
   const router = useRouter();
   const t = useTranslations("nav");
   const nested = pathname.startsWith("/songs/");
@@ -141,7 +142,10 @@ function MobileBarView({ pathname }: { pathname: string }) {
         ) : (
           <Wordmark />
         )}
-        <InstallButton />
+        <div className="flex items-center gap-2.5">
+          <InstallButton />
+          {account}
+        </div>
       </div>
     </header>
   );

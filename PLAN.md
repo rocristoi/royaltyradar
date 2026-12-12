@@ -28,7 +28,7 @@ Done and pushed to `main`: every numbered commit (1–24) plus the deployment.
   **42.341 € blocați, cei mai mulți în Germania și Turcia · 30 din 30 greșeli găsite**, no false positives,
   with Claude matching live and offline (committed cache).
 - Tuning on the team data (Commit 22): one real miss fixed: `[Official Audio]`-style tags are now ignored in
-  titles, so "Cherry Voltage [Official Audio]" (124.714 streams, no ISRC) left the black box. Claude
+  titles, so "Inel Pe Deget [Official Audio]" (124.714 streams, no ISRC) left the black box. Claude
   rejected all four look-alike titles that reached it. A writer registered without an IPI now reads
   „apare ca „Andrei Margineanu”, fără IPI (corect: …)”.
 - Pitch hook: S001 „Străzile Ne Țin Minte”, 2,1 mil. ascultări în DE; at GEMA the writer is

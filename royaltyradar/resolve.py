@@ -20,6 +20,7 @@ from dataclasses import asdict, dataclass
 import anthropic
 
 from . import llm
+from .config import settings
 from .diagnose import COUNTRY, Issue, fmt_pct
 from .prompts import RESOLVE_SYSTEM, resolve_prompt
 from .schema import SOCIETIES, ErrorType
@@ -126,6 +127,7 @@ def facts(issue: Issue, song: dict, registration: dict | None, correction: Corre
         "requested_changes": [{"field": c.field, "registered": c.registered, "correct": c.correct}
                               for c in correction.changes],
         "streams_in_territory": issue.streams,
+        "sender": settings.publisher,
     }
 
 
@@ -138,6 +140,7 @@ def template_correction(issue: Issue, song: dict, correction: Correction) -> str
     writers = "\n".join(f"  - {w['writer_name']}, IPI {w['writer_ipi']}, {_share(w['share_pct'])}"
                         for w in song["writers"])
     changes = "\n".join(f"  - {c.field}: {c.registered} → {c.correct}" for c in correction.changes)
+    p = settings.publisher
     return (
         f"Subject: {correction.kind} – \"{song['title']}\" (ISWC {song['iswc'] or '—'})\n\n"
         f"Dear {correction.recipient},\n\n"
@@ -147,7 +150,7 @@ def template_correction(issue: Issue, song: dict, correction: Correction) -> str
         f"Issue found: {issue.note}\n\n"
         f"Requested changes:\n{changes}\n\n"
         "Please also release or redistribute the royalties withheld for this work in your territory.\n\n"
-        "Kind regards,\n[Publisher name]\n[Contact person]\n[Date]"
+        f"Kind regards,\n{p['contact']}\n{p['role']}, {p['name']}\n{p['city']}"
     )
 
 

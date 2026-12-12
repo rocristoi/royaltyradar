@@ -1,0 +1,28 @@
+{
+ "decisions": [
+  {
+   "item_id": "U204",
+   "song_id": null,
+   "confidence": "medium",
+   "reason": "The extra word \"Iar\" (\"again\") makes it a different title, possibly a sequel, so it cannot be safely linked."
+  },
+  {
+   "item_id": "U206",
+   "song_id": null,
+   "confidence": "medium",
+   "reason": "The added word \"Veche\" (\"old\") turns \"My Street\" into \"My Old Street\", which looks like a different song."
+  },
+  {
+   "item_id": "U207",
+   "song_id": null,
+   "confidence": "medium",
+   "reason": "\"Mor\" (\"die\") and \"Dorm\" (\"sleep\") are different words that change the meaning of the title."
+  },
+  {
+   "item_id": "U208",
+   "song_id": null,
+   "confidence": "high",
+   "reason": "\"Soare\" (\"sun\") and \"Ploaie\" (\"rain\") are different words, so this is a different title."
+  }
+ ]
+}

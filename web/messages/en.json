@@ -73,6 +73,14 @@
     }
   },
 
+  "account": {
+    "menu": "Account: {contact}, {label}",
+    "signedIn": "Signed in",
+    "catalog": "{count, plural, one {# song} other {# songs}} in the catalog",
+    "signs": "Every request is signed with this name, role and label.",
+    "from": "From {contact} · {label}"
+  },
+
   "notices": {
     "pendingTitle": "The analysis is not running yet",
     "pendingBody": "Next step to implement: <code>{step}</code>. The data is loaded; the numbers appear here as soon as that step returns results.",

@@ -155,6 +155,7 @@ def overview() -> dict:
         ]
     matches = analysis.matches
     return {
+        "publisher": settings.publisher,
         "settings": {
             "rate_eur_per_stream": settings.rate_eur_per_stream,
             "rates": {t: settings.rates.get(t, settings.rate_eur_per_stream) for t in TERRITORIES},

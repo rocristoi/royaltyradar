@@ -34,6 +34,17 @@ class Settings:
     risk_title: float = float(os.getenv("RR_RISK_TITLE", "25"))
     # Plan B #3: RR_LLM_MATCHING=0 keeps matching to codes + similar titles.
     llm_matching: bool = os.getenv("RR_LLM_MATCHING", "1").lower() not in ("0", "false", "no")
+    # The publisher using the app (a hypothetical label for the demo): shown as the signed-in account
+    # and used to sign every request. Not a real company.
+    publisher_name: str = os.getenv("RR_PUBLISHER_NAME", "Earth Records")
+    publisher_contact: str = os.getenv("RR_PUBLISHER_CONTACT", "Andreea Popescu")
+    publisher_role: str = os.getenv("RR_PUBLISHER_ROLE", "Rights & Royalties Manager")
+    publisher_city: str = os.getenv("RR_PUBLISHER_CITY", "Bucharest")
+
+    @property
+    def publisher(self) -> dict[str, str]:
+        return {"name": self.publisher_name, "contact": self.publisher_contact,
+                "role": self.publisher_role, "city": self.publisher_city}
 
 
 settings = Settings()
