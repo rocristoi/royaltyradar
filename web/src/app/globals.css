@@ -485,6 +485,14 @@ html.rr-back {
   animation: none;
   z-index: 10;
 }
+/* During a slide the browser draws the bar's glass blur on the transition's own box, a rectangle larger than
+   the pill (it includes the shadow): a square of blurred white would show around the bar. The bar drops the blur
+   for the slide and is near-solid white instead, which looks the same at a glance. */
+:root:active-view-transition .glass-nav {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: rgba(255, 255, 255, 0.97);
+}
 ::view-transition-old(rr-nav) {
   animation: none;
   opacity: 0;
