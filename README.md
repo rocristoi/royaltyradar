@@ -26,6 +26,9 @@ npm install
 cp .env.example .env.local        # RR_API_URL, implicit http://127.0.0.1:8000
 npm run dev                       # http://localhost:3000
 
+# Sau ambele dintr-o comandă (Ctrl-C le oprește pe amândouă)
+scripts/dev.sh
+
 # Verificări
 python -m royaltyradar data/      # checkpoint H8, în terminal
 pytest
@@ -50,6 +53,8 @@ arată ce fișier urmează, în loc de cifre.
 | 7 · Test față de cheie | `royaltyradar/evaluate.py` |
 
 Contractul JSON dintre API și interfață: `web/src/lib/types.ts` (ține-l în pas cu `api.py`).
+
+Planul de lucru, pas cu pas, cu toate commit-urile: [`PLAN.md`](PLAN.md).
 
 Formatul datelor: [`data/README.md`](data/README.md). Ipotezele (tarif, praguri) sunt în `.env`.
 
