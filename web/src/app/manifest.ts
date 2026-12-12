@@ -1,13 +1,17 @@
 import type { MetadataRoute } from "next";
+import { getTranslations } from "next-intl/server";
+
+import { LOCALE } from "@/i18n/request";
 
 /** Installable as an app: home screen / dock, its own window, black chrome, opens CSVs. */
-export default function manifest(): MetadataRoute.Manifest {
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const t = await getTranslations({ locale: LOCALE, namespace: "meta" });
   return {
     id: "/",
-    name: "Royalty Radar",
-    short_name: "Royalty Radar",
-    description: "Find songwriters' blocked royalties, country by country, and get the requests to fix them.",
-    lang: "en",
+    name: t("appName"),
+    short_name: t("appName"),
+    description: t("description"),
+    lang: LOCALE,
     dir: "ltr",
     start_url: "/",
     scope: "/",
@@ -22,8 +26,8 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: "Import", short_name: "Import", url: "/import", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
-      { name: "Issues", short_name: "Issues", url: "/issues", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: t("shortcuts.import"), short_name: t("shortcuts.import"), url: "/import", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: t("shortcuts.issues"), short_name: t("shortcuts.issues"), url: "/issues", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
     ],
     // Installed on desktop Chromium: "Open with Royalty Radar" on .csv files lands on Import.
     file_handlers: [{ action: "/import", accept: { "text/csv": [".csv"] } }],

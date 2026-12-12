@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
+import { NextIntlClientProvider } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { MobileBar, TabBar, TopNav } from "@/components/chrome/app-chrome";
@@ -7,6 +9,7 @@ import { GlobeFeed } from "@/components/globe/globe-feed";
 import { GlobeStage } from "@/components/globe/globe-stage";
 import { AppBadge, OfflineBar, ServiceWorker } from "@/components/native-layer";
 import { PullToRefresh } from "@/components/pull-to-refresh";
+import { LOCALE } from "@/i18n/request";
 import { api, attempt } from "@/lib/api";
 
 import "./globals.css";
@@ -14,13 +17,16 @@ import "./globals.css";
 // Archivo variable with its width axis: 62% for titles and figures, 100% for the interface.
 const archivo = Archivo({ subsets: ["latin", "latin-ext"], axes: ["wdth"], variable: "--font-archivo" });
 
-export const metadata: Metadata = {
-  title: { default: "Royalty Radar", template: "%s · Royalty Radar" },
-  description: "Find songwriters' blocked royalties, country by country, and get the requests to fix them.",
-  applicationName: "Royalty Radar",
-  appleWebApp: { capable: true, title: "Royalty Radar", statusBarStyle: "black-translucent" },
-  formatDetection: { telephone: false, address: false, email: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return {
+    title: { default: t("appName"), template: t("titleTemplate") },
+    description: t("description"),
+    applicationName: t("appName"),
+    appleWebApp: { capable: true, title: t("appName"), statusBarStyle: "black-translucent" },
+    formatDetection: { telephone: false, address: false, email: false },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#000000",
@@ -32,26 +38,28 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={archivo.variable}>
+    <html lang={LOCALE} className={archivo.variable}>
       <body className="min-h-dvh font-sans">
-        <TopNav />
-        <MobileBar />
-        <div className="relative mx-auto w-full max-w-[1440px] px-[max(1.25rem,var(--safe-left))] md:px-12 md:pt-[100px]">
-          {/* The one globe: it stays mounted across routes and only changes mode. */}
-          <div className="absolute inset-x-[max(1.25rem,var(--safe-left))] top-0 md:inset-x-12 md:top-[100px]">
+        <NextIntlClientProvider>
+          <TopNav />
+          <MobileBar />
+          <div className="relative mx-auto w-full max-w-[1440px] px-[max(1.25rem,var(--safe-left))] md:px-12 md:pt-[100px]">
+            {/* The one globe: it stays mounted across routes and only changes mode. */}
+            <div className="absolute inset-x-[max(1.25rem,var(--safe-left))] top-0 md:inset-x-12 md:top-[100px]">
+              <Suspense fallback={null}>
+                <GlobeStage />
+              </Suspense>
+            </div>
             <Suspense fallback={null}>
-              <GlobeStage />
+              <GlobeData />
             </Suspense>
+            <main className="pb-chrome relative z-10 pt-6 md:pt-0">{children}</main>
           </div>
-          <Suspense fallback={null}>
-            <GlobeData />
-          </Suspense>
-          <main className="pb-chrome relative z-10 pt-6 md:pt-0">{children}</main>
-        </div>
-        <TabBar />
-        <OfflineBar />
-        <PullToRefresh />
-        <ServiceWorker />
+          <TabBar />
+          <OfflineBar />
+          <PullToRefresh />
+          <ServiceWorker />
+        </NextIntlClientProvider>
       </body>
     </html>
   );

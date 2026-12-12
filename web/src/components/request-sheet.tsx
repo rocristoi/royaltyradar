@@ -1,19 +1,24 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { previewResolve } from "@/app/actions";
 import { Button, Segmented } from "@/components/controls";
 import { buttonClass, Loader } from "@/components/ui";
-import { formatDate, formatEur, TERRITORY_NAMES } from "@/lib/labels";
+import { territoryName } from "@/lib/i18n";
+import { formatDate, formatEur } from "@/lib/labels";
 import { haptic } from "@/lib/native/haptics";
 import { setSent, setSocietyEmail, useSentAt, useSocietyEmail, type IssueRef } from "@/lib/requests";
 import type { ErrorType, ResolvePreview } from "@/lib/types";
 
 export type RequestIssue = IssueRef & { error_type: ErrorType; title: string; society: string; blocked_eur: number };
 
-const LANGS: Record<string, string> = { en: "English", de: "German", fr: "French", tr: "Turkish", ro: "Romanian" };
+/** Languages a request can be written in; their names are in messages/en.json: request.languages.<code>. */
+const LANGS = ["en", "de", "fr", "tr", "ro"] as const;
+type Lang = (typeof LANGS)[number];
+const isLang = (l: string): l is Lang => (LANGS as readonly string[]).includes(l);
 const SUBJECT = /^(subject|subiect|betreff|objet|konu)\s*:\s*/i;
 
 type Draft = { preview: ResolvePreview | null; text: string; status: "loading" | "writing" | "done" | "error"; error?: string };
@@ -32,6 +37,7 @@ function split(text: string) {
 /** "Get request": opens the request as an email (To, Subject, Body) in a side panel, or a bottom sheet on phones. */
 export function RequestButton({ issue, size = "md", variant }: { issue: RequestIssue; size?: "sm" | "md"; variant?: "primary" | "secondary" }) {
   const [open, setOpen] = useState(false);
+  const t = useTranslations("request");
   const sentAt = useSentAt(issue);
   const trigger = useRef<HTMLButtonElement>(null);
   return (
@@ -47,11 +53,11 @@ export function RequestButton({ issue, size = "md", variant }: { issue: RequestI
           }}
           className="press relative z-10 inline-flex h-9 items-center rounded-doc border border-line-strong px-3 font-label text-[12px] whitespace-nowrap text-bone hover:border-bone/60 hover:bg-step-2"
         >
-          {sentAt ? "View request" : "Get request"}
+          {sentAt ? t("view") : t("get")}
         </button>
       ) : (
         <Button ref={trigger} variant={variant ?? (sentAt ? "secondary" : "primary")} onClick={() => setOpen(true)}>
-          {sentAt ? "View request" : "Get request"}
+          {sentAt ? t("view") : t("get")}
         </Button>
       )}
       {open && (
@@ -68,6 +74,9 @@ export function RequestButton({ issue, size = "md", variant }: { issue: RequestI
 }
 
 function RequestSheet({ issue, onClose }: { issue: RequestIssue; onClose: () => void }) {
+  const t = useTranslations("request");
+  const tc = useTranslations("common");
+  const tn = useTranslations("territories");
   const titleId = useId();
   const key = `${issue.song_id}|${issue.territory}|${issue.error_type}`;
   const [lang, setLang] = useState("en");
@@ -206,12 +215,12 @@ function RequestSheet({ issue, onClose }: { issue: RequestIssue; onClose: () => 
           <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-bone/25 md:hidden" aria-hidden />
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <p className="m-0 text-[13px] text-gray">{preview?.kind ?? "Request"}</p>
+              <p className="m-0 text-[13px] text-gray">{preview?.kind ?? t("fallbackKind")}</p>
               <h2 id={titleId} className="font-display m-0 mt-1.5 text-[26px] leading-[0.95]">
-                To {issue.society}
+                {t("to", { society: issue.society })}
               </h2>
               <p className="m-0 mt-2 truncate text-sm text-gray">
-                <span className="text-bone">{issue.title}</span> · {TERRITORY_NAMES[issue.territory] ?? issue.territory} ·{" "}
+                <span className="text-bone">{issue.title}</span> · {territoryName(tn, issue.territory)} ·{" "}
                 <span className="text-money">{formatEur(issue.blocked_eur)}</span>
               </p>
             </div>
@@ -219,7 +228,7 @@ function RequestSheet({ issue, onClose }: { issue: RequestIssue; onClose: () => 
               ref={closeRef}
               type="button"
               onClick={close}
-              aria-label="Close"
+              aria-label={tc("close")}
               className="press -mt-1 -mr-2 grid size-11 shrink-0 place-items-center rounded-full text-gray hover:text-bone"
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
@@ -229,38 +238,38 @@ function RequestSheet({ issue, onClose }: { issue: RequestIssue; onClose: () => 
           </div>
           {languages.length > 1 && (
             <div className="mt-4 flex items-center gap-3">
-              <span className="text-[13px] text-gray">Language</span>
+              <span className="text-[13px] text-gray">{t("language")}</span>
               <Segmented
-                label="Language of the request"
+                label={t("languageLabel")}
                 value={lang}
                 disabled={!ready && draft.status !== "error"}
                 onChange={setLang}
-                items={languages.map((l) => ({ value: l, content: LANGS[l] ?? l.toUpperCase() }))}
+                items={languages.map((l) => ({ value: l, content: isLang(l) ? t(`languages.${l}`) : l.toUpperCase() }))}
               />
             </div>
           )}
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 md:px-7">
-          <Field label="To" copyLabel="Copy address" copy={email}>
+          <Field label={t("fields.to")} copyLabel={t("copyAddress")} copy={email}>
             <input
               type="email"
               inputMode="email"
               autoComplete="email"
               value={email}
-              placeholder={`${issue.society} registration email`}
+              placeholder={t("emailPlaceholder", { society: issue.society })}
               onChange={(e) => setEmail(e.target.value)}
               onBlur={() => setSocietyEmail(issue.society, email)}
               className="h-11 w-full rounded-doc border border-line-strong bg-black px-3 text-[15px] text-bone outline-none placeholder:text-gray-dim focus:border-bone/70"
             />
-            <p className="m-0 mt-1.5 text-xs text-gray">Remembered for every {issue.society} request on this device.</p>
+            <p className="m-0 mt-1.5 text-xs text-gray">{t("emailRemembered", { society: issue.society })}</p>
           </Field>
 
-          <Field label="Subject" copy={ready ? subject : ""}>
-            <div className="min-h-6 text-[15px] leading-snug font-semibold">{subject || (draft.status === "error" ? "—" : <Writing />)}</div>
+          <Field label={t("fields.subject")} copyLabel={t("copySubject")} copy={ready ? subject : ""}>
+            <div className="min-h-6 text-[15px] leading-snug font-semibold">{subject || (draft.status === "error" ? tc("none") : <Writing />)}</div>
           </Field>
 
-          <Field label="Body" copy={ready ? body : ""}>
+          <Field label={t("fields.body")} copyLabel={t("copyBody")} copy={ready ? body : ""}>
             {draft.status === "error" && !body ? (
               <p className="m-0 text-sm text-critical">{draft.error}</p>
             ) : (
@@ -278,14 +287,14 @@ function RequestSheet({ issue, onClose }: { issue: RequestIssue; onClose: () => 
           {sentAt ? (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="m-0 flex items-center gap-2 text-[15px] font-semibold">
-                <Check /> Sent on {formatDate(new Date(sentAt))}
+                <Check /> {t("sentOn", { date: formatDate(new Date(sentAt)) })}
               </p>
               <div className="flex items-center gap-3">
                 <a href={mailto} className={buttonClass("secondary")} onClick={() => haptic("tap")}>
-                  Open in email
+                  {t("openInEmail")}
                 </a>
                 <Button variant="quiet" onClick={() => setSent(issue, false)}>
-                  Mark as not sent
+                  {t("markNotSent")}
                 </Button>
               </div>
             </div>
@@ -297,7 +306,7 @@ function RequestSheet({ issue, onClose }: { issue: RequestIssue; onClose: () => 
                 onClick={() => haptic("tap")}
                 className={buttonClass("secondary", "md", ready ? "" : "pointer-events-none opacity-40")}
               >
-                Open in email app
+                {t("openInEmailApp")}
               </a>
               <Button
                 variant="primary"
@@ -307,7 +316,7 @@ function RequestSheet({ issue, onClose }: { issue: RequestIssue; onClose: () => 
                   haptic("success");
                 }}
               >
-                Mark as sent
+                {t("markSent")}
               </Button>
             </div>
           )}
@@ -318,7 +327,8 @@ function RequestSheet({ issue, onClose }: { issue: RequestIssue; onClose: () => 
   );
 }
 
-function Field({ label, copy, copyLabel, children }: { label: string; copy: string; copyLabel?: string; children: React.ReactNode }) {
+function Field({ label, copy, copyLabel, children }: { label: string; copy: string; copyLabel: string; children: React.ReactNode }) {
+  const tc = useTranslations("common");
   const [done, setDone] = useState(false);
   return (
     <section className="mb-6 last:mb-0">
@@ -336,7 +346,7 @@ function Field({ label, copy, copyLabel, children }: { label: string; copy: stri
           className="press -my-2 inline-flex h-9 items-center gap-1.5 px-1 text-[13px] font-semibold text-bone disabled:text-gray-dim"
         >
           {done ? <Check /> : <CopyIcon />}
-          {done ? "Copied" : (copyLabel ?? `Copy ${label.toLowerCase()}`)}
+          {done ? tc("copied") : copyLabel}
         </button>
       </div>
       {children}
@@ -345,9 +355,10 @@ function Field({ label, copy, copyLabel, children }: { label: string; copy: stri
 }
 
 function Writing() {
+  const t = useTranslations("request");
   return (
     <span className="inline-flex items-center gap-2.5 text-gray">
-      <Loader size="sm" label="Writing" /> Writing the request…
+      <Loader size="sm" label={t("writing")} /> {t("writing")}
     </span>
   );
 }
@@ -371,12 +382,13 @@ function CopyIcon() {
 
 /** The status cell in tables: "Sent 12 Dec" or "Open". */
 export function RequestStatus({ issue }: { issue: IssueRef }) {
+  const t = useTranslations("request");
   const sentAt = useSentAt(issue);
   return sentAt ? (
     <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-bone">
-      <Check /> Sent {formatDate(new Date(sentAt)).replace(/ \d{4}$/, "")}
+      <Check /> {t("statusSent", { date: formatDate(new Date(sentAt)).replace(/ \d{4}$/, "") })}
     </span>
   ) : (
-    <span className="text-[13px] text-gray">Open</span>
+    <span className="text-[13px] text-gray">{t("statusOpen")}</span>
   );
 }

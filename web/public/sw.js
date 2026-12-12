@@ -1,13 +1,13 @@
 // Royalty Radar service worker: an app shell that opens without the network.
 //
 // - Static build assets, fonts and icons: cache first (they are content-hashed).
-// - Page navigations: network first, keep the last good copy, fall back to it (or to /offline.html).
+// - Page navigations: network first, keep the last good copy, fall back to it (or to /offline).
 // - API calls and RSC/data requests: never cached. Next's useOffline retries them when the network returns.
 
-const VERSION = "rr-v2";
+const VERSION = "rr-v3";
 const STATIC = `${VERSION}-static`;
 const PAGES = `${VERSION}-pages`;
-const SHELL = ["/offline.html", "/icons/icon-192.png", "/icons/icon-512.png"];
+const SHELL = ["/offline", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(STATIC).then((c) => c.addAll(SHELL)));
@@ -57,7 +57,7 @@ self.addEventListener("fetch", (event) => {
           if (res.ok) cache.put(request, res.clone());
           return res;
         } catch {
-          return (await cache.match(request)) || (await cache.match("/", { ignoreSearch: true })) || (await caches.match("/offline.html"));
+          return (await cache.match(request)) || (await cache.match("/", { ignoreSearch: true })) || (await caches.match("/offline"));
         }
       })(),
     );

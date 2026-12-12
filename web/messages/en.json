@@ -1,0 +1,331 @@
+{
+  "meta": {
+    "appName": "Royalty Radar",
+    "titleTemplate": "%s · Royalty Radar",
+    "description": "Find songwriters' blocked royalties, country by country, and get the requests to fix them.",
+    "titles": {
+      "import": "Import",
+      "issues": "Issues",
+      "matches": "AI Matches",
+      "songs": "Songs",
+      "offline": "Offline"
+    },
+    "shortcuts": {
+      "import": "Import",
+      "issues": "Issues"
+    }
+  },
+
+  "common": {
+    "loading": "Loading",
+    "working": "Working",
+    "close": "Close",
+    "copied": "Copied",
+    "none": "—"
+  },
+
+  "territories": {
+    "RO": "Romania",
+    "DE": "Germany",
+    "TR": "Turkey",
+    "FR": "France"
+  },
+
+  "severity": {
+    "red": { "label": "Critical" },
+    "orange": { "label": "Medium" },
+    "yellow": { "label": "Info" }
+  },
+
+  "errorTypes": {
+    "unregistered": "Not registered",
+    "split_not_100": "Shares don't add up to 100%",
+    "split_mismatch": "Shares differ from catalog",
+    "title_mismatch": "Different title",
+    "missing_iswc": "Missing ISWC",
+    "wrong_writer": "Wrong writer or IPI"
+  },
+
+  "matchMethods": {
+    "isrc": "ISRC",
+    "iswc": "ISWC",
+    "title": "Title",
+    "llm": "AI",
+    "none": "Unmatched",
+    "rejected": "Rejected by AI"
+  },
+
+  "nav": {
+    "sections": "Sections",
+    "install": "Install",
+    "back": "Issues",
+    "tabs": {
+      "import": "Import",
+      "map": "Map",
+      "issues": "Issues",
+      "matches": "AI Matches"
+    },
+    "tabsShort": {
+      "import": "Import",
+      "map": "Map",
+      "issues": "Issues",
+      "matches": "Matches"
+    }
+  },
+
+  "notices": {
+    "pendingTitle": "The analysis is not running yet",
+    "pendingBody": "Next step to implement: <code>{step}</code>. The data is loaded; the numbers appear here as soon as that step returns results.",
+    "apiDownTitle": "Can't read the data",
+    "apiDownStart": "Start the API:"
+  },
+
+  "pwa": {
+    "offlineBar": "Offline: retrying when the connection is back.",
+    "iosInstall": "On iPhone, Royalty Radar installs as an app: tap Share, then “Add to Home Screen”.",
+    "refreshing": "Refreshing"
+  },
+
+  "globe": {
+    "mapLabel": "Map of blocked money: {countries}. Romania is the catalog's home country.",
+    "spinLabel": "The globe turns while you upload your files.",
+    "home": "home"
+  },
+
+  "map": {
+    "frameLabel": "Blocked money on the map",
+    "blockedIn": "Blocked in {countries, plural, one {# country} other {# countries}}, across {issues, plural, one {# issue} other {# issues}}",
+    "blocked": "blocked",
+    "lead": "Royalties earned but never paid, because the song data broke down between countries.",
+    "countryLine": "{issues, plural, one {# issue} other {# issues}} at {society}, {share}% of the total",
+    "viewAll": "View all {count, plural, one {# issue} other {# issues}}",
+    "reference": "{country} ({society}) is the catalog's home country: its registrations are the reference, so it stays unlit on the map.",
+    "formula": "Blocked € = streams × the assumed rate per stream in each country × the share that doesn't reach the writers. Rates are assumptions, not paid amounts. Without an ISWC or with a different title, we assume {iswc}% and {title}% of the money is at risk.",
+    "ratePerStream": "Rate per stream",
+    "unmatchedStreams": "Streams with no song",
+    "plantedFound": "Planted errors found",
+    "plantedValue": "{found} of {planted}",
+    "songsInCatalog": "Songs in the catalog"
+  },
+
+  "import": {
+    "sectionLabel": "Upload the files",
+    "titleLine1": "Upload",
+    "titleLine2": "your catalog",
+    "lead": "Royalty Radar compares your catalog with what is registered at the collecting societies and with what was streamed, country by country.",
+    "warningsTitle": "Warnings from the last import"
+  },
+
+  "upload": {
+    "files": {
+      "catalog": { "title": "Catalog", "what": "songs, codes, writers, shares" },
+      "registrations": { "title": "Registrations", "what": "what is registered at GEMA, MESAM, SACEM, UCMR-ADA" },
+      "dsp_usage": { "title": "Streams", "what": "platform reports, by country" }
+    },
+    "rows": "{count, plural, one {# row} other {# rows}}",
+    "now": "now {count, plural, one {# row} other {# rows}}",
+    "choose": "Choose",
+    "change": "Change",
+    "fileLabel": "{title} file",
+    "csvOnly": "CSV files.",
+    "dropHint": "You can drop all three at once, anywhere on the screen.",
+    "unknownFile": "Not sure where {files} goes. Pick it from the right row.",
+    "readError": "Couldn't read the files",
+    "analyze": "Analyze",
+    "analyzeProgress": "Analyze ({count} of 3)",
+    "analyzing": "Analyzing…",
+    "useDemo": "or use the demo data",
+    "loadingDemo": "Loading…"
+  },
+
+  "issues": {
+    "title": "Issues",
+    "summary": "{count, plural, one {# issue} other {# issues}} · <money>{total}</money> blocked",
+    "summaryIn": " in {country} ({share}% of all)",
+    "sent": " · {count} sent",
+    "filterLabel": "Filter by country",
+    "allCountries": "All countries",
+    "zipAll": "all requests (.zip)",
+    "zipCountry": "all {country} requests (.zip)",
+    "empty": "No issues for this filter.",
+    "columns": {
+      "rank": "#",
+      "song": "Song",
+      "country": "Country",
+      "problem": "Problem",
+      "streams": "Streams",
+      "blocked": "Blocked",
+      "status": "Status",
+      "request": "Request"
+    },
+    "ofRights": "{share} of rights",
+    "footnote": "Blocked = streams × the assumed rate per stream in that country × the share that doesn't reach the writers. Rates are assumptions, not paid amounts."
+  },
+
+  "song": {
+    "breadcrumb": "Breadcrumb",
+    "notInCatalog": "Song {id} is not in the catalog.",
+    "issuesLabel": "This song's issues",
+    "noIswc": "no ISWC",
+    "streamsIn": "<strong>{streams}</strong> streams in {country}",
+    "noIssues": "No issues for this song: it is registered correctly everywhere.",
+    "blockedAt": "blocked at {society}",
+    "ofTheRights": ", {share} of the rights",
+    "why": {
+      "unregistered": "There is nothing to compare: the song has to be registered first, with the data from your catalog.",
+      "split_not_100": "The registered shares don't add up to 100%, so the missing part is not paid out.",
+      "split_mismatch": "The registered shares differ from the catalog, so money goes to the wrong writers.",
+      "title_mismatch": "The registered title differs, so streams can't be linked to the work reliably.",
+      "missing_iswc": "Without an ISWC, the society can't link the streams to the work reliably.",
+      "wrong_writer": "Without the right writer or IPI, the society can't pay that writer's share, so the money is held."
+    },
+    "requestLabel": "Request",
+    "registrationRequest": "Registration request for {society}",
+    "correctionRequest": "Correction request for {society}",
+    "requestHint": "Written from your catalog, ready to paste into an email."
+  },
+
+  "comparison": {
+    "title": "Catalog vs {society}",
+    "summary": "{off} to correct, {same} identical",
+    "field": "Field",
+    "catalog": "Catalog",
+    "registeredAt": "Registered at {society}",
+    "atSociety": "At {society}",
+    "status": "Status",
+    "missing": "missing",
+    "identical": "Identical",
+    "identicalFields": "{count, plural, one {# identical field} other {# identical fields}}",
+    "fields": {
+      "title": "Title",
+      "iswc": "ISWC",
+      "writer": "Writer",
+      "ipi": "IPI {name}",
+      "share": "Share {name}",
+      "extraWriter": "Extra writer",
+      "totalShares": "Total shares"
+    },
+    "statuses": {
+      "differentTitle": "Different title",
+      "missingIswc": "Missing ISWC",
+      "missing": "Missing",
+      "diacritics": "Diacritics",
+      "differentName": "Different name",
+      "differentIpi": "Different IPI",
+      "missingIpi": "Missing IPI",
+      "differentShare": "Different share",
+      "notInCatalog": "Not in catalog",
+      "not100": "Not 100%"
+    },
+    "catalogData": "Catalog data",
+    "writers": "{count, plural, one {# writer} other {# writers}}",
+    "writer": "Writer",
+    "ipi": "IPI",
+    "share": "Share"
+  },
+
+  "request": {
+    "get": "Get request",
+    "view": "View request",
+    "fallbackKind": "Request",
+    "to": "To {society}",
+    "language": "Language",
+    "languageLabel": "Language of the request",
+    "languages": {
+      "en": "English",
+      "de": "German",
+      "fr": "French",
+      "tr": "Turkish",
+      "ro": "Romanian"
+    },
+    "fields": {
+      "to": "To",
+      "subject": "Subject",
+      "body": "Body"
+    },
+    "copyAddress": "Copy address",
+    "copySubject": "Copy subject",
+    "copyBody": "Copy body",
+    "emailPlaceholder": "{society} registration email",
+    "emailRemembered": "Remembered for every {society} request on this device.",
+    "writing": "Writing the request…",
+    "openInEmail": "Open in email",
+    "openInEmailApp": "Open in email app",
+    "markSent": "Mark as sent",
+    "markNotSent": "Mark as not sent",
+    "sentOn": "Sent on {date}",
+    "statusSent": "Sent {date}",
+    "statusOpen": "Open"
+  },
+
+  "errors": {
+    "apiUnreachable": "The Python API is not responding at {url}."
+  },
+
+  "share": {
+    "fileName": "royalty-radar-requests.zip",
+    "preparing": "Preparing the zip…",
+    "done": "Done",
+    "failed": "Failed, try again",
+    "share": "Share {what}",
+    "download": "Download {what}"
+  },
+
+  "matches": {
+    "title": "AI Matches",
+    "lead": "First by code, then by title. What is still unclear, the AI decides: radio edits, remixes, titles spelled differently. Every decision comes with its reason, including when it refuses to link a song.",
+    "columns": {
+      "byCode": { "label": "By code", "hint": "same ISRC or ISWC" },
+      "byTitle": { "label": "By title", "hint": "same title once normalised" },
+      "byAi": { "label": "By AI", "hint": "versions, remixes, titles spelled differently" },
+      "noMatch": { "label": "No match", "hint": "of which {rejected} rejected by AI: similar, but different songs" }
+    },
+    "filters": {
+      "all": "All",
+      "ai": "Linked by AI",
+      "rejected": "Rejected by AI",
+      "title": "By title",
+      "none": "Unmatched"
+    },
+    "allDecisions": "All decisions",
+    "filterLabel": "Filter by method",
+    "empty": "No rows for this filter.",
+    "table": {
+      "reported": "Reported title",
+      "catalogSong": "Catalog song",
+      "method": "Method",
+      "score": "Score",
+      "titleScore": "Title score",
+      "reason": "Reason"
+    },
+    "streams": "{count} streams",
+    "registration": "{society} registration",
+    "noMatch": "No match",
+    "footnote": "Matches by code (ISRC, ISWC) are counted, not listed: there is nothing to explain. The score is title similarity, 0–100."
+  },
+
+  "songs": {
+    "title": "Songs",
+    "empty": "The catalog is empty.",
+    "importLink": "Import the files",
+    "count": "{count, plural, one {# song} other {# songs}} in the catalog.",
+    "columns": {
+      "title": "Title",
+      "artists": "Artists",
+      "writers": "Writers",
+      "issues": "Issues",
+      "blocked": "Blocked"
+    }
+  },
+
+  "notFound": {
+    "title": "Page not found",
+    "back": "Back to the map"
+  },
+
+  "offline": {
+    "title": "No connection",
+    "body": "Royalty Radar needs the network to read the analysis. This page reloads on its own when the connection is back.",
+    "retry": "Try again"
+  }
+}

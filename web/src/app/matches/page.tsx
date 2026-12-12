@@ -1,36 +1,42 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Screen } from "@/components/screen";
+import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
+
 
 import { ChipLinks } from "@/components/controls";
+import { Screen } from "@/components/screen";
 import { ApiDown, DataTable, Fallback, Loading, MethodBadge, PendingNotice, ScreenTitle } from "@/components/ui";
 import { api, attempt } from "@/lib/api";
 import { formatInt } from "@/lib/labels";
 import type { MatchLink, MatchMethod } from "@/lib/types";
 
-export const metadata: Metadata = { title: "AI Matches" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("meta.titles"))("matches") };
+}
 
 const rejectedByAI = (m: MatchLink) => m.match_method === "none" && m.match_reason.startsWith("Claude");
 const reason = (m: MatchLink) => m.match_reason.replace(/^Claude:\s*/, "");
 
+/** Labels in messages/en.json: matches.filters.<key>. */
 const FILTERS = {
-  all: { label: "All", test: () => true },
-  ai: { label: "Linked by AI", test: (m: MatchLink) => m.match_method === "llm" },
-  rejected: { label: "Rejected by AI", test: rejectedByAI },
-  title: { label: "By title", test: (m: MatchLink) => m.match_method === "title" },
-  none: { label: "Unmatched", test: (m: MatchLink) => m.match_method === "none" && !rejectedByAI(m) },
+  all: { test: () => true },
+  ai: { test: (m: MatchLink) => m.match_method === "llm" },
+  rejected: { test: rejectedByAI },
+  title: { test: (m: MatchLink) => m.match_method === "title" },
+  none: { test: (m: MatchLink) => m.match_method === "none" && !rejectedByAI(m) },
 } as const;
 type Filter = keyof typeof FILTERS;
 
 /** 05 · AI Matches: how every reported line was tied to a catalog song, and why. */
 export default function MatchesPage({ searchParams }: PageProps<"/matches">) {
+  const t = useTranslations("matches");
   return (
     <Screen>
       <div className="pt-2 md:pt-10">
-        <ScreenTitle>AI Matches</ScreenTitle>
+        <ScreenTitle>{t("title")}</ScreenTitle>
         <p className="m-0 mt-6 max-w-[680px] text-[17px] leading-normal text-gray md:text-lg">
-          First by code, then by title. What is still unclear, the AI decides: radio edits, remixes, titles spelled differently. Every
-          decision comes with its reason, including when it refuses to link a song.
+          {t("lead")}
         </p>
         <Loading fallback={<Fallback className="min-h-[40vh]" />}>
           <Matches searchParams={searchParams} />
@@ -43,7 +49,7 @@ export default function MatchesPage({ searchParams }: PageProps<"/matches">) {
 async function Matches({ searchParams }: { searchParams: PageProps<"/matches">["searchParams"] }) {
   const raw = (await searchParams).m;
   const filter: Filter = typeof raw === "string" && raw in FILTERS ? (raw as Filter) : "all";
-  const [list, error] = await attempt(api.matches());
+  const [[list, error], t] = await Promise.all([attempt(api.matches()), getTranslations("matches")]);
   if (error) return <ApiDown message={error.message} />;
   if (list.pending) return <PendingNotice step={list.pending} />;
 
@@ -51,13 +57,13 @@ async function Matches({ searchParams }: { searchParams: PageProps<"/matches">["
   const sum = (m: MatchMethod) => (stats ? stats.usage[m] + stats.registrations[m] : 0);
   const rows = list.matches.filter(FILTERS[filter].test);
   const columns = [
-    { value: sum("isrc") + sum("iswc"), label: "By code", hint: "same ISRC or ISWC" },
-    { value: sum("title"), label: "By title", hint: "same title once normalised" },
-    { value: sum("llm"), label: "By AI", hint: "versions, remixes, titles spelled differently" },
+    { value: sum("isrc") + sum("iswc"), label: t("columns.byCode.label"), hint: t("columns.byCode.hint") },
+    { value: sum("title"), label: t("columns.byTitle.label"), hint: t("columns.byTitle.hint") },
+    { value: sum("llm"), label: t("columns.byAi.label"), hint: t("columns.byAi.hint") },
     {
       value: sum("none"),
-      label: "No match",
-      hint: `of which ${list.matches.filter(rejectedByAI).length} rejected by AI: similar, but different songs`,
+      label: t("columns.noMatch.label"),
+      hint: t("columns.noMatch.hint", { rejected: list.matches.filter(rejectedByAI).length }),
     },
   ];
 
@@ -76,16 +82,16 @@ async function Matches({ searchParams }: { searchParams: PageProps<"/matches">["
         ))}
       </dl>
 
-      <section aria-label="All decisions" className="mt-16 md:mt-20">
+      <section aria-label={t("allDecisions")} className="mt-16 md:mt-20">
         <div className="mb-5 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <h2 className="font-display text-section m-0">All decisions</h2>
+          <h2 className="font-display text-section m-0">{t("allDecisions")}</h2>
           <ChipLinks
-            label="Filter by method"
+            label={t("filterLabel")}
             items={(Object.keys(FILTERS) as Filter[])
               .map((k) => ({
                 href: k === "all" ? "/matches" : `/matches?m=${k}`,
                 active: filter === k,
-                content: FILTERS[k].label,
+                content: t(`filters.${k}`),
                 count: list.matches.filter(FILTERS[k].test).length,
               }))
               .filter((c) => c.count > 0 || c.active)}
@@ -93,25 +99,25 @@ async function Matches({ searchParams }: { searchParams: PageProps<"/matches">["
         </div>
 
         {rows.length === 0 ? (
-          <p className="text-gray">No rows for this filter.</p>
+          <p className="text-gray">{t("empty")}</p>
         ) : (
           <DataTable minWidth={1000}>
             <thead>
               <tr>
                 <th scope="col" className="w-[27%]">
-                  Reported title
+                  {t("table.reported")}
                 </th>
                 <th scope="col" className="w-[22%]">
-                  Catalog song
+                  {t("table.catalogSong")}
                 </th>
                 <th scope="col" className="w-[12%]">
-                  Method
+                  {t("table.method")}
                 </th>
                 <th scope="col" className="w-[8%] text-right">
-                  Score
+                  {t("table.score")}
                 </th>
                 <th scope="col" className="w-[31%]">
-                  Reason
+                  {t("table.reason")}
                 </th>
               </tr>
             </thead>
@@ -122,11 +128,11 @@ async function Matches({ searchParams }: { searchParams: PageProps<"/matches">["
                     <span className="flex flex-col gap-1">
                       <span className="text-[15px]">&ldquo;{m.title}&rdquo;</span>
                       <span className="num text-xs text-gray">
-                        {m.territory} · {m.kind === "usage" ? `${formatInt(m.streams ?? 0)} streams` : `${m.society} registration`}
+                        {m.territory} · {m.kind === "usage" ? t("streams", { count: formatInt(m.streams ?? 0) }) : t("registration", { society: m.society ?? "" })}
                       </span>
                     </span>
                   </td>
-                  <td data-label="Catalog song">
+                  <td data-label={t("table.catalogSong")}>
                     {m.song_id ? (
                       <Link
                         href={`/songs/${encodeURIComponent(m.song_id)}`}
@@ -136,13 +142,13 @@ async function Matches({ searchParams }: { searchParams: PageProps<"/matches">["
                         {m.song_title}
                       </Link>
                     ) : (
-                      <span className="text-sm text-gray">No match</span>
+                      <span className="text-sm text-gray">{t("noMatch")}</span>
                     )}
                   </td>
-                  <td data-label="Method">
+                  <td data-label={t("table.method")}>
                     <MethodBadge method={m.match_method} rejected={rejectedByAI(m)} />
                   </td>
-                  <td data-label="Title score" className="num text-right text-gray">
+                  <td data-label={t("table.titleScore")} className="num text-right text-gray">
                     {Math.round(m.match_score)}
                   </td>
                   <td data-full className="leading-normal">
@@ -154,7 +160,7 @@ async function Matches({ searchParams }: { searchParams: PageProps<"/matches">["
           </DataTable>
         )}
         <p className="m-0 mt-6 border-t border-line pt-5 text-[13px] text-gray">
-          Matches by code (ISRC, ISWC) are counted, not listed: there is nothing to explain. The score is title similarity, 0–100.
+          {t("footnote")}
         </p>
       </section>
     </>

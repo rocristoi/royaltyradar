@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import type { ComponentProps, ReactNode } from "react";
 
 import { buttonClass, Loader, type ButtonSize, type ButtonVariant } from "@/components/ui";
@@ -18,6 +19,7 @@ export function Button({
   disabled,
   ...rest
 }: ComponentProps<"button"> & { variant?: ButtonVariant; size?: ButtonSize; pending?: boolean; pendingLabel?: string }) {
+  const t = useTranslations("common");
   return (
     <button
       type="button"
@@ -32,7 +34,7 @@ export function Button({
     >
       {pending ? (
         <>
-          <Loader size="sm" label={pendingLabel ?? "Working"} />
+          <Loader size="sm" label={pendingLabel ?? t("working")} />
           {pendingLabel ?? children}
         </>
       ) : (

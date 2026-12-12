@@ -1,4 +1,4 @@
-import { API_URL } from "@/lib/api";
+import { API_URL, unreachable } from "@/lib/api";
 
 /**
  * Streams the correction letter from the Python API to the browser.
@@ -14,7 +14,7 @@ export async function POST(request: Request) {
       cache: "no-store",
     });
   } catch {
-    return new Response(`The Python API is not responding at ${API_URL}.`, { status: 503 });
+    return new Response(await unreachable(), { status: 503 });
   }
   if (!upstream.ok || !upstream.body) {
     return new Response(await upstream.text(), { status: upstream.status });

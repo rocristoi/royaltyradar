@@ -1,19 +1,16 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 
 import { resetDataset, uploadDataset } from "@/app/actions";
 import { Button } from "@/components/controls";
 import { Notice } from "@/components/ui";
-import { formatInt, plural } from "@/lib/labels";
 import { haptic } from "@/lib/native/haptics";
 
-const FILES = [
-  { name: "catalog", title: "Catalog", what: "songs, codes, writers, shares" },
-  { name: "registrations", title: "Registrations", what: "what is registered at GEMA, MESAM, SACEM, UCMR-ADA" },
-  { name: "dsp_usage", title: "Streams", what: "platform reports, by country" },
-] as const;
+/** The three inputs, in order. Their names and descriptions are in messages/en.json: upload.files.<name>. */
+const FILES = [{ name: "catalog" }, { name: "registrations" }, { name: "dsp_usage" }] as const;
 
 type Key = (typeof FILES)[number]["name"];
 type Picked = { file: File; rows: number | null };
@@ -39,6 +36,7 @@ type LaunchQueue = { setConsumer: (fn: (params: { files: { getFile: () => Promis
 
 /** 01 · Import: three files in a plain list. Drop them anywhere; Analyze sends the globe into the map. */
 export function UploadForm({ current }: { current: Record<Key, number> | null }) {
+  const t = useTranslations("upload");
   const router = useRouter();
   const [picked, setPicked] = useState<Partial<Record<Key, Picked>>>({});
   const [dragging, setDragging] = useState(false);
@@ -64,7 +62,7 @@ export function UploadForm({ current }: { current: Record<Key, number> | null })
     }
     if (unknown.length) {
       haptic("warning");
-      setError(`Not sure where ${unknown.join(", ")} goes. Pick it from the right row.`);
+      setError(t("unknownFile", { files: unknown.join(", ") }));
     }
   }
 
@@ -138,6 +136,7 @@ export function UploadForm({ current }: { current: Record<Key, number> | null })
     <div>
       <ul className={`m-0 list-none border-t p-0 transition-colors ${dragging ? "border-bone" : "border-line"}`}>
         {FILES.map((f) => {
+          const title = t(`files.${f.name}.title`);
           const p = picked[f.name];
           return (
             <li key={f.name} className="border-b border-line">
@@ -146,26 +145,26 @@ export function UploadForm({ current }: { current: Record<Key, number> | null })
                 className={`press flex min-h-[72px] cursor-pointer items-center gap-4 py-4 hover:bg-step-1 md:gap-8 md:px-2 ${dragging ? "bg-step-1" : ""}`}
               >
                 <span className="flex min-w-0 flex-1 flex-col gap-1 md:flex-row md:items-baseline md:gap-8">
-                  <span className="text-[17px] font-bold md:w-40 md:shrink-0">{f.title}</span>
+                  <span className="text-[17px] font-bold md:w-40 md:shrink-0">{title}</span>
                   {p ? (
                     <span className="num truncate text-sm text-bone">
                       {p.file.name}
-                      <span className="text-gray">{p.rows === null ? "" : ` · ${plural(p.rows, "row", "rows")}`}</span>
+                      <span className="text-gray">{p.rows === null ? "" : ` · ${t("rows", { count: p.rows })}`}</span>
                     </span>
                   ) : (
                     <span className="truncate text-sm text-gray">
-                      {f.what}
-                      {current ? <span className="max-md:hidden"> · now {formatInt(current[f.name])} rows</span> : null}
+                      {t(`files.${f.name}.what`)}
+                      {current ? <span className="max-md:hidden"> · {t("now", { count: current[f.name] })}</span> : null}
                     </span>
                   )}
                 </span>
-                <span className="shrink-0 text-sm font-semibold underline decoration-gray-dim underline-offset-4">{p ? "Change" : "Choose"}</span>
+                <span className="shrink-0 text-sm font-semibold underline decoration-gray-dim underline-offset-4">{p ? t("change") : t("choose")}</span>
               </label>
               <input
                 id={`file-${f.name}`}
                 type="file"
                 accept=".csv,text/csv"
-                aria-label={`${f.title} file`}
+                aria-label={t("fileLabel", { title })}
                 className="sr-only"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
@@ -179,23 +178,23 @@ export function UploadForm({ current }: { current: Record<Key, number> | null })
       </ul>
 
       <p className="m-0 mt-4 text-[13px] text-gray">
-        CSV files. <span className="max-md:hidden">You can drop all three at once, anywhere on the screen.</span>
+        {t("csvOnly")} <span className="max-md:hidden">{t("dropHint")}</span>
       </p>
 
       {error && (
         <div className="mt-6">
-          <Notice tone="error" title="Couldn't read the files">
+          <Notice tone="error" title={t("readError")}>
             {error}
           </Notice>
         </div>
       )}
 
       <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
-        <Button variant="primary" onClick={() => submit("upload")} disabled={!ready} pending={pending && action === "upload"} pendingLabel="Analyzing…">
-          {ready ? "Analyze" : `Analyze (${n} of 3)`}
+        <Button variant="primary" onClick={() => submit("upload")} disabled={!ready} pending={pending && action === "upload"} pendingLabel={t("analyzing")}>
+          {ready ? t("analyze") : t("analyzeProgress", { count: n })}
         </Button>
-        <Button variant="quiet" onClick={() => submit("demo")} disabled={pending} pending={pending && action === "demo"} pendingLabel="Loading…">
-          or use the demo data
+        <Button variant="quiet" onClick={() => submit("demo")} disabled={pending} pending={pending && action === "demo"} pendingLabel={t("loadingDemo")}>
+          {t("useDemo")}
         </Button>
       </div>
     </div>

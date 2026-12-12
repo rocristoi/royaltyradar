@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { ViewTransition } from "react";
 
 import { ChipLinks } from "@/components/controls";
@@ -10,11 +12,14 @@ import { SentCount } from "@/components/sent-count";
 import { ShareZip } from "@/components/share-zip";
 import { ApiDown, DataTable, Fallback, Loading, Money, PendingNotice, ScreenTitle, SeverityIcon } from "@/components/ui";
 import { api, attempt } from "@/lib/api";
-import { ERROR_TYPES, formatEur, formatInt, formatPct, percent, plural, SEVERITY, TERRITORY_NAMES } from "@/lib/labels";
+import { territoryName } from "@/lib/i18n";
+import { formatEur, formatInt, formatPct, percent } from "@/lib/labels";
 import { fixHref } from "@/lib/links";
 import type { Issue } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Issues" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("meta.titles"))("issues") };
+}
 
 const SORTS = {
   blocked: { by: (a: Issue, b: Issue) => b.blocked_eur - a.blocked_eur },
@@ -29,10 +34,11 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
 /** 03 · Issues: every problem in one table, ranked by money; each row can produce its request. */
 export default function IssuesPage({ searchParams }: PageProps<"/issues">) {
+  const t = useTranslations("issues");
   return (
     <Screen>
       <div className="pt-2 md:pt-10">
-        <ScreenTitle>Issues</ScreenTitle>
+        <ScreenTitle>{t("title")}</ScreenTitle>
         <Loading fallback={<Fallback />}>
           <Issues searchParams={searchParams} />
         </Loading>
@@ -46,7 +52,14 @@ async function Issues({ searchParams }: { searchParams: PageProps<"/issues">["se
   const territory = one(params.territory);
   const sortParam = one(params.sort);
   const sort: Sort = sortParam && sortParam in SORTS ? (sortParam as Sort) : "blocked";
-  const [[list, error], [overview]] = await Promise.all([attempt(api.issues()), attempt(api.overview())]);
+  const [[list, error], [overview], t, tn, te, ts] = await Promise.all([
+    attempt(api.issues()),
+    attempt(api.overview()),
+    getTranslations("issues"),
+    getTranslations("territories"),
+    getTranslations("errorTypes"),
+    getTranslations("severity"),
+  ]);
   if (error) return <ApiDown message={error.message} />;
   if (list.pending) return <PendingNotice step={list.pending} />;
 
@@ -82,53 +95,53 @@ async function Issues({ searchParams }: { searchParams: PageProps<"/issues">["se
   return (
     <>
       <p className="num m-0 mt-4 text-[15px] text-gray">
-        {plural(shown.length, "issue", "issues")} · <span className="text-money">{formatEur(total)}</span> blocked
-        {territory ? ` in ${TERRITORY_NAMES[territory] ?? territory} (${percent(total, totalAll)}% of all)` : ""}
+        {t.rich("summary", { count: shown.length, total: formatEur(total), money: (chunks) => <span className="text-money">{chunks}</span> })}
+        {territory ? t("summaryIn", { country: territoryName(tn, territory), share: percent(total, totalAll) }) : ""}
         <SentCount refs={shown.map((i) => ({ song_id: i.song_id, territory: i.territory, error_type: i.error_type }))} />
       </p>
 
       <div className="mt-8 mb-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <ChipLinks
-          label="Filter by country"
+          label={t("filterLabel")}
           items={[
-            { href: href({ territory: null }), active: !territory, content: "All countries", count: all.length },
-            ...territories.map((t) => ({
-              href: href({ territory: t }),
-              active: territory === t,
+            { href: href({ territory: null }), active: !territory, content: t("allCountries"), count: all.length },
+            ...territories.map((code) => ({
+              href: href({ territory: code }),
+              active: territory === code,
               content: (
                 <>
-                  <Flag code={t} size="xs" decorative />
-                  {TERRITORY_NAMES[t] ?? t}
+                  <Flag code={code} size="xs" decorative />
+                  {territoryName(tn, code)}
                 </>
               ),
-              count: all.filter((i) => i.territory === t).length,
+              count: all.filter((i) => i.territory === code).length,
             })),
           ]}
         />
-        <ShareZip territory={territory} label={territory ? `all ${territory} requests (.zip)` : "all requests (.zip)"} />
+        <ShareZip territory={territory} label={territory ? t("zipCountry", { country: territory }) : t("zipAll")} />
       </div>
 
       {shown.length === 0 ? (
-        <p className="text-gray">No issues for this filter.</p>
+        <p className="text-gray">{t("empty")}</p>
       ) : (
         <DataTable minWidth={1180}>
           <thead>
             <tr>
               <th scope="col" className="w-[4%]">
-                #
+                {t("columns.rank")}
               </th>
-              {head("song", "Song", "w-[19%]")}
-              {head("country", "Country", "w-[12%]")}
+              {head("song", t("columns.song"), "w-[19%]")}
+              {head("country", t("columns.country"), "w-[12%]")}
               <th scope="col" className="w-[30%]">
-                Problem
+                {t("columns.problem")}
               </th>
-              {head("streams", "Streams", "w-[9%] text-right")}
-              {head("blocked", "Blocked", "w-[10%] text-right")}
+              {head("streams", t("columns.streams"), "w-[9%] text-right")}
+              {head("blocked", t("columns.blocked"), "w-[10%] text-right")}
               <th scope="col" className="w-[7%]">
-                Status
+                {t("columns.status")}
               </th>
               <th scope="col" className="w-[9%] text-right">
-                <span className="sr-only">Request</span>
+                <span className="sr-only">{t("columns.request")}</span>
               </th>
             </tr>
           </thead>
@@ -160,31 +173,31 @@ async function Issues({ searchParams }: { searchParams: PageProps<"/issues">["se
                       link
                     )}
                   </td>
-                  <td data-label="Country" className="whitespace-nowrap">
+                  <td data-label={t("columns.country")} className="whitespace-nowrap">
                     <span className="inline-flex items-center gap-2">
                       <Flag code={issue.territory} size="xs" decorative />
-                      {TERRITORY_NAMES[issue.territory] ?? issue.territory}
+                      {territoryName(tn, issue.territory)}
                       <span className="text-gray">· {issue.society}</span>
                     </span>
                   </td>
                   <td data-full>
-                    <span className="flex items-center gap-2 font-semibold text-bone" title={SEVERITY[issue.severity].label}>
+                    <span className="flex items-center gap-2 font-semibold text-bone" title={ts(`${issue.severity}.label`)}>
                       <SeverityIcon severity={issue.severity} size={11} />
-                      <span className="sr-only">{SEVERITY[issue.severity].label}: </span>
-                      {ERROR_TYPES[issue.error_type]}
+                      <span className="sr-only">{ts(`${issue.severity}.label`)}: </span>
+                      {te(issue.error_type)}
                     </span>
                     <span className="mt-1 block text-[13px] leading-snug text-gray">{issue.note}</span>
                   </td>
-                  <td data-label="Streams" className="num text-right">
+                  <td data-label={t("columns.streams")} className="num text-right">
                     {issue.streams > 0 ? formatInt(issue.streams) : <span className="text-gray-dim">—</span>}
                   </td>
-                  <td data-label="Blocked" className="text-right">
+                  <td data-label={t("columns.blocked")} className="text-right">
                     <span className="inline-flex flex-col items-end">
                       <Money value={issue.blocked_eur} className="text-[22px] leading-none" />
-                      {issue.missing_share_pct < 100 && <span className="mt-1 text-xs text-gray">{formatPct(issue.missing_share_pct)} of rights</span>}
+                      {issue.missing_share_pct < 100 && <span className="mt-1 text-xs text-gray">{t("ofRights", { share: formatPct(issue.missing_share_pct) })}</span>}
                     </span>
                   </td>
-                  <td data-label="Status">
+                  <td data-label={t("columns.status")}>
                     <RequestStatus issue={ref} />
                   </td>
                   <td className="text-right max-md:pt-3! max-md:text-left!">
@@ -196,10 +209,7 @@ async function Issues({ searchParams }: { searchParams: PageProps<"/issues">["se
           </tbody>
         </DataTable>
       )}
-      <p className="m-0 mt-6 border-t border-line pt-5 text-[13px] text-gray">
-        Blocked = streams × the assumed rate per stream in that country × the share that doesn&apos;t reach the writers. Rates are
-        assumptions, not paid amounts.
-      </p>
+      <p className="m-0 mt-6 border-t border-line pt-5 text-[13px] text-gray">{t("footnote")}</p>
     </>
   );
 }

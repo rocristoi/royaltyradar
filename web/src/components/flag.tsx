@@ -1,6 +1,8 @@
 import { DE, FR, RO, TR } from "country-flag-icons/react/3x2";
 
-import { TERRITORY_NAMES } from "@/lib/labels";
+import { useTranslations } from "next-intl";
+
+import { territoryName } from "@/lib/i18n";
 
 /**
  * SVG country flags (country-flag-icons, 3:2), never emoji. Named imports keep the bundle to the
@@ -23,7 +25,8 @@ export function Flag({
   decorative?: boolean;
 }) {
   const Svg = FLAGS[code as keyof typeof FLAGS];
-  const name = TERRITORY_NAMES[code] ?? code;
+  const t = useTranslations("territories");
+  const name = territoryName(t, code);
   const box = `${SIZES[size]} aspect-[3/2] shrink-0 rounded-[1px] ring-1 ring-bone/15 ${className}`;
 
   if (!Svg) {
@@ -49,10 +52,11 @@ export function Flag({
 
 /** Flag + country name, the way every territory is shown in the app. */
 export function Country({ code, size = "sm", className = "" }: { code: string; size?: keyof typeof SIZES; className?: string }) {
+  const t = useTranslations("territories");
   return (
     <span className={`inline-flex items-center gap-1.5 whitespace-nowrap ${className}`}>
       <Flag code={code} size={size} decorative />
-      {TERRITORY_NAMES[code] ?? code}
+      {territoryName(t, code)}
     </span>
   );
 }

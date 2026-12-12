@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
@@ -16,6 +17,7 @@ const MAX = 110;
  */
 export function PullToRefresh() {
   const standalone = useStandalone();
+  const t = useTranslations("pwa");
   const router = useRouter();
   const [pull, setPull] = useState(0);
   const [pending, start] = useTransition();
@@ -65,7 +67,7 @@ export function PullToRefresh() {
       className="pointer-events-none fixed inset-x-0 top-[calc(48px+var(--safe-top))] z-30 flex justify-center md:top-24"
       style={{ transform: `translateY(${shown - 40}px)`, opacity: Math.min(1, shown / THRESHOLD) }}
     >
-      <Loader size="sm" label="Refreshing" />
+      <Loader size="sm" label={t("refreshing")} />
     </div>
   );
 }

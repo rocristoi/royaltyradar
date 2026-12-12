@@ -1,5 +1,9 @@
 import "server-only";
 
+import { getTranslations } from "next-intl/server";
+
+import { LOCALE } from "@/i18n/request";
+
 import type { IssueList, MatchList, Overview, Score, SongDetail, SongSummary } from "./types";
 
 export const API_URL = process.env.RR_API_URL ?? "http://127.0.0.1:8000";
@@ -22,12 +26,18 @@ async function detail(res: Response): Promise<string> {
   }
 }
 
+/** "The Python API is not responding at …", from messages/en.json. */
+export async function unreachable() {
+  const t = await getTranslations({ locale: LOCALE, namespace: "errors" });
+  return t("apiUnreachable", { url: API_URL });
+}
+
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`${API_URL}${path}`, { ...init, cache: "no-store" });
   } catch {
-    throw new ApiError(`The Python API is not responding at ${API_URL}.`, 503);
+    throw new ApiError(await unreachable(), 503);
   }
   if (!res.ok) throw new ApiError(await detail(res), res.status);
   return res.json() as Promise<T>;
@@ -36,9 +46,7 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   overview: () => request<Overview>("/api/overview"),
   issues: (filters: { territory?: string; severity?: string; song_id?: string } = {}) => {
-    const qs = new URLSearchParams(
-      Object.entries(filters).filter((e): e is [string, string] => Boolean(e[1])),
-    );
+    const qs = new URLSearchParams(Object.entries(filters).filter((e): e is [string, string] => Boolean(e[1])));
     return request<IssueList>(`/api/issues${qs.size ? `?${qs}` : ""}`);
   },
   songs: () => request<{ songs: SongSummary[] }>("/api/songs"),

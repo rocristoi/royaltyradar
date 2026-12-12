@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { COARSE_IN_BOX, DETAIL, DETAIL_STEP_DEG, DOTS, STEP_DEG, TERRITORY_CODES } from "@/components/globe/dots";
 import { globeStore, markPlayed, playedFor, SEQ, useGlobeState } from "@/components/globe/store";
-import { formatEur, TERRITORY_NAMES } from "@/lib/labels";
+import { territoryName } from "@/lib/i18n";
+import { formatEur } from "@/lib/labels";
 import { haptic } from "@/lib/native/haptics";
 import { useReducedMotion } from "@/lib/native/use-standalone";
 
@@ -64,6 +66,8 @@ function frameFor(mode: Mode, w: number, h: number): Frame {
 }
 
 export function GlobeStage() {
+  const t = useTranslations("globe");
+  const tn = useTranslations("territories");
   const pathname = usePathname();
   const mode = modeFor(pathname);
   const router = useRouter();
@@ -426,8 +430,8 @@ export function GlobeStage() {
   const lit = rows.filter((r) => r.blocked_eur > 0);
   const label =
     mode === "map"
-      ? `Map of blocked money: ${lit.map((r) => `${TERRITORY_NAMES[r.territory] ?? r.territory} ${formatEur(r.blocked_eur)}`).join(", ")}. Romania is the catalog's home country.`
-      : "The globe turns while you upload your files.";
+      ? t("mapLabel", { countries: lit.map((r) => `${territoryName(tn, r.territory)} ${formatEur(r.blocked_eur)}`).join(", ") })
+      : t("spinLabel");
 
   return (
     <div
@@ -463,11 +467,11 @@ export function GlobeStage() {
               }`}
               style={{ willChange: "transform" }}
             >
-              <span className={`font-display text-[15px] md:text-[20px] ${money ? "text-bone" : "text-gray"}`}>{TERRITORY_NAMES[code] ?? code}</span>
+              <span className={`font-display text-[15px] md:text-[20px] ${money ? "text-bone" : "text-gray"}`}>{territoryName(tn, code)}</span>
               {money ? (
                 <span className="font-display num mt-1 text-[13px] text-money md:text-[16px]">{formatEur(row.blocked_eur)}</span>
               ) : (
-                <span className="readout mt-1 text-[10px]">home</span>
+                <span className="readout mt-1 text-[10px]">{t("home")}</span>
               )}
             </Link>
           );

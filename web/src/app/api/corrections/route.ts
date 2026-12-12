@@ -1,4 +1,7 @@
-import { API_URL } from "@/lib/api";
+import { getTranslations } from "next-intl/server";
+
+import { LOCALE } from "@/i18n/request";
+import { API_URL, unreachable } from "@/lib/api";
 
 /** All corrections as one zip (one letter per issue + index.csv), proxied from the Python API. */
 export async function GET(request: Request) {
@@ -7,7 +10,7 @@ export async function GET(request: Request) {
   try {
     upstream = await fetch(`${API_URL}/api/corrections.zip?${searchParams}`, { cache: "no-store" });
   } catch {
-    return new Response(`The Python API is not responding at ${API_URL}.`, { status: 503 });
+    return new Response(await unreachable(), { status: 503 });
   }
   if (!upstream.ok || !upstream.body) {
     return new Response(await upstream.text(), { status: upstream.status });
@@ -15,7 +18,9 @@ export async function GET(request: Request) {
   return new Response(upstream.body, {
     headers: {
       "content-type": "application/zip",
-      "content-disposition": upstream.headers.get("content-disposition") ?? 'attachment; filename="corecturi.zip"',
+      "content-disposition":
+        upstream.headers.get("content-disposition") ??
+        `attachment; filename="${(await getTranslations({ locale: LOCALE, namespace: "share" }))("fileName")}"`,
       "cache-control": "no-store",
     },
   });

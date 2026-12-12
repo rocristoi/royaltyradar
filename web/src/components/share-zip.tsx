@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/controls";
@@ -11,6 +12,7 @@ import { canShareFiles, shareFile } from "@/lib/native/share";
  * hands the zip to Mail, Drive, WhatsApp…; elsewhere it downloads.
  */
 export function ShareZip({ territory, label }: { territory?: string; label: string }) {
+  const t = useTranslations("share");
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
   const href = `/api/corrections${territory ? `?territory=${territory}` : ""}`;
 
@@ -19,7 +21,7 @@ export function ShareZip({ territory, label }: { territory?: string; label: stri
     try {
       const res = await fetch(href);
       if (!res.ok) throw new Error(await res.text());
-      const name = /filename="?([^";]+)"?/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? "corecturi.zip";
+      const name = /filename="?([^";]+)"?/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? t("fileName");
       const file = new File([await res.blob()], name, { type: "application/zip" });
       const outcome = await shareFile(file, label);
       if (outcome !== "cancelled") haptic("success");
@@ -37,8 +39,8 @@ export function ShareZip({ territory, label }: { territory?: string; label: stri
     () => false,
   );
   return (
-    <Button onClick={run} pending={state === "busy"} pendingLabel="Preparing the zip…">
-      {state === "done" ? "Done" : state === "error" ? "Failed, try again" : mobileShare ? `Share ${label}` : `Download ${label}`}
+    <Button onClick={run} pending={state === "busy"} pendingLabel={t("preparing")}>
+      {state === "done" ? t("done") : state === "error" ? t("failed") : mobileShare ? t("share", { what: label }) : t("download", { what: label })}
     </Button>
   );
 }

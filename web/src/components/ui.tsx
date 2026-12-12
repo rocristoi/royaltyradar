@@ -1,8 +1,9 @@
 import { Grid } from "ldrs/react";
 import "ldrs/react/Grid.css";
+import { useTranslations } from "next-intl";
 import { Suspense, type ReactNode } from "react";
 
-import { formatEur, MATCH_METHODS, PENDING_STEPS, SEVERITY } from "@/lib/labels";
+import { formatEur, PENDING_STEPS, SEVERITY_COLOR } from "@/lib/labels";
 import type { MatchMethod, Severity } from "@/lib/types";
 
 /* ---------- loading ---------- */
@@ -10,9 +11,10 @@ import type { MatchMethod, Severity } from "@/lib/types";
 const LOADER_SIZE = { sm: 18, md: 36, lg: 60 } as const;
 
 /** The one loader in the app (ldrs Grid), in bone. */
-export function Loader({ size = "md", label = "Loading" }: { size?: keyof typeof LOADER_SIZE; label?: string }) {
+export function Loader({ size = "md", label }: { size?: keyof typeof LOADER_SIZE; label?: string }) {
+  const t = useTranslations("common");
   return (
-    <span role="status" aria-label={label} className="inline-flex">
+    <span role="status" aria-label={label ?? t("loading")} className="inline-flex">
       <Grid size={LOADER_SIZE[size]} speed={1.5} color="#EFE7D6" />
     </span>
   );
@@ -117,9 +119,9 @@ export function Money({ value, className = "" }: { value: number; className?: st
 
 /* ---------- severity and match method ---------- */
 
-/** Severity is never colour alone: Critic ▲, Mediu ◆, Informativ ○. */
+/** Severity is never colour alone: Critical ▲, Medium ◆, Info ○. */
 export function SeverityIcon({ severity, size = 13 }: { severity: Severity; size?: number }) {
-  const color = SEVERITY[severity].color;
+  const color = SEVERITY_COLOR[severity];
   return (
     <svg width={size} height={size} viewBox="0 0 12 12" aria-hidden className="shrink-0">
       {severity === "red" && <path d="M6 1.2 11.3 10.6H.7Z" fill={color} />}
@@ -130,19 +132,21 @@ export function SeverityIcon({ severity, size = 13 }: { severity: Severity; size
 }
 
 export function SeverityBadge({ severity, children }: { severity: Severity; children?: ReactNode }) {
+  const t = useTranslations("severity");
   return (
     <span
       className="inline-flex h-7 items-center gap-2 whitespace-nowrap rounded-doc border border-line-strong/80 pr-3 pl-2.5 text-[13px] font-bold"
-      style={{ color: SEVERITY[severity].color }}
+      style={{ color: SEVERITY_COLOR[severity] }}
     >
       <SeverityIcon severity={severity} />
-      {children ?? SEVERITY[severity].label}
+      {children ?? t(`${severity}.label`)}
     </span>
   );
 }
 
 /** How a reported line was linked: AI (solid), a code (outline), or rejected (✕). */
 export function MethodBadge({ method, rejected = false }: { method: MatchMethod; rejected?: boolean }) {
+  const t = useTranslations("matchMethods");
   const base = "inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-doc px-2 font-label text-xs tracking-[0.06em]";
   if (rejected)
     return (
@@ -150,13 +154,13 @@ export function MethodBadge({ method, rejected = false }: { method: MatchMethod;
         <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
           <path d="M2 2l6 6M8 2l-6 6" />
         </svg>
-        Rejected by AI
+        {t("rejected")}
       </span>
     );
-  if (method === "llm") return <span className={`${base} bg-bone text-black`}>AI</span>;
-  if (method === "isrc" || method === "iswc") return <span className={`${base} border border-line-strong text-gray`}>{MATCH_METHODS[method]}</span>;
-  if (method === "title") return <span className={`${base} border border-line-strong text-bone`}>Title</span>;
-  return <span className={`${base} border border-dashed border-gray-dim text-gray`}>Unmatched</span>;
+  if (method === "llm") return <span className={`${base} bg-bone text-black`}>{t("llm")}</span>;
+  if (method === "isrc" || method === "iswc") return <span className={`${base} border border-line-strong text-gray`}>{t(method)}</span>;
+  if (method === "title") return <span className={`${base} border border-line-strong text-bone`}>{t("title")}</span>;
+  return <span className={`${base} border border-dashed border-gray-dim text-gray`}>{t("none")}</span>;
 }
 
 /* ---------- notices ---------- */
@@ -174,17 +178,19 @@ export function Notice({ tone = "info", title, children }: { tone?: "info" | "er
 }
 
 export function PendingNotice({ step }: { step: string }) {
+  const t = useTranslations("notices");
   return (
-    <Notice title="The analysis is not running yet">
-      Next step to implement: <Code>{PENDING_STEPS[step] ?? step}</Code>. The data is loaded; the numbers appear here as soon as that step returns results.
+    <Notice title={t("pendingTitle")}>
+      {t.rich("pendingBody", { step: PENDING_STEPS[step] ?? step, code: (chunks) => <Code>{chunks}</Code> })}
     </Notice>
   );
 }
 
 export function ApiDown({ message }: { message: string }) {
+  const t = useTranslations("notices");
   return (
-    <Notice tone="error" title="Can't read the data">
-      {message} Start the API: <Code>uvicorn royaltyradar.api:app --reload</Code>
+    <Notice tone="error" title={t("apiDownTitle")}>
+      {message} {t("apiDownStart")} <Code>uvicorn royaltyradar.api:app --reload</Code>
     </Notice>
   );
 }

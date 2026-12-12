@@ -379,6 +379,6 @@ def corrections(lang: str = "en", territory: str | None = None) -> Response:
         return info, registration
 
     data = corrections_zip(issues, context, lang)
-    name = f"royalty-radar-corecturi{'-' + territory if territory else ''}.zip"
+    name = f"royalty-radar-requests{'-' + territory if territory else ''}.zip"
     return Response(data, media_type="application/zip",
                     headers={"content-disposition": f'attachment; filename="{name}"'})
