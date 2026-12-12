@@ -21,6 +21,20 @@ This is a 24h hackathon (HackStage, 12–13 Dec 2026). The jury scores Impact 30
 
 ---
 
+## Progress (12 Dec 2026)
+
+Done and pushed to `main`, in plan order: commits 1–20 and 23, plus a songs-list and Aurora commit.
+- H8 checkpoint met: `python -m royaltyradar data/ --score` → 17.763 € blocați, cei mai mulți în
+  Germania și Turcia · 40 din 40 greșeli găsite (demo data, offline).
+- All five screens work in the browser: map, top issues, song detail + streaming Rezolvă, Potriviri AI, import.
+- Demo LLM cache committed (`data/llm_cache/`); `RR_OFFLINE=1` runs the whole demo without network.
+
+Open:
+- **Commit 21, zip export** of all corrections (cut first if late; copy / .txt / print per letter already exist).
+- **Commit 22, tuning** against the Data teammate's own dataset when it lands (thresholds, prompts), then
+  re-run `scripts/warm_cache.py`.
+- **Deployment** (Render/Fly + Vercel) and the backup video (Step 11).
+
 ## Ground rules
 
 - **Commits:** plain `git commit` as the repo's git user. **No `Co-Authored-By`, no `Claude-Session` trailers**, ever. Imperative subject ≤ 72 chars, short body when useful.

@@ -7,9 +7,10 @@ HackStage, 12–13 dec 2026.
 
 - **Motorul (Python):** pandas, **rapidfuzz** pentru titluri similare, **Claude prin API** pentru cazurile
   neclare și corecturi. Expus printr-un API **FastAPI** (`royaltyradar/api.py`).
-- **Interfața (`web/`):** **Next.js 16** (App Router, TypeScript, Tailwind CSS 4). Paginile citesc API-ul
-  pe server; încărcarea CSV-urilor și „Rezolvă” trec prin Server Actions, deci API-ul Python nu e
-  expus browserului.
+- **Interfața (`web/`):** **Next.js 16** (App Router, TypeScript, Tailwind CSS 4), animații din
+  **React Bits** (`web/src/components/reactbits/`, prin shadcn CLI), hartă cu **d3-geo** + world-atlas.
+  Paginile citesc API-ul pe server; încărcarea CSV-urilor trece prin Server Actions, iar scrisoarea de
+  la „Rezolvă” vine în flux printr-un Route Handler, deci API-ul Python nu e expus browserului.
 
 ## Pornire
 
@@ -30,13 +31,19 @@ npm run dev                       # http://localhost:3000
 scripts/dev.sh
 
 # Verificări
-python -m royaltyradar data/      # checkpoint H8, în terminal
+python -m royaltyradar data/ --score   # checkpoint H8, în terminal: „40 din 40 greșeli găsite”
 pytest
 cd web && npm run lint && npm run typecheck && npm run build
 ```
 
-Cât timp un pas e încă stub (`NotImplementedError`), API-ul răspunde cu `pending` și interfața
-arată ce fișier urmează, în loc de cifre.
+### Demo pe scenă, fără internet
+
+Răspunsurile lui Claude (potrivirile neclare și câte o scrisoare pentru fiecare problemă din datele demo)
+sunt în cache, în `data/llm_cache/`, versionate în repo. Cu `RR_OFFLINE=1` în `.env`, tot fluxul,
+inclusiv scrisoarea care se scrie „live”, rulează fără rețea și fără cheie API. După ce se schimbă datele
+sau prompturile: `python scripts/warm_cache.py`.
+
+Datele demo: `python scripts/generate_data.py` (determinist, seed 42; 80 de piese, 40 de greșeli plantate).
 
 ## Structura
 
@@ -47,9 +54,10 @@ arată ce fișier urmează, în loc de cifre.
 | 3 · Diagnostic 🔴 🟠 🟡 | `royaltyradar/diagnose.py` |
 | 4 · Estimare € | `royaltyradar/estimate.py` |
 | 2–4 legate | `royaltyradar/pipeline.py` |
-| API HTTP | `royaltyradar/api.py` (`/api/overview`, `/api/issues`, `/api/songs`, `/api/dataset`, `/api/resolve`) |
+| API HTTP | `royaltyradar/api.py` (`/api/overview`, `/api/issues`, `/api/songs`, `/api/matches`, `/api/score`, `/api/dataset`, `/api/resolve`, `/api/resolve/preview`, `/api/resolve/stream`) |
 | 5 · Dashboard: ① harta · ② probleme · ③ detaliu | `web/src/app/page.tsx`, `web/src/app/issues`, `web/src/app/songs/[id]` |
-| 6 · Rezolvă | `royaltyradar/resolve.py`, `royaltyradar/llm.py` · UI: `web/src/components/resolve-button.tsx` |
+| Potriviri AI (ce a decis Claude și de ce) | `web/src/app/matches` |
+| 6 · Rezolvă | `royaltyradar/resolve.py`, `royaltyradar/llm.py`, `royaltyradar/prompts.py` · UI: `web/src/components/resolve-button.tsx`, `web/src/app/api/resolve/route.ts` |
 | 7 · Test față de cheie | `royaltyradar/evaluate.py` |
 
 Contractul JSON dintre API și interfață: `web/src/lib/types.ts` (ține-l în pas cu `api.py`).
@@ -60,5 +68,24 @@ Formatul datelor: [`data/README.md`](data/README.md). Ipotezele (tarif, praguri)
 
 ## Folosirea AI
 
-Documentație cerută de regulament, de completat la final: tool-urile AI și bibliotecile
-folosite, ce părți a generat AI-ul. Scheletul acestui repo a fost generat cu Claude Code.
+Documentație cerută de regulament.
+
+**AI în produs (Claude, prin API, modelul `claude-opus-5-5`):**
+- *Potrivirea neclară* (`royaltyradar/matching.py`, treapta 3): rândurile pe care codurile și titlurile
+  asemănătoare nu le pot decide merg într-un singur apel, cu răspuns structurat (schemă Pydantic). Claude
+  poate alege doar dintre candidații propuși și scrie motivul, afișat pe ecranul „Potriviri AI”.
+- *Corecturile* (`royaltyradar/resolve.py`): Claude scrie scrisoarea către societate (română sau limba
+  societății). Modificările concrete (coduri, cote, nume) le calculează codul, nu modelul; Claude doar le
+  pune în scrisoare. Fără Claude, un șablon scrie scrisoarea.
+- Toate prompturile sunt în `royaltyradar/prompts.py`.
+
+**AI în construcție:** codul a fost scris cu **Claude Code**: scheletul, motorul Python (normalizare,
+potrivire, diagnostic, estimare, evaluare), API-ul și interfața Next.js. Componentele animate vin din
+**React Bits** (open source), instalate cu shadcn CLI și păstrate cum sunt publicate.
+
+**Biblioteci:** pandas, rapidfuzz, anthropic, FastAPI, uvicorn, pydantic, python-dotenv, pytest ·
+Next.js, React, Tailwind CSS, motion, gsap, d3-geo, topojson-client, world-atlas.
+
+**Date:** sintetice, generate de `scripts/generate_data.py`, cu greșeli plantate intenționat și o cheie
+cu răspunsurile (`data/answer_key.csv`). Tarifele pe ascultare sunt ipoteze, afișate pe ecran.
+Pasul următor: import/export în formatele oficiale CWR (înregistrări) și DDEX (rapoarte DSP).
