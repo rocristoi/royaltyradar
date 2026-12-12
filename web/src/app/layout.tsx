@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { Nav, NavLinks } from "@/components/nav";
+import Aurora from "@/components/reactbits/Aurora";
 
 import "./globals.css";
 
@@ -19,6 +20,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ro" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans md:flex-row">
+        {/* One WebGL background, low opacity, behind everything; React Bits handles reduced motion. */}
+        <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-[380px] opacity-30">
+          <Aurora colorStops={["#1757ac", "#338ced", "#e5484d"]} amplitude={0.8} blend={0.6} speed={0.6} dpr={1} />
+        </div>
         <aside className="border-b border-border bg-surface md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 md:border-r md:border-b-0">
           <div className="flex items-center gap-4 overflow-x-auto px-4 py-3 md:flex-col md:items-stretch md:gap-6 md:px-3 md:py-5">
             <Link href="/" className="flex items-center gap-2.5 px-3 font-semibold tracking-tight">
