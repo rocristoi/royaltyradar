@@ -8,3 +8,6 @@ venv/
 *.egg-info/
 .DS_Store
 .cache/
+
+# Demo outbox: sent requests (.eml files + index.json)
+data/outbox/

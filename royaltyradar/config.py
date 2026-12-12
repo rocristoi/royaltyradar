@@ -8,14 +8,24 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
-def _parse_rates(text: str) -> dict[str, float]:
-    """'RO:0.0012,DE:0.004' -> {'RO': 0.0012, 'DE': 0.004}"""
-    rates = {}
+def _parse_pairs(text: str) -> dict[str, str]:
+    """'RO:a,DE:b' -> {'RO': 'a', 'DE': 'b'}"""
+    pairs = {}
     for part in text.split(","):
         if ":" in part:
             territory, value = part.split(":", 1)
-            rates[territory.strip().upper()] = float(value)
-    return rates
+            pairs[territory.strip().upper()] = value.strip()
+    return pairs
+
+
+def _parse_rates(text: str) -> dict[str, float]:
+    """'RO:0.0012,DE:0.004' -> {'RO': 0.0012, 'DE': 0.004}"""
+    return {k: float(v) for k, v in _parse_pairs(text).items()}
+
+
+# Demo addresses on the reserved .example domain (RFC 2606): a demo email can never reach a real society.
+DEFAULT_SOCIETY_EMAILS = ("RO:works@ucmr-ada.example,DE:works@gema.example,"
+                          "TR:works@mesam.example,FR:works@sacem.example")
 
 
 @dataclass(frozen=True)
@@ -49,6 +59,14 @@ class Settings:
     publisher_contact: str = os.getenv("RR_PUBLISHER_CONTACT", "Andreea Popescu")
     publisher_role: str = os.getenv("RR_PUBLISHER_ROLE", "Rights & Royalties Manager")
     publisher_city: str = os.getenv("RR_PUBLISHER_CITY", "Bucharest")
+    # The demo outbox: the sender, where each society's requests go, and where sent emails are kept
+    # (.eml + index). Demo only: nothing is ever handed to a mail server. repr=False: addresses are not
+    # assumptions, so changing them must not change the dataset version (api.dataset_version).
+    publisher_email: str = field(repr=False, default=os.getenv("RR_PUBLISHER_EMAIL",
+                                                               "andreea.popescu@earth-records.example"))
+    society_emails: dict[str, str] = field(repr=False, default_factory=lambda: _parse_pairs(
+        os.getenv("RR_SOCIETY_EMAILS", DEFAULT_SOCIETY_EMAILS)))
+    outbox_dir: str = field(repr=False, default=os.getenv("RR_OUTBOX_DIR", ""))  # "" = data/outbox
 
     @property
     def publisher(self) -> dict[str, str]:

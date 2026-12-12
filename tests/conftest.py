@@ -5,3 +5,4 @@ import tempfile
 
 os.environ["RR_OFFLINE"] = "1"
 os.environ["RR_LLM_CACHE_DIR"] = tempfile.mkdtemp(prefix="rr-llm-cache-")
+os.environ["RR_OUTBOX_DIR"] = tempfile.mkdtemp(prefix="rr-outbox-")

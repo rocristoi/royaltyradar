@@ -28,6 +28,7 @@ from .config import settings
 from .diagnose import Issue
 from .evaluate import score
 from .loader import SchemaError, clean, load_answer_key, load_dir, read_csv, validate
+from .outbox import Outbox, OutboxError, OutboxMessage
 from .pipeline import Analysis, analyze
 from .estimate import totals_by_song
 from .resolve import SOCIETY_LANGUAGE, corrections_zip, draft_correction, plan, stream_correction
@@ -112,6 +113,8 @@ class _Dataset:
 
 
 dataset = _Dataset()
+# Demo outbox: sent requests as .eml files, never handed to a mail server (see outbox.py).
+outbox = Outbox(Path(settings.outbox_dir) if settings.outbox_dir else DATA_DIR / "outbox")
 
 
 # ---------- serialization ----------
@@ -429,6 +432,7 @@ def resolve_preview(req: ResolveRequest) -> dict:
     issue, info, _ = resolve_context(req)
     out = plan(issue, info, req.lang).to_json()
     out["society_language"] = SOCIETY_LANGUAGE.get(req.territory.upper(), "en")
+    out["recipient_email"] = settings.society_emails.get(req.territory.upper(), "")
     return out
 
 
@@ -465,3 +469,79 @@ def corrections(lang: Lang = "en", territory: str | None = Query(None)) -> Respo
     name = f"royalty-radar-requests{'-' + territory if territory else ''}.zip"
     return Response(data, media_type="application/zip",
                     headers={"content-disposition": f'attachment; filename="{name}"'})
+
+
+# ---------- demo outbox ----------
+
+
+class SendRequest(ResolveRequest):
+    """The request exactly as the user saw it: what is shown is what is sent."""
+
+    to: str
+    subject: str
+    body: str
+    via: Literal["outbox", "email_app"] = "outbox"
+
+
+def outbox_message(message_id: str) -> OutboxMessage:
+    m = outbox.get(message_id)
+    if m is None:
+        raise HTTPException(404, "No such message in the outbox.")
+    return m
+
+
+@app.get("/api/outbox")
+def outbox_list(issue_id: str | None = None) -> dict:
+    """Every request sent, newest first (also the app's record of which issues were sent)."""
+    return {"messages": [m.to_json() for m in outbox.list(issue_id)]}
+
+
+@app.post("/api/outbox", status_code=201)
+def outbox_send(req: SendRequest) -> dict:
+    """Queues the email (or, via email_app, notes a request the user sent from their own email app)."""
+    issue = find_issue(req)
+    p = settings.publisher
+    try:
+        m = outbox.send(issue_id=issue_id(issue), song_id=issue.song_id, title=issue.title,
+                        territory=issue.territory, society=issue.society or SOCIETIES.get(issue.territory, ""),
+                        to=req.to, from_name=f"{p['contact']}, {p['name']}", from_addr=settings.publisher_email,
+                        subject=req.subject, body=req.body, lang=req.lang, via=req.via)
+    except OutboxError as e:
+        raise HTTPException(422, str(e)) from e
+    return m.to_json()
+
+
+@app.get("/api/outbox/{message_id}")
+def outbox_get(message_id: str) -> dict:
+    return outbox_message(message_id).to_json()
+
+
+@app.get("/api/outbox/{message_id}/eml")
+def outbox_eml(message_id: str) -> Response:
+    """The email as a file (opens in any mail app)."""
+    m = outbox_message(message_id)
+    data = outbox.eml(message_id)
+    if data is None:
+        raise HTTPException(404, "Sent from your email app: there is no copy of the final email here.")
+    name = f"{m.territory}-{m.society or 'request'}-{m.id}.eml".replace(" ", "-")
+    return Response(data, media_type="message/rfc822",
+                    headers={"content-disposition": f'attachment; filename="{name}"'})
+
+
+@app.delete("/api/outbox/{message_id}")
+def outbox_remove(message_id: str) -> dict:
+    """Undo "Mark as sent". An email sent from the outbox can't be unsent: 409."""
+    try:
+        removed = outbox.remove(message_id)
+    except KeyError:
+        raise HTTPException(404, "No such message in the outbox.") from None
+    if not removed:
+        raise HTTPException(409, "This email was sent from the outbox and can't be unsent.")
+    return {"ok": True}
+
+
+@app.delete("/api/outbox")
+def outbox_clear() -> dict:
+    """Empties the demo outbox."""
+    outbox.clear()
+    return {"ok": True}
