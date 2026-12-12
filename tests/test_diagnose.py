@@ -61,7 +61,9 @@ def test_split_mismatch():
 @pytest.mark.parametrize(
     "writer, expected",
     [(("DE", "GEMA", "Piesa X", "T-111.111.111-1", "Ion Ionescu", "229", "40"), "IPI 229"),
-     (("DE", "GEMA", "Piesa X", "T-111.111.111-1", "Ion Ionscu", "222", "40"), "„Ion Ionscu”")],
+     (("DE", "GEMA", "Piesa X", "T-111.111.111-1", "Ion Ionscu", "222", "40"), "„Ion Ionscu”"),
+     (("DE", "GEMA", "Piesa X", "T-111.111.111-1", "Ion IONESCU", "", "40"),
+      "Ion Ionescu apare ca „Ion IONESCU”, fără IPI (corect: 222)")],
 )
 def test_wrong_writer(writer, expected):
     issue = only(run([GOOD[0], writer]))

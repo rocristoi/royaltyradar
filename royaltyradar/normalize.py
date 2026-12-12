@@ -52,6 +52,7 @@ _LETTERS = str.maketrans({"ș": "s", "ş": "s", "ț": "t", "ţ": "t", "ı": "i",
 _VERSION_WORDS = (
     r"radio edit|edit|extended(?: mix)?|club mix|original mix|mix|remix(?:ed)?|remaster(?:ed)?|live(?: at [^)\]]*)?"
     r"|acoustic|unplugged|instrumental|version|versiune|cover|sped up|slowed|explicit|clean|single|bonus track"
+    r"|official(?: music)? (?:audio|video|visualizer)|lyric video|lyrics?|visualizer|audio|video|hq|hd"
 )
 # "(Radio Edit)", "[Remastered 2019]", "(Remix 2024)", "(Live at Arenele Romane)"
 _BRACKETED = re.compile(r"[\(\[]\s*([^\)\]]*)\s*[\)\]]")

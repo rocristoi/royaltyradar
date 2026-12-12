@@ -158,7 +158,12 @@ def check_writers(c: Context) -> list[Issue]:
             parts.append(f"„{rw['writer_name']}” nu e autor al piesei")
             problem = "extra"
         elif cw["ipi_n"] != rw["ipi_n"]:
-            parts.append(f"{cw['writer_name']} are IPI {rw['writer_ipi'] or '—'} în loc de {cw['writer_ipi']}")
+            if rw["ipi_n"]:
+                parts.append(f"{cw['writer_name']} are IPI {rw['writer_ipi']} în loc de {cw['writer_ipi']}")
+            else:
+                spelled = (f" apare ca „{rw['writer_name']}”,"
+                           if rw["writer_name"].strip() != cw["writer_name"].strip() else "")
+                parts.append(f"{cw['writer_name']}{spelled} fără IPI (corect: {cw['writer_ipi']})")
             problem = "ipi"
         elif normalize_name(cw["writer_name"]) != normalize_name(rw["writer_name"]):
             parts.append(f"{cw['writer_name']} apare scris „{rw['writer_name']}”")
