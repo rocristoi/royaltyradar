@@ -12,12 +12,17 @@ match_method (isrc | iswc | title | llm | none), match_score (0-100), match_reas
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Literal
 
+import anthropic
 import pandas as pd
+from pydantic import BaseModel
 from rapidfuzz import fuzz, process
 
+from . import llm
 from .config import settings
 from .loader import clean
+from .prompts import MATCH_SYSTEM, match_prompt
 from .normalize import normalize_title, version_tag
 
 METHODS = ["isrc", "iswc", "title", "llm", "none"]
@@ -179,6 +184,67 @@ def match_by_title(
     return out  # type: ignore[return-value]
 
 
+# ---------- tier 3 · Claude decides the unclear cases ----------
+
+
+class MatchDecision(BaseModel):
+    item_id: str
+    song_id: str | None
+    confidence: Literal["high", "medium", "low"]
+    reason: str
+
+
+class MatchDecisions(BaseModel):
+    decisions: list[MatchDecision]
+
+
+def _llm_item(item: pd.Series, songs: pd.DataFrame, source: str) -> dict:
+    by_id = songs.set_index("song_id")
+    out = {
+        "item_id": item["item_id"],
+        "source": source,
+        "territory": item["territory"],
+        "title": item["title"],
+        "candidates": [
+            {"song_id": sid, "title": by_id.at[sid, "title"], "artists": by_id.at[sid, "artists"],
+             "writers": [w["writer_name"] for w in by_id.at[sid, "writers"]]}
+            for sid, _ in item["candidates"]
+        ],
+    }
+    if isinstance(item.get("writers"), list):
+        out["writers"] = [w["writer_name"] for w in item["writers"]]
+    return out
+
+
+def match_with_llm(ambiguous: pd.DataFrame, songs: pd.DataFrame, source: str) -> pd.DataFrame:
+    """One batched call for all ambiguous items. A song_id Claude returns is accepted only if it is
+    one of that item's candidates and the confidence is not low. Offline, refused or unreachable:
+    the items stay unmatched, with the reason shown in the UI."""
+    if ambiguous.empty or not settings.llm_matching:
+        return ambiguous
+    items = [_llm_item(row, songs, source) for _, row in ambiguous.sort_values("item_id").iterrows()]
+    try:
+        result = llm.complete_json(MATCH_SYSTEM, match_prompt(items), MatchDecisions)
+    except (llm.LLMUnavailable, RuntimeError, anthropic.APIError) as e:
+        reason = f"neclar; AI indisponibil ({e})"
+        return ambiguous.assign(match_reason=reason)
+
+    decisions = {d.item_id: d for d in result.decisions}
+    out = ambiguous.copy()
+    for idx, row in out.iterrows():
+        d = decisions.get(row["item_id"])
+        allowed = {sid for sid, _ in row["candidates"]}
+        if d is None:
+            out.at[idx, "match_reason"] = "neclar; Claude nu a răspuns pentru acest rând"
+        elif d.song_id in allowed and d.confidence != "low":
+            out.at[idx, "song_id"] = d.song_id
+            out.at[idx, "match_method"] = "llm"
+            out.at[idx, "match_reason"] = f"Claude: {d.reason}"
+        else:
+            out.at[idx, "match_reason"] = f"Claude: {d.reason}"
+    return out
+
+
 # ---------- all tiers ----------
 
 
@@ -211,9 +277,11 @@ def match_all(frames: dict[str, pd.DataFrame]) -> Matches:
     regs = group_registrations(frames["registrations"])
 
     linked = {}
+    sources = {"usage": "DSP stream report", "registrations": "collecting society registration"}
     for name, items, code in (("usage", usage, "isrc"), ("registrations", regs, "iswc")):
         by_code, rest = match_by_codes(songs, items, code)
         by_title, ambiguous, unmatched = match_by_title(songs, rest)
+        ambiguous = match_with_llm(ambiguous, songs, sources[name])
         parts = [df for df in (by_code, by_title, ambiguous, unmatched) if not df.empty]
         order = {item_id: i for i, item_id in enumerate(items["item_id"])}
         merged = pd.concat(parts, ignore_index=True) if parts else _with_match(items, None, "none", 0.0, "")

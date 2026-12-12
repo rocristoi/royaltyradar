@@ -59,6 +59,8 @@ WRITERS = [
 SPLITS = {1: [[100]], 2: [[50, 50], [60, 40], [70, 30]], 3: [[40, 30, 30], [50, 25, 25], [34, 33, 33]],
           4: [[25, 25, 25, 25], [40, 20, 20, 20], [30, 30, 20, 20]]}
 VERSIONS = ["(Radio Edit)", "(Extended Mix)", "- Remix 2024", "(Live)", "(Acoustic)", "[Remastered]"]
+# Our songs reported with a subtitle or translated title: fuzzy is unsure, the AI tier should link them.
+SUBTITLES = {"Dragostea din tei": "(Numa Numa)", "Ce frumoasă ești": "(Tu)", "Drumul spre casă": "(Home)"}
 # Foreign songs whose titles look like ours: the AI tier should say "not ours".
 FOREIGN = ["Inimă rea", "Dor de mare", "Luna plina de dor", "Acasa la noi"]
 
@@ -168,6 +170,12 @@ def add_matching_tests(rng: random.Random, songs: dict, streams: dict, usage: li
         usage.append({"territory": t, "dsp": "YouTube Music",
                       "reported_title": f"{typo(rng, songs[sid][0]['title'])} (Live)", "isrc": "",
                       "streams": rng.randint(8_000, 40_000), "period": PERIOD})
+    for sid, rows in songs.items():
+        title = rows[0]["title"]
+        if title in SUBTITLES:
+            t = next((t for t in TERRITORIES if (sid, t) in streams), "RO")
+            usage.append({"territory": t, "dsp": "YouTube Music", "reported_title": f"{title} {SUBTITLES[title]}",
+                          "isrc": "", "streams": rng.randint(15_000, 60_000), "period": PERIOD})
     for title in FOREIGN:
         usage.append({"territory": rng.choice(TERRITORIES), "dsp": "Spotify", "reported_title": title,
                       "isrc": "", "streams": rng.randint(5_000, 30_000), "period": PERIOD})

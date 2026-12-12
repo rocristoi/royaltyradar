@@ -141,3 +141,47 @@ def test_demo_data_every_registration_is_linked():
     m = match_all(load_dir(DATA))
     assert m.registrations["song_id"].notna().all()
     assert m.stats["registrations"]["title"] == 6  # the six planted missing ISWCs
+
+
+from royaltyradar import llm  # noqa: E402
+from royaltyradar.matching import MatchDecision, MatchDecisions, match_with_llm  # noqa: E402
+
+
+def ambiguous_lines():
+    songs = song_index(frames([], [])["catalog"])
+    _, ambiguous, _ = match_by_title(songs, usage_lines("Dor de mine", "Dor de tine tu"), high=92, low=75)
+    return songs, ambiguous
+
+
+def test_tier3_accepts_only_confident_candidates(monkeypatch):
+    songs, ambiguous = ambiguous_lines()
+    ids = dict(zip(ambiguous["title"], ambiguous["item_id"]))
+    seen = {}
+
+    def fake(system, prompt, schema):
+        seen["prompt"] = prompt
+        return MatchDecisions(decisions=[
+            MatchDecision(item_id=ids["Dor de tine tu"], song_id="S2", confidence="high", reason="Subtitlu."),
+            MatchDecision(item_id=ids["Dor de mine"], song_id="S2", confidence="low", reason="Alt sens."),
+        ])
+
+    monkeypatch.setattr(llm, "complete_json", fake)
+    out = match_with_llm(ambiguous, songs, "DSP stream report").set_index("title")
+    assert out.at["Dor de tine tu", "song_id"] == "S2" and out.at["Dor de tine tu", "match_method"] == "llm"
+    assert out.at["Dor de mine", "song_id"] is None and out.at["Dor de mine", "match_reason"] == "Claude: Alt sens."
+    assert "Dor de tine" in seen["prompt"]  # the candidate is in the prompt
+
+
+def test_tier3_rejects_songs_that_were_not_candidates(monkeypatch):
+    songs, ambiguous = ambiguous_lines()
+    monkeypatch.setattr(llm, "complete_json", lambda *a: MatchDecisions(decisions=[
+        MatchDecision(item_id=i, song_id="S1", confidence="high", reason="?") for i in ambiguous["item_id"]]))
+    out = match_with_llm(ambiguous, songs, "DSP stream report")
+    assert out["song_id"].isna().all()
+
+
+def test_tier3_offline_leaves_items_unmatched():
+    songs, ambiguous = ambiguous_lines()
+    out = match_with_llm(ambiguous, songs, "DSP stream report")  # conftest: offline, empty cache
+    assert out["song_id"].isna().all()
+    assert out["match_reason"].str.contains("AI indisponibil").all()

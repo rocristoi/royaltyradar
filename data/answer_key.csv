@@ -1,41 +1,41 @@
 song_id,territory,error_type,note
+S004,DE,unregistered,Not registered at GEMA
 S004,RO,missing_iswc,ISWC missing in registration
-S005,FR,wrong_writer,Wrong IPI for Tudor Munteanu
-S005,TR,split_not_100,Tudor Munteanu registered with 5% (shares sum to 80%)
-S008,RO,title_mismatch,Registered as 'Ploaie de vara'
+S005,FR,wrong_writer,Wrong IPI for Delia Cristea
+S005,TR,split_not_100,Tudor Munteanu registered with 20% (shares sum to 95%)
+S008,RO,title_mismatch,Registered as 'PLOAIE DE VARĂ'
 S008,TR,unregistered,Not registered at MESAM
 S010,RO,missing_iswc,ISWC missing in registration
+S019,TR,wrong_writer,Wrong IPI for Vlad Stan
 S020,DE,title_mismatch,Registered as 'ULTIMUL TREN'
-S020,RO,missing_iswc,ISWC missing in registration
-S022,DE,title_mismatch,Registered as 'SĂRUT DE FOC'
-S025,RO,title_mismatch,Registered as 'TOTUL PENTRU TINE'
-S026,TR,split_not_100,Florin Țurcanu registered with 10% (shares sum to 80%)
-S029,RO,wrong_writer,Wrong IPI for Oana Vasilescu
-S031,TR,wrong_writer,Writer name misspelled: 'Bianca Staniu' instead of 'Bianca Stanciu'
-S036,RO,wrong_writer,Wrong IPI for Elena Badea
-S037,RO,split_mismatch,Shares of Ana Ilie and Robert Dinu swapped
-S042,TR,missing_iswc,ISWC missing in registration
-S043,RO,wrong_writer,Wrong IPI for Alexandra Neagu
-S047,TR,missing_iswc,ISWC missing in registration
+S020,RO,wrong_writer,Writer name misspelled: 'Robert Dnu' instead of 'Robert Dinu'
+S022,DE,split_not_100,Delia Cristea registered with 10% (shares sum to 80%)
+S025,RO,split_not_100,Delia Cristea registered with 15% (shares sum to 85%)
+S026,TR,split_mismatch,Shares of Vlad Stan and Carla Matei swapped
+S027,RO,split_not_100,Adrian Zamfir registered with 10% (shares sum to 85%)
+S029,RO,title_mismatch,Registered as 'VÂNTUL DE EST'
+S029,TR,unregistered,Not registered at MESAM
+S031,TR,split_not_100,Ana Ilie registered with 15% (shares sum to 95%)
+S036,RO,split_mismatch,Shares of Elena Badea and Cătălin Dumitrescu swapped
+S037,RO,wrong_writer,Writer name misspelled: 'Ana Ile' instead of 'Ana Ilie'
+S041,DE,missing_iswc,ISWC missing in registration
+S043,FR,missing_iswc,ISWC missing in registration
 S049,TR,split_mismatch,Shares of Ana Ilie and Andrei Radu swapped
-S050,TR,unregistered,Not registered at MESAM
-S052,DE,unregistered,Not registered at GEMA
-S052,RO,split_mismatch,Shares of Andrei Radu and Teodora Barbu swapped
-S053,RO,split_mismatch,Shares of Delia Cristea and Silviu Moldovan swapped
-S054,FR,split_not_100,Bogdan Georgescu registered with 18% (shares sum to 85%)
-S056,DE,split_not_100,Raluca Sandu registered with 25% (shares sum to 95%)
-S057,DE,split_not_100,Adrian Zamfir registered with 10% (shares sum to 85%)
-S059,RO,title_mismatch,Registered as 'Sub pod feat. DJ Sava'
-S060,DE,title_mismatch,Registered as 'NOI DOI'
-S061,DE,split_not_100,Carla Matei registered with 25% (shares sum to 95%)
+S053,RO,missing_iswc,ISWC missing in registration
+S054,FR,split_mismatch,Shares of Mihai Ene and Răzvan Stoica swapped
+S055,RO,split_mismatch,Shares of Alexandra Neagu and Marius Pătrașcu swapped
+S056,DE,wrong_writer,Wrong IPI for Robert Dinu
+S057,DE,missing_iswc,ISWC missing in registration
+S057,FR,split_not_100,Adrian Zamfir registered with 5% (shares sum to 80%)
+S061,DE,title_mismatch,Registered as 'Zbor feat. DJ Sava'
+S061,TR,unregistered,Not registered at MESAM
 S063,TR,unregistered,Not registered at MESAM
 S064,TR,unregistered,Not registered at MESAM
-S067,RO,split_mismatch,Shares of Alexandra Neagu and Carla Matei swapped
-S068,RO,title_mismatch,Registered as 'Soapte'
+S068,RO,title_mismatch,Registered as 'Șoapte (Radio Edit)'
+S068,TR,title_mismatch,Registered as 'Soapte'
 S069,DE,unregistered,Not registered at GEMA
-S069,TR,unregistered,Not registered at MESAM
-S071,FR,split_mismatch,Shares of Sorin Lupu and Tudor Munteanu swapped
-S073,DE,split_mismatch,Shares of Ana Ilie and Dragoș Ilinca swapped
-S077,RO,missing_iswc,ISWC missing in registration
+S070,RO,split_mismatch,Shares of Carla Matei and Marius Pătrașcu swapped
+S072,DE,wrong_writer,Wrong IPI for Elena Badea
+S074,DE,split_mismatch,Shares of Vlad Stan and Ionuț Marinescu swapped
+S075,RO,title_mismatch,Registered as 'Ecou feat. Lili'
 S078,DE,unregistered,Not registered at GEMA
-S079,DE,wrong_writer,Wrong IPI for Alexandra Neagu
