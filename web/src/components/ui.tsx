@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
+
+import SpotlightCard from "@/components/reactbits/SpotlightCard";
 
 import { PENDING_STEPS, SEVERITY } from "@/lib/labels";
 import type { Severity } from "@/lib/types";
@@ -29,13 +31,18 @@ export function Card({ title, actions, children, className = "" }: { title?: Rea
   );
 }
 
+/** A headline number. The spotlight follows the pointer (React Bits); reduced motion turns it off. */
 export function StatTile({ label, value, hint }: { label: string; value: ReactNode; hint?: ReactNode }) {
   return (
-    <div className="rounded-xl border border-border bg-surface px-5 py-4">
+    <SpotlightCard
+      className="rounded-xl! px-5! py-4!"
+      spotlightColor="rgba(51, 140, 237, 0.22)"
+      style={{ "--spotlight-card-surface": "var(--surface)", "--spotlight-card-border": "var(--border)" } as CSSProperties}
+    >
       <div className="text-xs font-medium uppercase tracking-wide text-muted">{label}</div>
       <div className="tabular mt-2 text-3xl font-semibold tracking-tight">{value}</div>
       {hint && <div className="mt-1 text-xs text-muted">{hint}</div>}
-    </div>
+    </SpotlightCard>
   );
 }
 
