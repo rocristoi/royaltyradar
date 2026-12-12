@@ -20,23 +20,19 @@ export function usePublisher() {
   );
 }
 
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]!.toUpperCase())
-    .join("");
-
-function Avatar({ name, size = 32 }: { name: string; size?: number }) {
+/** Profile picture. A neutral placeholder until the account has a real photo. */
+function Avatar({ size = 32 }: { size?: number }) {
   return (
-    <span
-      aria-hidden
-      style={{ width: size, height: size, fontSize: size * 0.38 }}
-      className="grid shrink-0 place-items-center rounded-full bg-step-3 font-bold text-bone ring-1 ring-bone/20"
-    >
-      {initials(name)}
-    </span>
+    // eslint-disable-next-line @next/next/no-img-element -- a tiny local SVG, nothing to optimise
+    <img
+      src="/avatar-placeholder.svg"
+      alt=""
+      width={size}
+      height={size}
+      draggable={false}
+      className="shrink-0 rounded-full bg-step-3 object-cover ring-1 ring-bone/20"
+      style={{ width: size, height: size }}
+    />
   );
 }
 
@@ -80,15 +76,15 @@ export function AccountMenu({ publisher, songs, compact = false }: { publisher: 
           haptic("select");
           setOpen((o) => !o);
         }}
-        className={`press flex items-center gap-2.5 rounded-full text-left hover:bg-bone/8 ${compact ? "p-0.5" : "py-1 pr-4 pl-1"}`}
+        className={`press flex items-center gap-2.5 rounded-full text-right hover:bg-bone/8 ${compact ? "p-0.5" : "py-1 pr-1 pl-4"}`}
       >
-        <Avatar name={publisher.contact} size={compact ? 32 : 36} />
         {!compact && (
-          <span className="flex flex-col leading-tight">
+          <span className="flex flex-col items-end leading-tight">
             <span className="text-[13px] font-semibold whitespace-nowrap text-bone">{publisher.contact}</span>
             <span className="text-[12px] whitespace-nowrap text-gray">{publisher.name}</span>
           </span>
         )}
+        <Avatar size={compact ? 32 : 36} />
       </button>
 
       {open && (
@@ -99,7 +95,7 @@ export function AccountMenu({ publisher, songs, compact = false }: { publisher: 
           className="absolute top-[calc(100%+10px)] right-0 z-50 w-[300px] rounded-doc border border-line-strong bg-step-2 p-5 text-left"
         >
           <div className="flex items-center gap-3.5">
-            <Avatar name={publisher.contact} size={44} />
+            <Avatar size={44} />
             <div className="min-w-0">
               <p className="m-0 truncate text-[15px] font-bold">{publisher.contact}</p>
               <p className="m-0 truncate text-[13px] text-gray">{publisher.role}</p>
