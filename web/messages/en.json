@@ -3,6 +3,9 @@
     "appName": "Royalty Radar",
     "titleTemplate": "%s · Royalty Radar",
     "description": "Find songwriters' blocked royalties, country by country, and get the requests to fix them.",
+    "tagline": "Find the royalties stuck abroad.",
+    "shareTitle": "Royalty Radar · Find the royalties stuck abroad",
+    "keywords": "music publishing, royalties, blocked royalties, collecting societies, songwriter royalties, ISRC, ISWC, IPI, royalty audit, GEMA, SACEM",
     "titles": {
       "import": "Import",
       "issues": "Issues",

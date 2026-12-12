@@ -21,13 +21,32 @@ import "./screens.css";
 // Archivo variable with its width axis: 62% for titles and figures, 75% for labels, 100% for the interface.
 const archivo = Archivo({ subsets: ["latin", "latin-ext"], axes: ["wdth"], variable: "--font-archivo" });
 
+/** Where the app is served (absolute links in share previews). The live demo unless RR_SITE_URL says otherwise. */
+const SITE_URL = process.env.RR_SITE_URL ?? "https://kodianu.koders.ro";
+
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
+  const name = t("appName");
+  // Share previews (Open Graph, X): the picture is app/opengraph-image.jpg and app/twitter-image.jpg.
   return {
-    title: { default: t("appName"), template: t("titleTemplate") },
+    metadataBase: new URL(SITE_URL),
+    title: { default: name, template: t("titleTemplate") },
     description: t("description"),
-    applicationName: t("appName"),
-    appleWebApp: { capable: true, title: t("appName"), statusBarStyle: "default" },
+    applicationName: name,
+    keywords: t("keywords").split(", "),
+    creator: name,
+    publisher: name,
+    category: "music",
+    robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
+    openGraph: {
+      type: "website",
+      siteName: name,
+      title: t("shareTitle"),
+      description: t("description"),
+      locale: "en_US",
+    },
+    twitter: { card: "summary_large_image", title: t("shareTitle"), description: t("description") },
+    appleWebApp: { capable: true, title: name, statusBarStyle: "default" },
     formatDetection: { telephone: false, address: false, email: false },
   };
 }
