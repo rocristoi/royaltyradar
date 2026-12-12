@@ -43,6 +43,15 @@ async function Issues({ searchParams }: { searchParams: PageProps<"/issues">["se
       {list.pending && <PendingNotice step={list.pending} />}
 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        {list.issues.length > 0 && (
+          <a
+            href={`/api/corrections${filters.territory ? `?territory=${filters.territory}` : ""}`}
+            download
+            className="order-last ml-auto rounded-lg border border-border px-3 py-1.5 text-xs text-text transition-colors hover:bg-surface-2"
+          >
+            ↓ Toate corecturile{filters.territory ? ` · ${TERRITORY_NAMES[filters.territory] ?? filters.territory}` : ""} (.zip)
+          </a>
+        )}
         <FilterGroup label="Țara" param="territory" filters={filters} options={TERRITORIES.map((t) => [t, t])} />
         <FilterGroup
           label="Gravitate"

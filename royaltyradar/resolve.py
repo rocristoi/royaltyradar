@@ -8,8 +8,14 @@ is unavailable the template writes it, so the button never fails on stage.
 
 from __future__ import annotations
 
-from collections.abc import Iterator
-from dataclasses import asdict, dataclass, field
+import csv
+import io
+import re
+import unicodedata
+import zipfile
+from collections.abc import Callable, Iterator
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, dataclass
 
 import anthropic
 
@@ -190,3 +196,34 @@ def stream_correction(issue: Issue, song: dict, registration: dict | None, lang:
             yield "\n\n[Generarea s-a întrerupt. Apasă din nou pentru a relua.]"
             return
         yield template_correction(issue, song, correction)
+
+
+def _slug(text: str) -> str:
+    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+    return re.sub(r"[^A-Za-z0-9]+", "-", text).strip("-")[:40] or "piesa"
+
+
+def corrections_zip(issues: list[Issue], context: Callable[[Issue], tuple[dict, dict | None]], lang: str = "ro") -> bytes:
+    """Every correction, one .txt per issue (ordered by €), plus index.csv. Cached letters are instant;
+    the rest are written by Claude four at a time, or by the template when Claude is unavailable."""
+
+    def one(issue: Issue) -> Correction:
+        song, registration = context(issue)
+        return draft_correction(issue, song, registration, lang)
+
+    with ThreadPoolExecutor(4) as pool:
+        corrections = list(pool.map(one, issues))
+
+    buf = io.BytesIO()
+    index = io.StringIO()
+    rows = csv.writer(index)
+    rows.writerow(["rank", "file", "song_id", "title", "territory", "society", "error_type", "blocked_eur", "source"])
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for rank, (issue, c) in enumerate(zip(issues, corrections), 1):
+            name = f"{rank:02d}_{issue.territory}_{c.recipient}_{_slug(issue.title)}_{ErrorType(issue.error_type).value}.txt"
+            text = (f"{c.subject}\n\n" if c.subject else "") + c.body + "\n"
+            z.writestr(name, text)
+            rows.writerow([rank, name, issue.song_id, issue.title, issue.territory, c.recipient,
+                           ErrorType(issue.error_type).value, f"{issue.blocked_eur:.2f}", c.source])
+        z.writestr("index.csv", "\ufeff" + index.getvalue())  # BOM: Excel opens the diacritics right
+    return buf.getvalue()

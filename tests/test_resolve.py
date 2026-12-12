@@ -87,3 +87,24 @@ def test_resolve_endpoints():
         text = "".join(r.iter_text())
     assert issue["title"] in text
     assert client.post("/api/resolve", json={**body, "territory": "XX"}).status_code == 404
+
+
+def test_corrections_zip_has_one_letter_per_issue_and_an_index():
+    import csv
+    import io
+    import zipfile
+
+    client = TestClient(app)
+    client.post("/api/dataset/reset")
+    issues = client.get("/api/issues").json()["issues"]
+    r = client.get("/api/corrections.zip")
+    assert r.status_code == 200 and r.headers["content-type"] == "application/zip"
+    z = zipfile.ZipFile(io.BytesIO(r.content))
+    letters = [n for n in z.namelist() if n.endswith(".txt")]
+    assert len(letters) == len(issues)
+    index = list(csv.DictReader(io.StringIO(z.read("index.csv").decode("utf-8-sig"))))
+    assert [row["song_id"] for row in index] == [i["song_id"] for i in issues]  # ordered by €
+    assert issues[0]["title"] in z.read(letters[0]).decode()
+    de = client.get("/api/corrections.zip", params={"territory": "DE"})
+    assert len([n for n in zipfile.ZipFile(io.BytesIO(de.content)).namelist() if n.endswith(".txt")]) == \
+        len([i for i in issues if i["territory"] == "DE"])

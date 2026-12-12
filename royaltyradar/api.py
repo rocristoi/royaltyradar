@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pandas as pd
 from fastapi import FastAPI, HTTPException, UploadFile
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel
 
 from . import __version__
@@ -25,7 +25,7 @@ from .diagnose import Issue
 from .evaluate import score
 from .loader import SchemaError, clean, load_answer_key, load_dir, read_csv, validate
 from .pipeline import Analysis, analyze
-from .resolve import SOCIETY_LANGUAGE, draft_correction, plan, stream_correction
+from .resolve import SOCIETY_LANGUAGE, corrections_zip, draft_correction, plan, stream_correction
 from .schema import FILES, SOCIETIES, TERRITORIES, ErrorType
 
 DATA_DIR = Path(os.getenv("RR_DATA_DIR", Path(__file__).resolve().parent.parent / "data"))
@@ -364,3 +364,21 @@ def resolve_stream(req: ResolveRequest) -> StreamingResponse:
     issue, info, registration = resolve_context(req)
     return StreamingResponse(stream_correction(issue, info, registration, req.lang),
                              media_type="text/plain; charset=utf-8")
+
+
+@app.get("/api/corrections.zip")
+def corrections(lang: str = "ro", territory: str | None = None) -> Response:
+    """All corrections at once, ordered by €: one letter per issue + index.csv."""
+    issues = [i for i in dataset.analysis.issues if not territory or i.territory == territory]
+    if not issues:
+        raise HTTPException(404, "No issues in the current analysis.")
+
+    def context(issue: Issue) -> tuple[dict, dict | None]:
+        req = ResolveRequest(song_id=issue.song_id, territory=issue.territory, error_type=issue.error_type)
+        _, info, registration = resolve_context(req)
+        return info, registration
+
+    data = corrections_zip(issues, context, lang)
+    name = f"royalty-radar-corecturi{'-' + territory if territory else ''}.zip"
+    return Response(data, media_type="application/zip",
+                    headers={"content-disposition": f'attachment; filename="{name}"'})
