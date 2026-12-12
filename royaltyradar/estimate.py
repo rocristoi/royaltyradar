@@ -15,5 +15,8 @@ def blocked_eur(streams: int, missing_share_pct: float, rate: float = settings.r
 
 
 def totals_by_territory(issues: list[Issue]) -> pd.DataFrame:
-    """Sum blocked € per territory, sorted descending."""
+    """Sum blocked € per territory, sorted descending.
+
+    Columns: territory, blocked_eur, issues (count). The dashboard reads these names.
+    """
     raise NotImplementedError

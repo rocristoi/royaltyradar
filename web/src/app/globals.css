@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+/* One dark theme. Status steps follow the dataviz status palette (never reused as series). */
+:root {
+  color-scheme: dark;
+  --bg: #111112;
+  --surface: #191919;
+  --surface-2: #202021;
+  --border: rgba(255, 255, 255, 0.1);
+  --grid: #303030;
+  --baseline: #474747;
+  --text: #efefef;
+  --muted: #9c9c9c;
+  --accent: #e5484d;
+  --series: #338ced;
+  --critical: #dc3c3d;
+  --serious: #f18a59;
+  --warning: #fbb315;
+  --good: #53c556;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-grid: var(--grid);
+  --color-baseline: var(--baseline);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-series: var(--series);
+  --color-critical: var(--critical);
+  --color-serious: var(--serious);
+  --color-warning: var(--warning);
+  --color-good: var(--good);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
