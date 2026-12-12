@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Screen } from "@/components/screen";
-import { Suspense } from "react";
 
 import { ChipLinks } from "@/components/controls";
-import { ApiDown, DataTable, Fallback, MethodBadge, PendingNotice, ScreenTitle } from "@/components/ui";
+import { ApiDown, DataTable, Fallback, Loading, MethodBadge, PendingNotice, ScreenTitle } from "@/components/ui";
 import { api, attempt } from "@/lib/api";
 import { formatInt, TERRITORY_NAMES } from "@/lib/labels";
 import type { MatchLink, MatchMethod } from "@/lib/types";
@@ -35,9 +34,9 @@ export default function MatchesPage({ searchParams }: PageProps<"/matches">) {
           Întâi după cod, apoi după titlu. Ce rămâne neclar decide AI-ul: versiuni radio, remixuri, titluri scrise altfel. Fiecare decizie
           vine cu motivul ei, inclusiv când refuză să lege o piesă.
         </p>
-        <Suspense fallback={<Fallback className="min-h-[40vh]" />}>
+        <Loading fallback={<Fallback className="min-h-[40vh]" />}>
           <Matches searchParams={searchParams} />
-        </Suspense>
+        </Loading>
       </div>
     </Screen>
   );

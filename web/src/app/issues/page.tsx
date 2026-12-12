@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Screen } from "@/components/screen";
-import { Suspense, ViewTransition } from "react";
+import { ViewTransition } from "react";
 
 import { ButtonLink, ChipLinks } from "@/components/controls";
 import { Flag } from "@/components/flag";
 import { ShareZip } from "@/components/share-zip";
-import { ApiDown, DataTable, Fallback, Money, PendingNotice, SeverityBadge, SeverityIcon } from "@/components/ui";
+import { ApiDown, DataTable, Fallback, Loading, Money, PendingNotice, SeverityBadge, SeverityIcon } from "@/components/ui";
 import { api, attempt } from "@/lib/api";
 import { fixHref } from "@/lib/links";
 import { ERROR_TYPES, formatPct, formatEur, formatInt, formatRate, percent, plural, SEVERITY, TERRITORY_NAMES } from "@/lib/labels";
@@ -23,9 +23,9 @@ const issueKey = (i: Issue) => `${i.song_id}-${i.territory}-${i.error_type}`;
 export default function IssuesPage({ searchParams }: PageProps<"/issues">) {
   return (
     <Screen>
-      <Suspense fallback={<Fallback />}>
+      <Loading fallback={<Fallback />}>
         <Issues searchParams={searchParams} />
-      </Suspense>
+      </Loading>
     </Screen>
   );
 }

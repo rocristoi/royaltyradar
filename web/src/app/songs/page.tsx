@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 
-import { ApiDown, DataTable, Fallback, Money, ScreenTitle } from "@/components/ui";
+import { ApiDown, DataTable, Fallback, Loading, Money, ScreenTitle } from "@/components/ui";
 import { api, attempt } from "@/lib/api";
 import { formatInt } from "@/lib/labels";
 
@@ -13,9 +12,9 @@ export default function SongsPage() {
   return (
     <div className="pt-2 md:pt-10">
       <ScreenTitle>Piese</ScreenTitle>
-      <Suspense fallback={<Fallback className="min-h-[40vh]" />}>
+      <Loading fallback={<Fallback className="min-h-[40vh]" />}>
         <Songs />
-      </Suspense>
+      </Loading>
     </div>
   );
 }

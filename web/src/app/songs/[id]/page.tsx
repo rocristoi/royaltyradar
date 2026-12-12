@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Screen } from "@/components/screen";
-import { Suspense, ViewTransition } from "react";
+import { ViewTransition } from "react";
 
 import { ChipLinks } from "@/components/controls";
 import { Flag } from "@/components/flag";
 import { ResolvePanel } from "@/components/resolve-panel";
-import { ApiDown, DataTable, Fallback, Meta, Money, PendingNotice, SeverityBadge, SeverityIcon } from "@/components/ui";
+import { ApiDown, DataTable, Fallback, Loading, Meta, Money, PendingNotice, SeverityBadge, SeverityIcon } from "@/components/ui";
 import { api, attempt } from "@/lib/api";
 import { ERROR_TYPES, formatPct, formatInt, plural, SEVERITY, TERRITORY_NAMES } from "@/lib/labels";
 import { fixHref } from "@/lib/links";
@@ -20,9 +20,9 @@ export async function generateMetadata({ params }: PageProps<"/songs/[id]">): Pr
 export default function SongPage({ params, searchParams }: PageProps<"/songs/[id]">) {
   return (
     <Screen>
-      <Suspense fallback={<Fallback />}>
+      <Loading fallback={<Fallback />}>
         <Song params={params} searchParams={searchParams} />
-      </Suspense>
+      </Loading>
     </Screen>
   );
 }

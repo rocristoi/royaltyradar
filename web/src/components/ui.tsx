@@ -1,6 +1,6 @@
 import { Grid } from "ldrs/react";
 import "ldrs/react/Grid.css";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import { formatEur, MATCH_METHODS, PENDING_STEPS, SEVERITY } from "@/lib/labels";
 import type { MatchMethod, Severity } from "@/lib/types";
@@ -24,6 +24,18 @@ export function Fallback({ className = "min-h-[50vh]", label }: { className?: st
     <div className={`grid place-items-center ${className}`}>
       <Loader size="lg" label={label} />
     </div>
+  );
+}
+
+/**
+ * Suspense with manners: the loader waits ~300 ms before it fades in (fast loads never flash it),
+ * and the content fades up when it arrives instead of popping in.
+ */
+export function Loading({ fallback, children }: { fallback: ReactNode; children: ReactNode }) {
+  return (
+    <Suspense fallback={<div className="loading-delayed">{fallback}</div>}>
+      <div className="reveal">{children}</div>
+    </Suspense>
   );
 }
 

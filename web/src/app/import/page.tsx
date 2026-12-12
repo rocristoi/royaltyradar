@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 
 import { IosInstallHint } from "@/components/ios-install-hint";
 import { Screen } from "@/components/screen";
-import { Fallback, Notice } from "@/components/ui";
+import { Fallback, Loading, Notice } from "@/components/ui";
 import { UploadForm } from "@/components/upload-form";
 import { api, attempt } from "@/lib/api";
 
@@ -24,9 +23,9 @@ export default function ImportPage() {
         </p>
       </section>
 
-      <Suspense fallback={<Fallback className="min-h-[240px]" />}>
+      <Loading fallback={<Fallback className="min-h-[240px]" />}>
         <Form />
-      </Suspense>
+      </Loading>
     </Screen>
   );
 }

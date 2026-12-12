@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { Screen } from "@/components/screen";
-import { Suspense } from "react";
 
 import { ButtonLink } from "@/components/controls";
 import { MapCounter } from "@/components/globe/counter";
-import { ApiDown, Fallback, Money, PendingNotice } from "@/components/ui";
+import { ApiDown, Fallback, Loading, Money, PendingNotice } from "@/components/ui";
 import { api, attempt } from "@/lib/api";
 import { formatInt, formatRate, percent, plural, TERRITORY_NAMES } from "@/lib/labels";
 
@@ -12,9 +11,9 @@ import { formatInt, formatRate, percent, plural, TERRITORY_NAMES } from "@/lib/l
 export default function MapPage() {
   return (
     <Screen>
-      <Suspense fallback={<MapFrame />}>
+      <Loading fallback={<MapFrame />}>
         <Overview />
-      </Suspense>
+      </Loading>
     </Screen>
   );
 }
