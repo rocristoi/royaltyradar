@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { Suspense } from "react";
 
 import { ImportScreen } from "@/components/import-screen";
 import { IosInstallHint } from "@/components/ios-install-hint";
 import { Notice } from "@/components/ui";
 import { api, attempt } from "@/lib/api";
 import { TERRITORIES } from "@/lib/types";
+
+// The page waits for its data before it slides in (the loading boundary is in the layout): the slide never
+// shows a loader. Allowed to block, on purpose (lib/navigation.tsx).
+export const instant = false;
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("meta.titles"))("import") };
@@ -18,9 +21,7 @@ const SOCIETIES = { RO: "UCMR-ADA", DE: "GEMA", TR: "MESAM", FR: "SACEM" } as Re
 export default function ImportPage() {
   return (
     <main className="rr-main pg-import">
-      <Suspense fallback={<ImportScreen countries={[...TERRITORIES]} societies={foreign([...TERRITORIES], SOCIETIES)} current={null} />}>
-        <ImportLoaded />
-      </Suspense>
+      <ImportLoaded />
     </main>
   );
 }

@@ -13,6 +13,9 @@ const nextConfig: NextConfig = {
     serverActions: { bodySizeLimit: "20mb" },
     // Offline: navigations, prefetches and Server Actions wait and retry instead of failing (useOffline).
     useOffline: true,
+    // Pages seen in the last 5 minutes come back with the data they had: no refetch while they slide in.
+    // Uploading a dataset or loading the demo clears this cache (app/actions.ts).
+    staleTimes: { dynamic: 300 },
   },
   async redirects() {
     // Import moved to "/" and the map to "/map" with the white redesign (new-design/).

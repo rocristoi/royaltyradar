@@ -2,7 +2,7 @@
 // Bara de navigare din sticlă, fixă sus, peste pagină. E în layout.tsx, nu în fiecare pagină: dacă se remontează, animația nu se vede.
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Suspense, type ReactNode } from "react";
+import { Suspense, useMemo, type ReactNode } from "react";
 
 import { NavLink } from "@/lib/navigation";
 
@@ -24,7 +24,7 @@ const sectionOf = (path: string) => {
 
 function NavView({ path, account }: { path: string; account: ReactNode }) {
   const t = useTranslations("nav");
-  const items: NavItem[] = KEYS.map((k) => ({ key: k.key, href: k.href, label: t(`tabs.${k.key}`) }));
+  const items: NavItem[] = useMemo(() => KEYS.map((k) => ({ key: k.key, href: k.href, label: t(`tabs.${k.key}`) })), [t]);
   return (
     // The bar's place at the top of the page; the bar itself is fixed and stays on top while scrolling.
     <div className="h-[92px]">
@@ -44,7 +44,7 @@ function NavView({ path, account }: { path: string; account: ReactNode }) {
               <path d="M100 100A20 20 0 1 1 140 100A20 20 0 1 1 100 100Z" />
             </svg>
           </NavLink>
-          <JellyNav items={items} active={sectionOf(path)} label={t("sections")} />
+          <JellyNav items={items} active={sectionOf(path)} label={t("sections")} sectionOf={sectionOf} />
           {account}
         </header>
       </div>

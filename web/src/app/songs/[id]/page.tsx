@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { Suspense } from "react";
 
 import { SongScreen } from "@/components/song-screen";
-import { ApiDown, Fallback, PendingNotice } from "@/components/ui";
+import { ApiDown, PendingNotice } from "@/components/ui";
 import { api, attempt } from "@/lib/api";
 import { rankIssues } from "@/lib/issues";
 import { fixKey } from "@/lib/links";
+
+// The page waits for its data before it slides in (the loading boundary is in the layout): the slide never
+// shows a loader. Allowed to block, on purpose (lib/navigation.tsx).
+export const instant = false;
 
 export async function generateMetadata({ params }: PageProps<"/songs/[id]">): Promise<Metadata> {
   return { title: decodeURIComponent((await params).id) };
@@ -16,9 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/songs/[id]">): Pr
 export default function SongPage({ params, searchParams }: PageProps<"/songs/[id]">) {
   return (
     <main className="rr-main rr-main--detail pg-song">
-      <Suspense fallback={<Fallback className="min-h-[70vh]" />}>
-        <SongLoaded params={params} searchParams={searchParams} />
-      </Suspense>
+      <SongLoaded params={params} searchParams={searchParams} />
     </main>
   );
 }

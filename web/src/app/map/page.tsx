@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { Suspense } from "react";
 
 import { MapScreen } from "@/components/map-screen";
-import { ApiDown, Fallback, PendingNotice } from "@/components/ui";
+import { ApiDown, PendingNotice } from "@/components/ui";
 import { api, attempt } from "@/lib/api";
 import { rankIssues } from "@/lib/issues";
+
+// The page waits for its data before it slides in (the loading boundary is in the layout): the slide never
+// shows a loader. Allowed to block, on purpose (lib/navigation.tsx).
+export const instant = false;
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("meta.titles"))("map") };
@@ -15,9 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function MapPage() {
   return (
     <main className="rr-main pg-map">
-      <Suspense fallback={<Fallback className="min-h-[70vh]" />}>
-        <MapLoaded />
-      </Suspense>
+      <MapLoaded />
     </main>
   );
 }

@@ -26,12 +26,22 @@ function Chip({ mv, ...rest }: { mv: ChipValues } & Omit<ComponentProps<typeof M
   return <MotionLink style={{ transform }} {...rest} />;
 }
 
-export function JellyNav({ items, active, label }: { items: NavItem[]; active?: string; label: string }) {
+export function JellyNav({
+  items,
+  active,
+  label,
+  sectionOf,
+}: {
+  items: NavItem[];
+  active?: string;
+  label: string;
+  /** Which item a path belongs to (a song belongs to Issues). */
+  sectionOf: (path: string) => string | undefined;
+}) {
   const go = useGo();
   const routeAt = items.findIndex((it) => it.key === active);
-  // Chip-ul se mută la click, fără să aștepte încărcarea paginii noi.
-  const [pending, setPending] = useState<{ at: number; from: number } | null>(null);
-  const at = pending && pending.from === routeAt ? pending.at : routeAt;
+  // The dark chip: the route's, or, from the moment a page starts sliding in, the one it is going to.
+  const [at, setAt] = useState(routeAt);
 
   const reduce = useReducedMotion();
   const root = useRef<HTMLElement>(null);
@@ -47,6 +57,7 @@ export function JellyNav({ items, active, label }: { items: NavItem[]; active?: 
 
   const apply = (sel: number, instant: boolean) => {
     applied.current = sel;
+    setAt(sel);
     const push = ((widths.current[sel] ?? 0) * SWELL) / 2 + BARGE;
     mvs.forEach((mv, i) => {
       const far = sel < 0 ? 0 : Math.abs(i - sel);
@@ -84,13 +95,34 @@ export function JellyNav({ items, active, label }: { items: NavItem[]; active?: 
     return () => ro.disconnect();
   }, []);
 
-  // Schimbare din afara barei („Analyze”, înapoi în browser): direct starea finală.
+  // Every page change (a chip, a link in a page): the chip moves when the new page starts to slide in. Until
+  // then the screen is frozen (the browser waits for the new page), and a spring started on click would jump.
+  const flying = useRef(false);
+  const keyboard = useRef(false);
   useEffect(() => {
-    if (applied.current !== at) apply(at, true);
+    const navigate = () => {
+      flying.current = true;
+    };
+    const slide = (e: Event) => {
+      flying.current = false;
+      const key = sectionOf((e as CustomEvent<{ href: string }>).detail.href);
+      const sel = items.findIndex((it) => it.key === key);
+      if (applied.current !== sel) apply(sel, keyboard.current);
+      keyboard.current = false;
+    };
+    window.addEventListener("rr:navigate", navigate);
+    window.addEventListener("rr:slide", slide);
+    return () => {
+      window.removeEventListener("rr:navigate", navigate);
+      window.removeEventListener("rr:slide", slide);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [at]);
-  // The route arrived: the chip it moved to on click is now the route's own.
-  useEffect(() => setPending(null), [routeAt]); // eslint-disable-line react-hooks/set-state-in-effect
+  }, [items, sectionOf]);
+  // A change that did not come through a slide (browser back, a reload of the route): straight to the end state.
+  useEffect(() => {
+    if (!flying.current && applied.current !== routeAt) apply(routeAt, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [routeAt]);
 
   return (
     <nav ref={root} aria-label={label} className="jelly-nav">
@@ -110,8 +142,7 @@ export function JellyNav({ items, active, label }: { items: NavItem[]; active?: 
             e.preventDefault();
             if (i === at && i === routeAt) return;
             haptic("select");
-            apply(i, e.detail === 0); // de la tastatură: fără animație, ca în original
-            setPending({ at: i, from: routeAt });
+            keyboard.current = e.detail === 0; // de la tastatură: fără animație, ca în original
             go(it.href);
           }}
         >

@@ -7,6 +7,7 @@ import { Suspense } from "react";
 
 import { Account } from "@/components/chrome/account-data";
 import { AppBadge, OfflineBar, ServiceWorker } from "@/components/native-layer";
+import { Fallback } from "@/components/ui";
 import { Nav } from "@/components/nav/Nav";
 import { PullToRefresh } from "@/components/pull-to-refresh";
 import { Toast } from "@/components/toast/Toast";
@@ -47,7 +48,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {/* One clipped page box: the globe of each page can run up under the nav, never sideways. */}
           <div className="rr-page">
             <Nav account={<Account />} />
-            {children}
+            {/* The one loading boundary for the pages. It is already on screen when a page changes, so the
+                router keeps the old page until the new one has its data: the slide never shows a loader, and
+                React never holds back a reveal (no fallback to replace). Only a cold load shows the loader. */}
+            <Suspense fallback={<PageFallback />}>{children}</Suspense>
           </div>
           <Toast />
           <RouteWatcher />
@@ -60,6 +64,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </NextIntlClientProvider>
       </body>
     </html>
+  );
+}
+
+function PageFallback() {
+  return (
+    <main className="rr-main">
+      <Fallback className="min-h-[70vh]" />
+    </main>
   );
 }
 

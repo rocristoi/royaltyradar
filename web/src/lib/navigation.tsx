@@ -48,7 +48,13 @@ export function useScreenReady() {
 let side: "a" | "b" = "a";
 export const songSide = () => side;
 
-type ViewTransitionDocument = Document & { startViewTransition?: (cb: () => Promise<void>) => { finished: Promise<void> } };
+/** Where the globe of the page that leaves stood (Globe.tsx writes it at "rr:navigate"; the next globe starts there). */
+export const HANDOFF = "rr-globe-handoff";
+
+/** The latest page transition, so an older one that ends late does not clear the classes of the newer one. */
+let running = 0;
+
+type ViewTransitionDocument = Document & { startViewTransition?: (cb: () => Promise<void>) => { ready: Promise<void>; finished: Promise<void> } };
 
 export function useGo() {
   const router = useRouter();
@@ -58,12 +64,16 @@ export function useGo() {
       const from = pageOf(location.pathname);
       const to = pageOf(target.pathname);
       const change = () => (replace ? router.replace(href) : router.push(href));
-      window.dispatchEvent(new CustomEvent("rr:navigate", { detail: { from, to } }));
+      window.dispatchEvent(new CustomEvent("rr:navigate", { detail: { from, to, href: target.pathname } }));
+      // The slide starts: the screen moves again (it is frozen while the new page renders). The nav starts its
+      // chip here, so the chip and the pages move together.
+      const slide = () => window.dispatchEvent(new CustomEvent("rr:slide", { detail: { href: target.pathname } }));
 
       const doc = document as ViewTransitionDocument;
       const same = target.pathname === location.pathname && target.search === location.search;
       if (!doc.startViewTransition || same || matchMedia("(prefers-reduced-motion: reduce)").matches) {
         change();
+        slide();
         return;
       }
       const root = document.documentElement;
@@ -78,23 +88,27 @@ export function useGo() {
       const t = doc.startViewTransition(
         () =>
           new Promise<void>((resolve) => {
-            const timer = window.setTimeout(() => {
-              settle = null;
-              expecting = null;
-              resolve();
-            }, 2500);
             // No requestAnimationFrame here: the browser pauses frames while it waits for this update.
-            settle = () => {
+            const done = () => {
               window.clearTimeout(timer);
-              settle = null;
-              expecting = null;
+              if (settle === done) {
+                settle = null;
+                expecting = null;
+              }
               resolve();
             };
+            const timer = window.setTimeout(done, 2500);
+            settle = done;
             change();
           }),
       );
+      const mine = ++running;
+      t.ready.then(slide, slide);
       t.finished.finally(() => {
-        root.classList.remove("rr-swap-a", "rr-swap-b");
+        // A click during the slide starts the next one, which ends this one: its classes stay for the new one.
+        if (mine !== running) return;
+        sessionStorage.removeItem(HANDOFF);
+        root.classList.remove("rr-back", "rr-swap-a", "rr-swap-b");
         delete root.dataset.rrTo;
       });
     },

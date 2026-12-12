@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { GlobeEngine, MARKS, TIMELINE, VIEWS, type DenseGlobe, type GlobeAsk, type GlobeFill, type GlobeMode, type GlobePose, type GlobeView, type Mood, type Share } from "./globe-engine";
 import "./globe.css";
+
+import { HANDOFF } from "@/lib/navigation";
 
 const cache = new Map<string, Promise<unknown>>();
 const load = <T,>(url: string): Promise<T> => {
@@ -17,8 +19,12 @@ const loadData = (mode: GlobeMode) =>
     mode === "spin" ? load<number[]>("/globe-data.json") : undefined,
   ]);
 
+/** The data once loaded, per mode: a globe that comes back (a page shown again) starts in the same frame. */
+type GlobeData = Awaited<ReturnType<typeof loadData>>;
+const loaded = new Map<GlobeMode, GlobeData>();
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
 // Un singur glob în toată aplicația. Pagina care pleacă notează cum stă globul, cealaltă îl continuă de acolo.
-const HANDOFF = "rr-globe-handoff";
 type Handoff = GlobePose & { share: Share; mood?: Mood; t: number };
 /** Pe astea nu se prinde globul. */
 const NOT_GLOBE = "a,button,input,select,label,p,table,.glass-card,.upa,.glass-nav";
@@ -76,7 +82,10 @@ export function Globe({ mode, at, fitLeft, fitRight, spinX, spinR, view = "impor
     if (live.current.still) redraw.current();
   }, [country, hint, scan, done?.join()]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
+  // A layout effect, and no wait for data already loaded: the globe draws its first frame (where the page
+  // before left it) before the browser takes its picture of the new page. A page that Next kept hidden still
+  // holds its old picture in the canvas, which would flash for a frame otherwise.
+  useIsoLayoutEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
     let engine: GlobeEngine | null = null;
@@ -125,7 +134,7 @@ export function Globe({ mode, at, fitLeft, fitRight, spinX, spinR, view = "impor
       window.addEventListener("pointercancel", up);
     }
 
-    loadData(mode).then(([data, fill, marked]) => {
+    const start = ([data, fill, marked]: GlobeData) => {
       if (!alive) return;
       engine = new GlobeEngine(data, canvas, { mode, fitLeft, fitRight, spinX, spinR, view, labels }, fill, marked);
       live.current = engine;
@@ -148,8 +157,9 @@ export function Globe({ mode, at, fitLeft, fitRight, spinX, spinR, view = "impor
       }
       let hand: Handoff | null = null;
       if (mode === "spin") {
+        // Kept until the slide ends (lib/navigation.tsx): a globe that starts again during the slide (React
+        // can run this effect twice when a hidden page comes back) still sets off from the same place.
         hand = JSON.parse(sessionStorage.getItem(HANDOFF) ?? "null");
-        sessionStorage.removeItem(HANDOFF);
         if (hand && Date.now() - hand.t > 4000) hand = null;
         if (hand) { engine.from = hand; engine.cross = 0; engine.share = hand.share; if (hand.mood) { engine.mood = hand.mood; engine.moodSet = true; } }
       }
@@ -181,7 +191,14 @@ export function Globe({ mode, at, fitLeft, fitRight, spinX, spinR, view = "impor
         place();
       };
       raf = requestAnimationFrame(loop);
-    });
+    };
+    const have = loaded.get(mode);
+    if (have) start(have);
+    else
+      void loadData(mode).then((d) => {
+        loaded.set(mode, d);
+        start(d);
+      });
 
     return () => {
       alive = false;

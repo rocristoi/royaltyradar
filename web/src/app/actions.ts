@@ -1,6 +1,6 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 
 import { ApiError, request } from "@/lib/api";
 import type { ErrorType, ResolvePreview, UploadResult } from "@/lib/types";
@@ -27,14 +27,20 @@ export async function previewResolve(song_id: string, territory: string, error_t
   );
 }
 
+/** New data: every page the browser keeps (Activity, client cache) must read it again. */
+function changed() {
+  revalidatePath("/", "layout");
+  refresh();
+}
+
 export async function uploadDataset(_prev: ActionResult<UploadResult> | null, form: FormData) {
   const result = await run(() => request<UploadResult>("/api/dataset", { method: "POST", body: form }));
-  if (result.ok) refresh();
+  if (result.ok) changed();
   return result;
 }
 
 export async function resetDataset() {
   const result = await run(() => request<UploadResult>("/api/dataset/reset", { method: "POST" }));
-  if (result.ok) refresh();
+  if (result.ok) changed();
   return result;
 }
