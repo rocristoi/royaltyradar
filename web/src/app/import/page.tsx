@@ -44,9 +44,12 @@ async function Current() {
           <Row label="dsp_usage.csv" value={`${formatInt(dataset.counts.dsp_usage)} rânduri`} />
         </dl>
       </Card>
-      <Card title="Ipoteze (din .env)">
+      <Card title="Ipoteze (din .env, afișate pe scenă)">
         <dl className="space-y-2 text-sm">
-          <Row label="Tarif mediu / ascultare" value={formatRate(settings.rate_eur_per_stream)} />
+          {Object.entries(settings.rates).map(([t, rate]) => (
+            <Row key={t} label={`Tarif / ascultare · ${t}`} value={formatRate(rate)} />
+          ))}
+          <Row label="În risc fără ISWC / cu alt titlu" value={`${settings.risk_missing_iswc}% / ${settings.risk_title}%`} />
           <Row label="Prag potrivire titlu" value={`≥ ${settings.fuzzy_high}`} />
           <Row label="Zonă decisă de AI" value={`${settings.fuzzy_low}–${settings.fuzzy_high}`} />
           <Row label="Model" value={<Code>{settings.model}</Code>} />

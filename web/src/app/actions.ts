@@ -34,7 +34,7 @@ export async function uploadDataset(_prev: ActionResult<UploadResult> | null, fo
 }
 
 export async function resetDataset() {
-  const result = await run(() => request<{ source: string }>("/api/dataset/reset", { method: "POST" }));
+  const result = await run(() => request<UploadResult>("/api/dataset/reset", { method: "POST" }));
   if (result.ok) refresh();
   return result;
 }

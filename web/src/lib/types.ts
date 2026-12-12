@@ -154,11 +154,14 @@ export interface MatchList {
 }
 
 export interface UploadResult {
+  source: string;
   counts: Record<string, number>;
   warnings: string[];
   match_stats: MatchStats | null;
+  unmatched_streams: number;
   issue_count: number;
   total_eur: number;
+  headline: string;
 }
 
 export interface MapShape {

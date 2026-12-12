@@ -287,20 +287,28 @@ def upload_dataset(catalog: UploadFile, registrations: UploadFile, dsp_usage: Up
     except (SchemaError, pd.errors.ParserError, UnicodeDecodeError) as e:
         raise HTTPException(422, str(e)) from e
     dataset.replace(frames, "upload")
+    return dataset_summary()
+
+
+def dataset_summary() -> dict:
+    """What the import page animates: rows in, links per tier, issues, €."""
     analysis = dataset.analysis
     return {
-        "counts": {name: len(df) for name, df in frames.items()},
+        "source": dataset.source,
+        "counts": {name: len(df) for name, df in dataset.frames.items()},
         "warnings": dataset.warnings,
         "match_stats": analysis.matches.stats if analysis.matches is not None else None,
+        "unmatched_streams": analysis.matches.unmatched_streams if analysis.matches is not None else 0,
         "issue_count": len(analysis.issues),
         "total_eur": analysis.total_eur,
+        "headline": analysis.headline,
     }
 
 
 @app.post("/api/dataset/reset")
 def reset_dataset() -> dict:
     dataset.reset()
-    return {"source": dataset.source}
+    return dataset_summary()
 
 
 class ResolveRequest(BaseModel):

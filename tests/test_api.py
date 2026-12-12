@@ -58,10 +58,10 @@ def test_upload_and_song_detail():
 
 
 def test_analysis_is_memoized(monkeypatch):
-    client.post("/api/dataset/reset")
     calls = []
     real = api.analyze
     monkeypatch.setattr(api, "analyze", lambda frames: calls.append(1) or real(frames))
+    client.post("/api/dataset/reset")  # analyses once, for the summary it returns
     for _ in range(3):
         client.get("/api/overview")
         client.get("/api/issues")
