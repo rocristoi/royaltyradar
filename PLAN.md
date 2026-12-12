@@ -33,7 +33,10 @@ Open:
 - **Commit 21, zip export** of all corrections (cut first if late; copy / .txt / print per letter already exist).
 - **Commit 22, tuning** against the Data teammate's own dataset when it lands (thresholds, prompts), then
   re-run `scripts/warm_cache.py`.
-- **Deployment** (Render/Fly + Vercel) and the backup video (Step 11).
+- Backup video (Step 11).
+
+Deployment (done): Coolify v4 on 132.243.242.78 serves https://kodianu.koders.ro from `docker-compose.yml`;
+the panel is https://kodianu-serv.koders.ro; every push to `main` redeploys through a GitHub webhook.
 
 ## Ground rules
 

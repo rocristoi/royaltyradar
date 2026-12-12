@@ -45,6 +45,15 @@ sau prompturile: `python scripts/warm_cache.py`.
 
 Datele demo: `python scripts/generate_data.py` (determinist, seed 42; 80 de piese, 40 de greșeli plantate).
 
+## Producție
+
+- Aplicația: **https://kodianu.koders.ro** · Coolify: **https://kodianu-serv.koders.ro**
+- Coolify (v4) pe serverul `132.243.242.78` construiește `docker-compose.yml`: `web` (Next.js, public, portul 3000)
+  și `api` (FastAPI, doar în rețeaua internă, `http://api:8000`).
+- Fiecare push pe `main` declanșează automat o nouă implementare (webhook GitHub → Coolify).
+- Variabilele (`ANTHROPIC_API_KEY`, `RR_OFFLINE`, `RR_MODEL`, `RR_LLM_MATCHING`) se schimbă în Coolify,
+  la aplicația `royaltyradar`, secțiunea Environment Variables. Pentru demo fără rețea: `RR_OFFLINE=1`.
+
 ## Structura
 
 | Pas | Fișier |
