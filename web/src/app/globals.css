@@ -237,6 +237,53 @@ nav {
   }
 }
 
+/* ---------- account card: grows from the avatar, rows follow ---------- */
+
+@keyframes acct-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.94);
+  }
+}
+@keyframes acct-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+}
+@keyframes acct-row {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+.acct-card {
+  transform-origin: calc(100% - 22px) -10px;
+  animation: acct-in 240ms var(--rr-ease) both;
+}
+.acct-card[data-state="closing"] {
+  animation: acct-out 140ms ease-in both;
+}
+.acct-card .acct-row {
+  animation: acct-row 300ms var(--rr-ease) both;
+  animation-delay: calc(70ms + var(--i, 0) * 45ms);
+}
+.acct-card[data-state="closing"] .acct-row {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Still a (short) animation, so the card's animationend fires and it unmounts. */
+  .acct-card {
+    animation: rr-fade-in 120ms linear both;
+  }
+  .acct-card[data-state="closing"] {
+    animation: acct-out 1ms linear both;
+  }
+  .acct-card .acct-row {
+    animation: none;
+  }
+}
+
 /* ---------- view transitions (React <ViewTransition>) ---------- */
 
 /*
