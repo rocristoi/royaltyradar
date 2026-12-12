@@ -6,9 +6,10 @@ import { useState } from "react";
 import { Globe, useMoneyCounter } from "@/components/globe/Globe";
 import { territoryName } from "@/lib/i18n";
 import { blocked, claimable, doneShare, isGlobeCountry, sum, type GlobeCountry, type IssueRow } from "@/lib/issues";
-import { formatDate, formatEur, formatRate, percent } from "@/lib/labels";
+import { formatEur, formatRate, percent } from "@/lib/labels";
 import { NavLink, useScreenReady } from "@/lib/navigation";
 import { useReady } from "@/lib/progress";
+import { useToday } from "@/lib/today";
 
 export function MapScreen({
   rows,
@@ -29,6 +30,7 @@ export function MapScreen({
   const t = useTranslations("map");
   const tn = useTranslations("territories");
   const ready = useReady();
+  const today = useToday();
   const [hint, setHint] = useState<GlobeCountry | null>(null);
 
   const open = blocked(rows, ready);
@@ -80,7 +82,7 @@ export function MapScreen({
               </>
             )}
             <span>{t("scanComplete")}</span>
-            <b>{formatDate(new Date())}</b>
+            <b>{today}</b>
           </div>
           <h1 className="font-display hero-title m-0">
             <span className={`num relative z-[1] mr-[0.035em] ${left > 0 || clean ? "text-money" : "text-ink"}`}>{formatEur(counter)}</span>

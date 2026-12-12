@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { Account } from "@/components/chrome/account-data";
@@ -64,6 +65,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
 /** The installed app's icon shows how many problems were found, like a mail count. */
 async function Badge() {
+  await connection(); // live data: read at request time, never while the shell is prerendered
   const [overview] = await attempt(api.overview());
   return overview && !overview.pending ? <AppBadge count={overview.issue_count} /> : null;
 }
