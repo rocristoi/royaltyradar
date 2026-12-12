@@ -33,3 +33,70 @@ def test_writer_names_ignore_order_and_diacritics():
     assert normalize_name("Pop Ana") == normalize_name("ana pop")
     assert normalize_name("Ștefan Popescu") == normalize_name("Stefan Popescu")
     assert normalize_name("Ștefan Popscu") != normalize_name("Stefan Popescu")
+
+
+# ---------- tiers ----------
+
+from pathlib import Path  # noqa: E402
+
+import pandas as pd  # noqa: E402
+
+from royaltyradar.loader import clean, load_dir  # noqa: E402
+from royaltyradar.matching import group_registrations, group_usage, match_all, match_by_codes, song_index  # noqa: E402
+
+DATA = Path(__file__).resolve().parent.parent / "data"
+
+CATALOG = pd.DataFrame(
+    {
+        "song_id": ["S1", "S1", "S2"],
+        "title": ["Piesa X", "Piesa X", "Dor de tine"],
+        "artists": ["Ana", "Ana", "Ion"],
+        "isrc": ["RO-AAA-26-00001", "RO-AAA-26-00001", "RO-AAA-26-00002"],
+        "iswc": ["T-111.111.111-1", "T-111.111.111-1", "T-222.222.222-2"],
+        "writer_name": ["Ana Pop", "Ion Ionescu", "Ion Ionescu"],
+        "writer_ipi": ["111", "222", "222"],
+        "share_pct": ["60", "40", "100"],
+    }
+)
+
+
+def frames(registrations: list[dict], usage: list[dict]) -> dict[str, pd.DataFrame]:
+    regs = pd.DataFrame(registrations, columns=["territory", "society", "title", "iswc", "writer_name",
+                                                "writer_ipi", "share_pct"])
+    use = pd.DataFrame(usage, columns=["territory", "dsp", "reported_title", "isrc", "streams", "period"])
+    return clean({"catalog": CATALOG, "registrations": regs.fillna(""), "dsp_usage": use.fillna("")})
+
+
+def test_registrations_group_into_works_and_usage_sums_streams():
+    f = frames(
+        [{"territory": "DE", "society": "GEMA", "title": "Piesa X", "iswc": "T-111.111.111-1",
+          "writer_name": "Ana Pop", "writer_ipi": "111", "share_pct": "60"},
+         {"territory": "DE", "society": "GEMA", "title": "Piesa X", "iswc": "T1111111111",
+          "writer_name": "Ion Ionescu", "writer_ipi": "222", "share_pct": "40"}],
+        [{"territory": "DE", "dsp": "Spotify", "reported_title": "Piesa X", "isrc": "RO-AAA-26-00001",
+          "streams": "1000", "period": "Q3"},
+         {"territory": "DE", "dsp": "Deezer", "reported_title": "Piesa X", "isrc": "ROAAA2600001",
+          "streams": "500", "period": "Q3"}],
+    )
+    works = group_registrations(f["registrations"])
+    assert len(works) == 1 and len(works.iloc[0]["writers"]) == 2  # two ISWC spellings, one work
+    lines = group_usage(f["dsp_usage"])
+    assert len(lines) == 1 and lines.iloc[0]["streams"] == 1500
+    assert lines.iloc[0]["dsps"] == ["Deezer", "Spotify"]
+
+
+def test_tier1_codes():
+    f = frames([], [{"territory": "DE", "dsp": "Spotify", "reported_title": "PIESA X (Radio Edit)",
+                     "isrc": "roaaa2600001", "streams": "10", "period": "Q3"},
+                    {"territory": "DE", "dsp": "Spotify", "reported_title": "Piesa X", "isrc": "",
+                     "streams": "10", "period": "Q3"}])
+    songs = song_index(f["catalog"])
+    matched, rest = match_by_codes(songs, group_usage(f["dsp_usage"]), "isrc")
+    assert matched["song_id"].tolist() == ["S1"] and matched.iloc[0]["match_method"] == "isrc"
+    assert len(rest) == 1
+
+
+def test_demo_data_codes_link_most_lines():
+    m = match_all(load_dir(DATA))
+    assert m.stats["usage"]["isrc"] > 0.8 * len(m.usage)
+    assert m.stats["registrations"]["iswc"] > 0.8 * len(m.registrations)

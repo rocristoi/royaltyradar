@@ -1,29 +1,161 @@
 """Step 2 · Matching, in three tiers:
-1. exact codes (ISRC / ISWC)
-2. similar titles (rapidfuzz)
-3. the LLM decides the unclear cases
+1. exact codes (ISRC for usage, ISWC for registrations)
+2. similar titles (rapidfuzz on normalised titles; writer IPIs as extra evidence)
+3. Claude decides the unclear cases (one batched call, cached)
 
 Done when: "Piesa X (Radio Edit)" is linked to "Piesa X".
+
+Every usage line and every registered work ends up with: song_id (or None),
+match_method (isrc | iswc | title | llm | none), match_score (0-100), match_reason.
 """
+
+from __future__ import annotations
+
+from dataclasses import dataclass
 
 import pandas as pd
 
+from .loader import clean
+from .normalize import normalize_title, version_tag
 
-def normalize_title(title: str) -> str:
-    """Lowercase, strip diacritics, drop '(Radio Edit)', 'feat. ...' and similar noise."""
-    raise NotImplementedError
-
-
-def match_by_codes(catalog: pd.DataFrame, other: pd.DataFrame) -> pd.DataFrame:
-    """Tier 1: join on ISRC (usage) or ISWC (registrations)."""
-    raise NotImplementedError
+METHODS = ["isrc", "iswc", "title", "llm", "none"]
+MATCH_COLUMNS = ["song_id", "match_method", "match_score", "match_reason", "candidates"]
 
 
-def match_by_title(catalog: pd.DataFrame, unmatched: pd.DataFrame) -> pd.DataFrame:
-    """Tier 2: rapidfuzz on normalized titles, thresholds from settings.fuzzy_high/low."""
-    raise NotImplementedError
+# ---------- the three tables being matched ----------
 
 
-def match_with_llm(candidates: pd.DataFrame) -> pd.DataFrame:
-    """Tier 3: ask the LLM (llm.py) to decide pairs scored between fuzzy_low and fuzzy_high."""
-    raise NotImplementedError
+def _writers(rows: pd.DataFrame) -> list[dict]:
+    return rows[["writer_name", "writer_ipi", "ipi_n", "share"]].to_dict("records")
+
+
+def song_index(catalog: pd.DataFrame) -> pd.DataFrame:
+    """One row per catalog song: the truth every other row is matched against."""
+    rows = []
+    for song_id, g in catalog.groupby("song_id", sort=False):
+        first = g.iloc[0]
+        rows.append(
+            {
+                "song_id": song_id,
+                "title": first["title"],
+                "artists": first["artists"],
+                "isrc": first["isrc"],
+                "iswc": first["iswc"],
+                "isrc_n": first["isrc_n"],
+                "iswc_n": first["iswc_n"],
+                "norm_title": normalize_title(first["title"]),
+                "writers": _writers(g),
+                "ipis": frozenset(g["ipi_n"]) - {""},
+            }
+        )
+    return pd.DataFrame(rows, columns=["song_id", "title", "artists", "isrc", "iswc", "isrc_n", "iswc_n",
+                                       "norm_title", "writers", "ipis"])
+
+
+def group_registrations(registrations: pd.DataFrame) -> pd.DataFrame:
+    """One row per registered work: all writer rows with the same territory, society, title and ISWC."""
+    rows = []
+    for (territory, society, title, iswc_n), g in registrations.groupby(
+        ["territory", "society", "title", "iswc_n"], sort=False
+    ):
+        rows.append(
+            {
+                "item_id": f"R{len(rows) + 1}",
+                "territory": territory,
+                "society": society,
+                "title": title,
+                "iswc": next((c for c in g["iswc"] if c), ""),
+                "iswc_n": iswc_n,
+                "norm_title": normalize_title(title),
+                "writers": _writers(g),
+                "ipis": frozenset(g["ipi_n"]) - {""},
+            }
+        )
+    return pd.DataFrame(rows, columns=["item_id", "territory", "society", "title", "iswc", "iswc_n",
+                                       "norm_title", "writers", "ipis"])
+
+
+def group_usage(usage: pd.DataFrame) -> pd.DataFrame:
+    """One row per (territory, ISRC, reported title), streams summed over DSPs and periods."""
+    usage = usage.assign(streams_n=usage["streams_n"].fillna(0).astype(int))
+    rows = []
+    for (territory, isrc_n, title), g in usage.groupby(["territory", "isrc_n", "reported_title"], sort=False):
+        rows.append(
+            {
+                "item_id": f"U{len(rows) + 1}",
+                "territory": territory,
+                "title": title,
+                "isrc": next((c for c in g["isrc"] if c), ""),
+                "isrc_n": isrc_n,
+                "norm_title": normalize_title(title),
+                "version": version_tag(title),
+                "dsps": sorted(set(g["dsp"])),
+                "streams": int(g["streams_n"].sum()),
+            }
+        )
+    return pd.DataFrame(rows, columns=["item_id", "territory", "title", "isrc", "isrc_n", "norm_title",
+                                       "version", "dsps", "streams"])
+
+
+def _with_match(items: pd.DataFrame, song_id, method: str, score, reason, candidates=None) -> pd.DataFrame:
+    n = len(items)
+    return items.assign(
+        song_id=song_id,
+        match_method=method,
+        match_score=score,
+        match_reason=reason,
+        candidates=candidates if candidates is not None else [[] for _ in range(n)],
+    )
+
+
+# ---------- tier 1 · codes ----------
+
+
+def match_by_codes(songs: pd.DataFrame, items: pd.DataFrame, code: str) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Exact match on a normalised code ('isrc' or 'iswc'). Returns (matched, unmatched)."""
+    col = f"{code}_n"
+    lookup = {c: s for c, s in zip(songs[col], songs["song_id"]) if c}
+    hit = items[col].map(lookup)
+    found = hit.notna()
+    matched = _with_match(items[found], hit[found].values, code, 100.0, f"{code.upper()} identic")
+    return matched, items[~found]
+
+
+# ---------- all tiers ----------
+
+
+@dataclass
+class Matches:
+    songs: pd.DataFrame
+    usage: pd.DataFrame  # grouped usage lines + match columns
+    registrations: pd.DataFrame  # registered works + match columns
+
+    @property
+    def stats(self) -> dict[str, dict[str, int]]:
+        """How many lines each tier linked, per table: {"usage": {"isrc": 210, ...}, ...}."""
+        out = {}
+        for name, df in (("usage", self.usage), ("registrations", self.registrations)):
+            counts = df["match_method"].value_counts()
+            out[name] = {m: int(counts.get(m, 0)) for m in METHODS}
+        return out
+
+    @property
+    def unmatched_streams(self) -> int:
+        return int(self.usage.loc[self.usage["song_id"].isna(), "streams"].sum())
+
+
+def match_all(frames: dict[str, pd.DataFrame]) -> Matches:
+    """Run the tiers on cleaned (or raw) frames."""
+    if "isrc_n" not in frames["catalog"]:
+        frames = clean(frames)
+    songs = song_index(frames["catalog"])
+    usage = group_usage(frames["dsp_usage"])
+    regs = group_registrations(frames["registrations"])
+
+    linked = {}
+    for name, items, code in (("usage", usage, "isrc"), ("registrations", regs, "iswc")):
+        matched, rest = match_by_codes(songs, items, code)
+        rest = _with_match(rest, None, "none", 0.0, "fără potrivire")
+        linked[name] = pd.concat([matched, rest]).sort_index()
+
+    return Matches(songs=songs, usage=linked["usage"], registrations=linked["registrations"])
