@@ -315,7 +315,7 @@ class ResolveRequest(BaseModel):
     song_id: str
     territory: str
     error_type: ErrorType
-    lang: str = "ro"  # ro, or the society's language (de / fr / tr), or en
+    lang: str = "en"  # en, or the society's language (de / fr / tr / ro)
 
 
 def find_issue(req: ResolveRequest) -> Issue:
@@ -367,7 +367,7 @@ def resolve_stream(req: ResolveRequest) -> StreamingResponse:
 
 
 @app.get("/api/corrections.zip")
-def corrections(lang: str = "ro", territory: str | None = None) -> Response:
+def corrections(lang: str = "en", territory: str | None = None) -> Response:
     """All corrections at once, ordered by €: one letter per issue + index.csv."""
     issues = [i for i in dataset.analysis.issues if not territory or i.territory == territory]
     if not issues:

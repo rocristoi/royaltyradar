@@ -54,4 +54,4 @@ def test_validate_reports_file_problems():
         }
     )
     text = " | ".join(validate(frames))
-    assert "XX" in text and "share_pct" in text and "streams" in text and "de două ori" in text
+    assert "XX" in text and "share_pct" in text and "streams" in text and "listed twice" in text

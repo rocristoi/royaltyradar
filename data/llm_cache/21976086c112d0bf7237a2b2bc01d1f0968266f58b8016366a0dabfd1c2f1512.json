@@ -1,0 +1,28 @@
+{
+ "decisions": [
+  {
+   "item_id": "U204",
+   "song_id": null,
+   "confidence": "medium",
+   "reason": "The reported title adds the word \"Iar\" (\"again\"), which makes it a different title, so it cannot safely be linked."
+  },
+  {
+   "item_id": "U206",
+   "song_id": null,
+   "confidence": "medium",
+   "reason": "The extra word \"Dreams\" makes this a different title from \"Velvet Static\", so it may be another song."
+  },
+  {
+   "item_id": "U207",
+   "song_id": null,
+   "confidence": "high",
+   "reason": "\"Statues\" is a different word from \"Static\", so the reported title has a different meaning."
+  },
+  {
+   "item_id": "U208",
+   "song_id": null,
+   "confidence": "medium",
+   "reason": "The extra word \"City\" makes this a different title from \"Ploaie Peste Neon\", so it may be another song."
+  }
+ ]
+}

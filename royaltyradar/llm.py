@@ -1,4 +1,4 @@
-"""Thin wrapper around the Claude API, used by matching tier 3 and by "Rezolvă".
+"""Thin wrapper around the Claude API, used by matching tier 3 and by the correction requests.
 
 Credentials: `ant auth login`, or set ANTHROPIC_API_KEY in .env.
 
@@ -84,7 +84,7 @@ def complete(system: str, prompt: str, max_tokens: int = 16000) -> str:
     if (hit := cache_get(key)) is not None:
         return hit["text"]
     if offline():
-        raise LLMUnavailable("RR_OFFLINE=1 și răspunsul nu e în cache.")
+        raise LLMUnavailable("RR_OFFLINE=1 and the answer is not in the cache.")
     response = _call(lambda: client().beta.messages.create(
         model=settings.model,
         max_tokens=max_tokens,
@@ -104,7 +104,7 @@ def complete_json(system: str, prompt: str, schema: type[T], max_tokens: int = 1
     if (hit := cache_get(key)) is not None:
         return schema.model_validate(hit)
     if offline():
-        raise LLMUnavailable("RR_OFFLINE=1 și răspunsul nu e în cache.")
+        raise LLMUnavailable("RR_OFFLINE=1 and the answer is not in the cache.")
     response = _call(lambda: client().beta.messages.parse(
         model=settings.model,
         max_tokens=max_tokens,
@@ -116,7 +116,7 @@ def complete_json(system: str, prompt: str, schema: type[T], max_tokens: int = 1
     _check(response)
     parsed = response.parsed_output
     if parsed is None:
-        raise RuntimeError("Răspunsul nu respectă schema.")
+        raise RuntimeError("The answer does not match the schema.")
     cache_put(key, parsed.model_dump(mode="json"))
     return parsed
 
@@ -130,7 +130,7 @@ def stream_text(system: str, prompt: str, max_tokens: int = 16000) -> Iterator[s
             yield text[i : i + 24]
         return
     if offline():
-        raise LLMUnavailable("RR_OFFLINE=1 și răspunsul nu e în cache.")
+        raise LLMUnavailable("RR_OFFLINE=1 and the answer is not in the cache.")
 
     parts: list[str] = []
     try:

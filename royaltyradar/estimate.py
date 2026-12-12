@@ -63,9 +63,9 @@ def totals_by_territory(issues: list[Issue]) -> pd.DataFrame:
 
 
 def headline(by_territory: pd.DataFrame) -> str:
-    """'18.400 € blocați, cei mai mulți în Germania și Turcia.'"""
+    """'€18,400 blocked, most of it in Germany and Turkey.'"""
     if by_territory is None or by_territory.empty or by_territory["blocked_eur"].sum() <= 0:
-        return "Niciun ban blocat găsit."
+        return "No blocked money found."
     total = by_territory["blocked_eur"].sum()
     rows = by_territory[by_territory["blocked_eur"] > 0]
     # The biggest country, plus the second when it holds at least a fifth of the money.
@@ -73,6 +73,6 @@ def headline(by_territory: pd.DataFrame) -> str:
     if len(rows) > 1 and rows.iloc[1]["blocked_eur"] >= 0.2 * total:
         top.append(rows.iloc[1]["territory"])
     top = [COUNTRY.get(t, t) for t in top]
-    where = " și ".join(top)
-    lead = "cei mai mulți în" if len(rows) > len(top) else "în"
-    return f"{fmt_int(round(total))} € blocați, {lead} {where}."
+    where = " and ".join(top)
+    lead = "most of it in" if len(rows) > len(top) else "in"
+    return f"€{fmt_int(round(total))} blocked, {lead} {where}."

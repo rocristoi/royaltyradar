@@ -17,7 +17,7 @@ def test_score_counts_hits_misses_and_extras():
                         "error_type": ["unregistered", "missing_iswc"], "note": ["", ""]})
     issues = [Issue("S1", "DE", ErrorType.UNREGISTERED, ""), Issue("S3", "RO", ErrorType.TITLE_MISMATCH, "")]
     s = score(issues, key)
-    assert (s.found, s.planted, s.text) == (1, 2, "1 din 2 greșeli găsite")
+    assert (s.found, s.planted, s.text) == (1, 2, "1 of 2 planted errors found")
     assert s.missed == [("S2", "TR", "missing_iswc")] and s.extra == [("S3", "RO", "title_mismatch")]
     assert s.by_type == {"missing_iswc": (0, 1), "unregistered": (1, 1)}
 
@@ -31,4 +31,4 @@ def test_demo_data_end_to_end_offline():
 def test_cli_prints_checkpoint(capsys):
     main([str(DATA), "--score", "--top", "3"])
     out = capsys.readouterr().out
-    assert "€ blocați" in out and "greșeli găsite" in out and "Top 3" in out
+    assert "blocked" in out and "planted errors found" in out and "Top 3" in out

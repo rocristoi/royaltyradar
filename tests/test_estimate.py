@@ -37,14 +37,14 @@ def test_totals_never_count_the_same_money_twice():
 
 def test_no_issues_gives_empty_totals():
     assert totals_by_territory([]).empty
-    assert headline(totals_by_territory([])) == "Niciun ban blocat găsit."
+    assert headline(totals_by_territory([])) == "No blocked money found."
 
 
 @pytest.mark.parametrize(
     "rows, expected",
-    [([("DE", 10_400), ("TR", 6_000), ("RO", 1_000)], "17.400 € blocați, cei mai mulți în Germania și Turcia."),
-     ([("DE", 9_000), ("RO", 1_000)], "10.000 € blocați, cei mai mulți în Germania."),
-     ([("TR", 500)], "500 € blocați, în Turcia.")],
+    [([("DE", 10_400), ("TR", 6_000), ("RO", 1_000)], "€17,400 blocked, most of it in Germany and Turkey."),
+     ([("DE", 9_000), ("RO", 1_000)], "€10,000 blocked, most of it in Germany."),
+     ([("TR", 500)], "€500 blocked, in Turkey.")],
 )
 def test_headline(rows, expected):
     assert headline(pd.DataFrame(rows, columns=["territory", "blocked_eur"])) == expected

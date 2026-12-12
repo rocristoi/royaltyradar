@@ -68,20 +68,20 @@ def validate(frames: dict[str, pd.DataFrame]) -> list[str]:
         if "territory" in df:
             unknown = sorted(set(df["territory"]) - set(TERRITORIES))
             if unknown:
-                warnings.append(f"{fname}: țări necunoscute {unknown}, ignorate în analiză")
+                warnings.append(f"{fname}: unknown territories {unknown}, left out of the analysis")
         if "share" in df:
             bad = int(df["share"].isna().sum())
             if bad:
-                warnings.append(f"{fname}: {bad} rânduri cu share_pct care nu e număr")
+                warnings.append(f"{fname}: {bad} rows where share_pct is not a number")
         if "streams_n" in df:
             bad = int(df["streams_n"].isna().sum())
             if bad:
-                warnings.append(f"{fname}: {bad} rânduri cu streams care nu e număr, socotite 0")
+                warnings.append(f"{fname}: {bad} rows where streams is not a number, counted as 0")
     catalog = frames.get("catalog")
     if catalog is not None and not catalog.empty:
         dupes = catalog.duplicated(["song_id", "writer_name"]).sum()
         if dupes:
-            warnings.append(f"catalog.csv: {dupes} autori trecuți de două ori la aceeași piesă")
+            warnings.append(f"catalog.csv: {dupes} writers listed twice on the same song")
         totals = catalog.groupby("song_id")["share"].sum()
         off = totals[(totals - 100).abs() > 0.01]
         if len(off):

@@ -40,7 +40,7 @@ def test_unregistered():
     issue = only(run([]))
     assert issue.error_type == ErrorType.UNREGISTERED and issue.territory == "DE"
     assert issue.missing_share_pct == 100 and issue.streams == 100000
-    assert issue.society == "GEMA" and "neînregistrată la GEMA" in issue.note
+    assert issue.society == "GEMA" and "not registered with GEMA" in issue.note
 
 
 def test_split_not_100():
@@ -55,15 +55,15 @@ def test_split_mismatch():
     issue = only(run(regs))
     assert issue.error_type == ErrorType.SPLIT_MISMATCH
     assert issue.missing_share_pct == 20  # Ana gets 40 instead of 60
-    assert "Ana Pop are 40% în loc de 60%" in issue.note
+    assert "Ana Pop has 40% instead of 60%" in issue.note
 
 
 @pytest.mark.parametrize(
     "writer, expected",
     [(("DE", "GEMA", "Piesa X", "T-111.111.111-1", "Ion Ionescu", "229", "40"), "IPI 229"),
-     (("DE", "GEMA", "Piesa X", "T-111.111.111-1", "Ion Ionscu", "222", "40"), "„Ion Ionscu”"),
+     (("DE", "GEMA", "Piesa X", "T-111.111.111-1", "Ion Ionscu", "222", "40"), '"Ion Ionscu"'),
      (("DE", "GEMA", "Piesa X", "T-111.111.111-1", "Ion IONESCU", "", "40"),
-      "Ion Ionescu apare ca „Ion IONESCU”, fără IPI (corect: 222)")],
+      'Ion Ionescu appears as "Ion IONESCU", without an IPI (correct: 222)')],
 )
 def test_wrong_writer(writer, expected):
     issue = only(run([GOOD[0], writer]))

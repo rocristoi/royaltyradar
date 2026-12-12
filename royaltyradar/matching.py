@@ -124,7 +124,7 @@ def match_by_codes(songs: pd.DataFrame, items: pd.DataFrame, code: str) -> tuple
     lookup = {c: s for c, s in zip(songs[col], songs["song_id"]) if c}
     hit = items[col].map(lookup)
     found = hit.notna()
-    matched = _with_match(items[found], hit[found].values, code, 100.0, f"{code.upper()} identic")
+    matched = _with_match(items[found], hit[found].values, code, 100.0, f"same {code.upper()}")
     return matched, items[~found]
 
 
@@ -166,17 +166,17 @@ def match_by_title(
         if best >= high and not tie:
             buckets["matched"].append(
                 {**row, "song_id": best_id, "match_method": "title", "match_score": best,
-                 "match_reason": f"titlu asemănător (scor {best:.0f})", "candidates": cands}
+                 "match_reason": f"similar title (score {best:.0f})", "candidates": cands}
             )
         elif best >= low:
             buckets["ambiguous"].append(
                 {**row, "song_id": None, "match_method": "none", "match_score": best,
-                 "match_reason": "neclar: titlu parțial asemănător", "candidates": [c for c in cands if c[1] >= low]}
+                 "match_reason": "unclear: partly similar title", "candidates": [c for c in cands if c[1] >= low]}
             )
         else:
             buckets["unmatched"].append(
                 {**row, "song_id": None, "match_method": "none", "match_score": best,
-                 "match_reason": "niciun titlu asemănător în catalog", "candidates": cands[:1]}
+                 "match_reason": "no similar title in the catalog", "candidates": cands[:1]}
             )
     columns = list(items.columns) + MATCH_COLUMNS
     out = tuple(pd.DataFrame(buckets[k], columns=columns, index=[r["item_id"] for r in buckets[k]])
@@ -235,7 +235,7 @@ def match_with_llm(ambiguous: pd.DataFrame, songs: pd.DataFrame, source: str) ->
         d = decisions.get(row["item_id"])
         allowed = {sid for sid, _ in row["candidates"]}
         if d is None:
-            out.at[idx, "match_reason"] = "neclar; Claude nu a răspuns pentru acest rând"
+            out.at[idx, "match_reason"] = "unclear; Claude did not answer for this row"
         elif d.song_id in allowed and d.confidence != "low":
             out.at[idx, "song_id"] = d.song_id
             out.at[idx, "match_method"] = "llm"

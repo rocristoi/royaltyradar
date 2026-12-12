@@ -72,10 +72,10 @@ def test_analysis_is_memoized(monkeypatch):
 
 def test_overview_has_headline_matches_and_score():
     body = client.get("/api/overview").json()
-    assert "€ blocați" in body["headline"]
+    assert "blocked" in body["headline"] and body["headline"].startswith("€")
     assert body["match_stats"]["usage"]["isrc"] > 0
     planted = len(load_answer_key(api.DATA_DIR))
-    assert body["score"]["planted"] == planted and body["score"]["text"].endswith("greșeli găsite")
+    assert body["score"]["planted"] == planted and body["score"]["text"].endswith("planted errors found")
     assert body["settings"]["rates"]["DE"] > 0
 
 

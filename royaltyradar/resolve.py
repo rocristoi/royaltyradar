@@ -1,4 +1,4 @@
-"""Step 6 · "Rezolvă": the correction or registration request for one issue, ready to send
+"""Step 6 · "Get request": the correction or registration request for one issue, ready to send
 to the society in that territory.
 
 The changes are computed here, deterministically, from the diagnosis evidence: Claude
@@ -25,9 +25,9 @@ from .prompts import RESOLVE_SYSTEM, resolve_prompt
 from .schema import SOCIETIES, ErrorType
 
 KINDS = {
-    ErrorType.UNREGISTERED: "Cerere de înregistrare a operei",
-    ErrorType.SPLIT_NOT_100: "Cerere de corectare a cotelor",
-    ErrorType.SPLIT_MISMATCH: "Cerere de corectare a cotelor",
+    ErrorType.UNREGISTERED: "Work registration request",
+    ErrorType.SPLIT_NOT_100: "Share correction request",
+    ErrorType.SPLIT_MISMATCH: "Share correction request",
 }
 SOCIETY_LANGUAGE = {"RO": "ro", "DE": "de", "FR": "fr", "TR": "tr"}
 LLM_ERRORS = (llm.LLMUnavailable, RuntimeError, anthropic.APIError)
@@ -55,7 +55,7 @@ class Correction:
 
 
 def document_kind(issue: Issue) -> str:
-    return KINDS.get(ErrorType(issue.error_type), "Cerere de actualizare a datelor operei")
+    return KINDS.get(ErrorType(issue.error_type), "Work data update request")
 
 
 def _share(x) -> str:
@@ -71,8 +71,8 @@ def changes_for(issue: Issue, song: dict) -> list[Change]:
     kind = ErrorType(issue.error_type)
     ev = issue.evidence
     if kind == ErrorType.UNREGISTERED:
-        out = [Change("Operă", "neînregistrată", f"„{song['title']}”, ISWC {song['iswc'] or '—'}")]
-        out += [Change(f"Autor: {w['writer_name']}", "—", f"IPI {w['writer_ipi']}, {_share(w['share_pct'])}")
+        out = [Change("Work", "not registered", f"\"{song['title']}\", ISWC {song['iswc'] or '—'}")]
+        out += [Change(f"Writer: {w['writer_name']}", "—", f"IPI {w['writer_ipi']}, {_share(w['share_pct'])}")
                 for w in song["writers"]]
         return out
     if kind in (ErrorType.SPLIT_NOT_100, ErrorType.SPLIT_MISMATCH):
@@ -80,31 +80,31 @@ def changes_for(issue: Issue, song: dict) -> list[Change]:
         for pair in ev.get("writers", []):
             cat, reg = pair.get("catalog"), pair.get("registered")
             if cat and (reg is None or abs((reg["share"] or 0) - (cat["share"] or 0)) > 0.01):
-                out.append(Change(f"Cotă {cat['name']}", _share(reg and reg["share"]), _share(cat["share"])))
+                out.append(Change(f"Share {cat['name']}", _share(reg and reg["share"]), _share(cat["share"])))
             elif reg and cat is None:
-                out.append(Change(f"Cotă {reg['name']}", _share(reg["share"]), "de eliminat"))
+                out.append(Change(f"Share {reg['name']}", _share(reg["share"]), "remove"))
         return out
     if kind == ErrorType.WRONG_WRITER:
         out = []
         for p in ev.get("writers", []):
             cat, reg = p.get("catalog"), p.get("registered")
             if p["problem"] == "missing":
-                out.append(Change("Autor lipsă", "—", f"{_who(cat)}, {_share(cat['share'])}"))
+                out.append(Change("Missing writer", "—", f"{_who(cat)}, {_share(cat['share'])}"))
             elif p["problem"] == "extra":
-                out.append(Change("Autor în plus", _who(reg), "de eliminat"))
+                out.append(Change("Extra writer", _who(reg), "remove"))
             elif p["problem"] == "ipi":
                 out.append(Change(f"IPI {cat['name']}", reg["ipi"] or "—", cat["ipi"]))
             else:
-                out.append(Change("Nume autor", reg["name"], cat["name"]))
+                out.append(Change("Writer name", reg["name"], cat["name"]))
         return out
     if kind == ErrorType.MISSING_ISWC:
         return [Change("ISWC", "—", ev.get("catalog_iswc") or song["iswc"])]
     if kind == ErrorType.TITLE_MISMATCH:
-        return [Change("Titlu", ev["registered_title"], ev["catalog_title"])]
+        return [Change("Title", ev["registered_title"], ev["catalog_title"])]
     return []
 
 
-def plan(issue: Issue, song: dict, lang: str = "ro") -> Correction:
+def plan(issue: Issue, song: dict, lang: str = "en") -> Correction:
     """Everything except the letter: instant, no LLM."""
     return Correction(kind=document_kind(issue), recipient=issue.society or SOCIETIES.get(issue.territory, ""),
                       language=lang, changes=changes_for(issue, song))
@@ -134,29 +134,17 @@ def build_prompt(issue: Issue, song: dict, registration: dict | None, correction
 
 
 def template_correction(issue: Issue, song: dict, correction: Correction) -> str:
-    """The offline letter (Romanian; English for any other language)."""
+    """The offline letter, in English (Claude writes the other languages)."""
     writers = "\n".join(f"  - {w['writer_name']}, IPI {w['writer_ipi']}, {_share(w['share_pct'])}"
                         for w in song["writers"])
     changes = "\n".join(f"  - {c.field}: {c.registered} → {c.correct}" for c in correction.changes)
-    if correction.language == "ro":
-        return (
-            f"Subiect: {correction.kind} – „{song['title']}” (ISWC {song['iswc'] or '—'})\n\n"
-            f"Către {correction.recipient},\n\n"
-            f"Vă scriem în legătură cu opera „{song['title']}” ({song['artists']}), "
-            f"ISWC {song['iswc'] or '—'}, ISRC {song['isrc'] or '—'}.\n"
-            f"Autori, conform catalogului nostru:\n{writers}\n\n"
-            f"Problema constatată: {issue.note}\n\n"
-            f"Vă rugăm să operați următoarele modificări:\n{changes}\n\n"
-            "Vă rugăm, de asemenea, să eliberați sau să redistribuiți drepturile reținute pentru această operă "
-            f"în {COUNTRY.get(issue.territory, issue.territory)}.\n\n"
-            "Cu stimă,\n[Numele editurii]\n[Persoana de contact]\n[Data]"
-        )
     return (
         f"Subject: {correction.kind} – \"{song['title']}\" (ISWC {song['iswc'] or '—'})\n\n"
         f"Dear {correction.recipient},\n\n"
         f"We are writing about the work \"{song['title']}\" ({song['artists']}), "
         f"ISWC {song['iswc'] or '—'}, ISRC {song['isrc'] or '—'}.\n"
         f"Writers, according to our catalog:\n{writers}\n\n"
+        f"Issue found: {issue.note}\n\n"
         f"Requested changes:\n{changes}\n\n"
         "Please also release or redistribute the royalties withheld for this work in your territory.\n\n"
         "Kind regards,\n[Publisher name]\n[Contact person]\n[Date]"
@@ -170,7 +158,7 @@ def _split_subject(text: str) -> tuple[str, str]:
     return "", text.strip()
 
 
-def draft_correction(issue: Issue, song: dict, registration: dict | None, lang: str = "ro") -> Correction:
+def draft_correction(issue: Issue, song: dict, registration: dict | None, lang: str = "en") -> Correction:
     """The whole correction, letter included (Claude, cached; the template if Claude is unavailable)."""
     correction = plan(issue, song, lang)
     try:
@@ -183,7 +171,7 @@ def draft_correction(issue: Issue, song: dict, registration: dict | None, lang: 
     return correction
 
 
-def stream_correction(issue: Issue, song: dict, registration: dict | None, lang: str = "ro") -> Iterator[str]:
+def stream_correction(issue: Issue, song: dict, registration: dict | None, lang: str = "en") -> Iterator[str]:
     """The letter as it is written. Falls back to the template if Claude fails before writing anything."""
     correction = plan(issue, song, lang)
     wrote = False
@@ -193,17 +181,17 @@ def stream_correction(issue: Issue, song: dict, registration: dict | None, lang:
             yield chunk
     except LLM_ERRORS:
         if wrote:
-            yield "\n\n[Generarea s-a întrerupt. Apasă din nou pentru a relua.]"
+            yield "\n\n[Writing was interrupted. Press Get request again to retry.]"
             return
         yield template_correction(issue, song, correction)
 
 
 def _slug(text: str) -> str:
     text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
-    return re.sub(r"[^A-Za-z0-9]+", "-", text).strip("-")[:40] or "piesa"
+    return re.sub(r"[^A-Za-z0-9]+", "-", text).strip("-")[:40] or "song"
 
 
-def corrections_zip(issues: list[Issue], context: Callable[[Issue], tuple[dict, dict | None]], lang: str = "ro") -> bytes:
+def corrections_zip(issues: list[Issue], context: Callable[[Issue], tuple[dict, dict | None]], lang: str = "en") -> bytes:
     """Every correction, one .txt per issue (ordered by €), plus index.csv. Cached letters are instant;
     the rest are written by Claude four at a time, or by the template when Claude is unavailable."""
 

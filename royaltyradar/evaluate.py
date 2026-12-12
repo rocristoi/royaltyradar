@@ -1,4 +1,4 @@
-"""Step 7 · End-to-end test: compare found issues with answer_key.csv ("38 din 40")."""
+"""Step 7 · End-to-end test: compare found issues with answer_key.csv ("38 of 40")."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ class Score:
 
     @property
     def text(self) -> str:
-        return f"{self.found} din {self.planted} greșeli găsite"
+        return f"{self.found} of {self.planted} planted errors found"
 
 
 def score(issues: list[Issue], answer_key: pd.DataFrame) -> Score:

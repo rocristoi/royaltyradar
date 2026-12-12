@@ -36,7 +36,7 @@ def reg(name, ipi, share, title="Piesa X", iswc="T-111.111.111-1"):
 def test_changes_are_exact_and_deterministic():
     split = issues_for([reg("Ana Pop", "111", "40"), reg("Ion Ionescu", "222", "60")])[ErrorType.SPLIT_MISMATCH]
     assert [(c.field, c.registered, c.correct) for c in changes_for(split, SONG)] == [
-        ("Cotă Ana Pop", "40%", "60%"), ("Cotă Ion Ionescu", "60%", "40%")]
+        ("Share Ana Pop", "40%", "60%"), ("Share Ion Ionescu", "60%", "40%")]
 
     writer = issues_for([reg("Ana Pop", "111", "60"), reg("Ion Ionescu", "229", "40")])[ErrorType.WRONG_WRITER]
     assert [(c.field, c.registered, c.correct) for c in changes_for(writer, SONG)] == [("IPI Ion Ionescu", "229", "222")]
@@ -46,15 +46,15 @@ def test_changes_are_exact_and_deterministic():
 
     unregistered = issues_for([])[ErrorType.UNREGISTERED]
     p = plan(unregistered, SONG)
-    assert p.kind == "Cerere de înregistrare a operei" and p.recipient == "GEMA"
-    assert [c.field for c in p.changes] == ["Operă", "Autor: Ana Pop", "Autor: Ion Ionescu"]
+    assert p.kind == "Work registration request" and p.recipient == "GEMA"
+    assert [c.field for c in p.changes] == ["Work", "Writer: Ana Pop", "Writer: Ion Ionescu"]
 
 
 def test_offline_falls_back_to_the_template():
     issue = issues_for([])[ErrorType.UNREGISTERED]
     correction = draft_correction(issue, SONG, None)  # conftest: offline, empty cache
     assert correction.source == "template"
-    assert correction.subject.startswith("Cerere de înregistrare a operei")
+    assert correction.subject.startswith("Work registration request")
     assert "T-111.111.111-1" in correction.body and "IPI 222" in correction.body
     streamed = "".join(stream_correction(issue, SONG, None))
     assert streamed == template_correction(issue, SONG, plan(issue, SONG))

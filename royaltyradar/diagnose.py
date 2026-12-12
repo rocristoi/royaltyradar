@@ -18,7 +18,7 @@ from .matching import Matches, match_all
 from .normalize import normalize_name
 from .schema import SOCIETIES, TERRITORIES, ErrorType
 
-COUNTRY = {"RO": "România", "DE": "Germania", "TR": "Turcia", "FR": "Franța"}
+COUNTRY = {"RO": "Romania", "DE": "Germany", "TR": "Turkey", "FR": "France"}
 NAME_MATCH = 85  # writer names at least this similar (normalised) are the same person
 
 
@@ -34,11 +34,11 @@ class Issue:
     title: str = ""
     society: str = ""
     match_method: str = ""  # how the streams were linked to the song (isrc / title / llm)
-    evidence: dict = field(default_factory=dict)  # catalog vs registered values, for the UI and "Rezolvă"
+    evidence: dict = field(default_factory=dict)  # catalog vs registered values, for the UI and the request
 
 
 def fmt_int(n: int) -> str:
-    return f"{n:,}".replace(",", ".")
+    return f"{n:,}"
 
 
 def fmt_pct(x: float) -> str:
@@ -103,8 +103,8 @@ def check_unregistered(c: Context) -> list[Issue]:
         return []
     return [c.issue(
         ErrorType.UNREGISTERED,
-        f"Ascultată în {COUNTRY.get(c.territory, c.territory)} ({fmt_int(c.streams)} ascultări), "
-        f"dar neînregistrată la {c.society}.",
+        f"Streamed in {COUNTRY.get(c.territory, c.territory)} ({fmt_int(c.streams)} streams) "
+        f"but not registered with {c.society}.",
         100,
         writers=[_writer(w) for w in c.song["writers"]], iswc=c.song["iswc"],
     )]
@@ -122,7 +122,7 @@ def check_split_total(c: Context) -> list[Issue]:
         return []
     return [c.issue(
         ErrorType.SPLIT_NOT_100,
-        f"La {c.society}, cotele autorilor dau {fmt_pct(total)} în loc de 100%.",
+        f"At {c.society}, the writer shares add up to {fmt_pct(total)} instead of 100%.",
         abs(100 - total),
         registered_total=total,
         writers=[{"catalog": _writer(cw), "registered": _writer(rw)}
@@ -137,10 +137,10 @@ def check_split_mismatch(c: Context) -> list[Issue]:
              if cw and rw and abs((cw["share"] or 0) - (rw["share"] or 0)) > 0.01]
     if not diffs:
         return []
-    parts = [f"{cw['writer_name']} are {fmt_pct(rw['share'])} în loc de {fmt_pct(cw['share'])}" for cw, rw in diffs]
+    parts = [f"{cw['writer_name']} has {fmt_pct(rw['share'])} instead of {fmt_pct(cw['share'])}" for cw, rw in diffs]
     return [c.issue(
         ErrorType.SPLIT_MISMATCH,
-        f"La {c.society}, " + "; ".join(parts) + ".",
+        f"At {c.society}, " + "; ".join(parts) + ".",
         sum(max(0.0, cw["share"] - rw["share"]) for cw, rw in diffs),
         writers=[{"catalog": _writer(cw), "registered": _writer(rw)} for cw, rw in diffs],
     )]
@@ -152,21 +152,21 @@ def check_writers(c: Context) -> list[Issue]:
     problems, parts, missing = [], [], 0.0
     for cw, rw, how in pair_writers(c.song["writers"], c.work["writers"]):
         if how == "missing":
-            parts.append(f"{cw['writer_name']} lipsește")
+            parts.append(f"{cw['writer_name']} is missing")
             problem = "missing"
         elif how == "extra":
-            parts.append(f"„{rw['writer_name']}” nu e autor al piesei")
+            parts.append(f"\"{rw['writer_name']}\" is not a writer of this song")
             problem = "extra"
         elif cw["ipi_n"] != rw["ipi_n"]:
             if rw["ipi_n"]:
-                parts.append(f"{cw['writer_name']} are IPI {rw['writer_ipi']} în loc de {cw['writer_ipi']}")
+                parts.append(f"{cw['writer_name']} has IPI {rw['writer_ipi']} instead of {cw['writer_ipi']}")
             else:
-                spelled = (f" apare ca „{rw['writer_name']}”,"
+                spelled = (f" appears as \"{rw['writer_name']}\","
                            if rw["writer_name"].strip() != cw["writer_name"].strip() else "")
-                parts.append(f"{cw['writer_name']}{spelled} fără IPI (corect: {cw['writer_ipi']})")
+                parts.append(f"{cw['writer_name']}{spelled} without an IPI (correct: {cw['writer_ipi']})")
             problem = "ipi"
         elif normalize_name(cw["writer_name"]) != normalize_name(rw["writer_name"]):
-            parts.append(f"{cw['writer_name']} apare scris „{rw['writer_name']}”")
+            parts.append(f"{cw['writer_name']} is spelled \"{rw['writer_name']}\"")
             problem = "name"
         else:
             continue
@@ -174,7 +174,7 @@ def check_writers(c: Context) -> list[Issue]:
         missing += (cw or rw)["share"] or 0
     if not problems:
         return []
-    return [c.issue(ErrorType.WRONG_WRITER, f"La {c.society}, " + "; ".join(parts) + ".", missing, writers=problems)]
+    return [c.issue(ErrorType.WRONG_WRITER, f"At {c.society}, " + "; ".join(parts) + ".", missing, writers=problems)]
 
 
 def check_iswc(c: Context) -> list[Issue]:
@@ -182,7 +182,7 @@ def check_iswc(c: Context) -> list[Issue]:
         return []
     return [c.issue(
         ErrorType.MISSING_ISWC,
-        f"Înregistrarea de la {c.society} nu are codul ISWC ({c.song['iswc']}); se poate lega de piesă doar după titlu.",
+        f"The {c.society} registration has no ISWC ({c.song['iswc']}), so it can only be linked to the song by title.",
         settings.risk_missing_iswc,
         catalog_iswc=c.song["iswc"], registered_iswc="",
     )]
@@ -193,7 +193,7 @@ def check_title(c: Context) -> list[Issue]:
         return []
     return [c.issue(
         ErrorType.TITLE_MISMATCH,
-        f"La {c.society}, piesa e înregistrată ca „{c.work['title']}” în loc de „{c.song['title']}”.",
+        f"At {c.society}, the work is registered as \"{c.work['title']}\" instead of \"{c.song['title']}\".",
         settings.risk_title,
         catalog_title=c.song["title"], registered_title=c.work["title"],
     )]

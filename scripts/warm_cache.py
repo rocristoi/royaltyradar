@@ -1,6 +1,6 @@
 """Fill the LLM cache for the demo dataset, so the stage demo runs offline (RR_OFFLINE=1).
 
-    python scripts/warm_cache.py              # Claude's match decisions + a Romanian letter per issue
+    python scripts/warm_cache.py              # Claude's match decisions + an English letter per issue
     python scripts/warm_cache.py --society 5  # + the society-language letter for the top 5 issues
 """
 
@@ -23,9 +23,9 @@ def main() -> None:
     args = parser.parse_args()
 
     analysis = dataset.analysis  # runs matching: caches Claude's decisions
-    jobs = [(i, "ro") for i in analysis.issues]
+    jobs = [(i, "en") for i in analysis.issues]
     jobs += [(i, SOCIETY_LANGUAGE.get(i.territory, "en")) for i in analysis.issues[: args.society]
-             if SOCIETY_LANGUAGE.get(i.territory) != "ro"]
+             if SOCIETY_LANGUAGE.get(i.territory) not in ("en", None)]
 
     def warm(job):
         issue, lang = job

@@ -24,7 +24,7 @@ of a different work.
 
 Return song_id = null when it is not one of the candidates or you are not sure: a wrong link
 pays the wrong writers, a missed link only leaves the item for a human.
-Write each reason in Romanian, one short sentence a non-specialist understands.
+Write each reason in English, one short sentence a non-specialist understands.
 """
 
 
@@ -51,13 +51,13 @@ requested language. Then: a short opening that identifies the work; the identifi
 ISWC, ISRC, writers with IPI and shares); the requested changes as a dash list; a request
 to release or redistribute the royalties withheld for this work in this territory; a polite
 closing with three placeholders in square brackets, translated into the requested language:
-publisher name, contact person, date (in Romanian: [Numele editurii], [Persoana de contact],
-[Data]). Write numbers the way the requested language writes them. At most 220 words.
+publisher name, contact person, date (in English: [Publisher name], [Contact person], [Date]).
+Write numbers the way the requested language writes them. At most 220 words.
 """
 
 
 def resolve_prompt(facts: dict, language: str) -> str:
     return (
-        f"Write the request in {LANGUAGES.get(language, 'Romanian')}.\n\n"
+        f"Write the request in {LANGUAGES.get(language, 'English')}.\n\n"
         + json.dumps(facts, ensure_ascii=False, indent=1, sort_keys=True)
     )
