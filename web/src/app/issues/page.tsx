@@ -10,7 +10,7 @@ import { ApiDown, DataTable, Fallback, Money, PendingNotice, SeverityBadge, Seve
 import { api, attempt } from "@/lib/api";
 import { fixHref } from "@/lib/links";
 import { ERROR_TYPES, formatPct, formatEur, formatInt, formatRate, percent, plural, SEVERITY, TERRITORY_NAMES } from "@/lib/labels";
-import type { Issue, Severity } from "@/lib/types";
+import type { Issue } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Top probleme" };
 
@@ -82,14 +82,14 @@ async function Issues({ searchParams }: { searchParams: PageProps<"/issues">["se
         </div>
 
         <ViewTransition name={`song-${top.song_id}`} share="morph" default="none">
-          <h1 className="font-display m-0 mt-7 text-[clamp(56px,12vw,196px)] tracking-[-0.015em] text-balance md:mt-9">
+          <h1 className="font-display m-0 mt-7 text-screen tracking-[-0.015em] text-balance md:mt-9">
             <Link href={fixHref(top)} transitionTypes={["nav-forward"]}>{top.title}</Link>
           </h1>
         </ViewTransition>
 
         <div className="mt-8 flex flex-wrap items-end justify-between gap-x-16 gap-y-8 border-t border-line pt-7 md:mt-10">
           <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-3">
-            <p className="m-0 max-w-[620px] text-[20px] leading-snug md:text-[24px]">{top.note}</p>
+            <p className="m-0 max-w-[620px] text-[17px] leading-snug md:text-[19px]">{top.note}</p>
             <p className="num m-0 text-sm text-gray">
               {ERROR_TYPES[top.error_type]}
               {top.streams > 0 && rate(top.territory) !== undefined
@@ -224,7 +224,6 @@ function Filters({
   territories: string[];
 }) {
   const withMoney = territories.filter((t) => all.some((i) => i.territory === t));
-  const severities = (Object.keys(SEVERITY) as Severity[]).filter((s) => all.some((i) => i.severity === s));
   return (
     <div className="flex flex-col gap-2.5 md:items-end">
       <ChipLinks
@@ -241,23 +240,6 @@ function Filters({
               </>
             ),
             count: all.filter((i) => i.territory === t).length,
-          })),
-        ]}
-      />
-      <ChipLinks
-        label="Filtru gravitate"
-        items={[
-          { href: href({ severity: undefined }), active: !filters.severity, content: "Orice gravitate" },
-          ...severities.map((s) => ({
-            href: href({ severity: s }),
-            active: filters.severity === s,
-            content: (
-              <>
-                <SeverityIcon severity={s} size={10} />
-                {SEVERITY[s].label}
-              </>
-            ),
-            count: all.filter((i) => i.severity === s && (!filters.territory || i.territory === filters.territory)).length,
           })),
         ]}
       />

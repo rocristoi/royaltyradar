@@ -125,8 +125,8 @@ export function ResolvePanel({
 
       <section ref={docRef} aria-label="Corectura" className="min-w-0 flex-[1_1_480px] scroll-mt-20">
         {!preview ? (
-          <div className="hidden min-h-[640px] flex-col items-center justify-center gap-3 rounded-doc border border-dashed md:flex border-bone/28 p-10 text-center md:min-h-[640px]">
-            <p className="font-display m-0 text-[36px] md:text-[40px]">Corectura apare aici</p>
+          <div className="hidden min-h-[360px] flex-col items-center justify-center gap-3 rounded-doc border border-dashed md:flex border-bone/28 p-10 text-center ">
+            <p className="font-display m-0 text-[24px]">Corectura apare aici</p>
             <p className="m-0 max-w-[300px] text-sm leading-normal text-gray">Apasă Rezolvă. Documentul se completează din catalog, gata de trimis.</p>
           </div>
         ) : (
@@ -145,7 +145,7 @@ export function ResolvePanel({
               </div>
 
               <div className="doc-line flex flex-col gap-3.5" style={{ ["--i" as string]: 1 }}>
-                <span className="font-display text-[30px] leading-[0.9] md:text-[38px]">{preview.kind}</span>
+                <span className="font-display text-[24px] leading-[0.9] md:text-[28px]">{preview.kind}</span>
                 <dl className="m-0 grid grid-cols-[68px_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-[13px] leading-normal">
                   <DocLabel>Către</DocLabel>
                   <dd className="m-0">{preview.recipient}</dd>

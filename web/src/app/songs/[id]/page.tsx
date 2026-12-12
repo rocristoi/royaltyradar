@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Screen } from "@/components/screen";
-import { Suspense, ViewTransition, type ReactNode } from "react";
+import { Suspense, ViewTransition } from "react";
 
 import { ChipLinks } from "@/components/controls";
 import { Flag } from "@/components/flag";
 import { ResolvePanel } from "@/components/resolve-panel";
-import { ApiDown, DataTable, Fallback, Meta, MethodBadge, Money, PendingNotice, SeverityBadge, SeverityIcon } from "@/components/ui";
+import { ApiDown, DataTable, Fallback, Meta, Money, PendingNotice, SeverityBadge, SeverityIcon } from "@/components/ui";
 import { api, attempt } from "@/lib/api";
-import { ERROR_TYPES, formatPct, formatInt, MATCH_METHODS, plural, SEVERITY, TERRITORY_NAMES } from "@/lib/labels";
+import { ERROR_TYPES, formatPct, formatInt, plural, SEVERITY, TERRITORY_NAMES } from "@/lib/labels";
 import { fixHref } from "@/lib/links";
 import type { Issue, Registration, SongDetail, Writer } from "@/lib/types";
 
@@ -107,11 +107,11 @@ async function Song({ params, searchParams }: { params: PageProps<"/songs/[id]">
             ]}
           />
           {issue ? (
-            <p className="m-0 max-w-[720px] text-[19px] leading-snug md:text-[22px]">
+            <p className="m-0 max-w-[720px] text-[17px] leading-snug md:text-[19px]">
               {issue.note || ERROR_TYPES[issue.error_type]} <span className="text-gray">{WHY[issue.error_type]}</span>
             </p>
           ) : (
-            <p className="m-0 text-[19px] text-gray">Nicio problemă pentru piesa asta: e înregistrată corect peste tot.</p>
+            <p className="m-0 text-[17px] text-gray">Nicio problemă pentru piesa asta: e înregistrată corect peste tot.</p>
           )}
         </div>
         {issue && (
@@ -142,7 +142,6 @@ async function Song({ params, searchParams }: { params: PageProps<"/songs/[id]">
         />
       )}
 
-      {detail.territories.some((t) => t.usage.length > 0) && <Usage territories={detail.territories} />}
     </article>
   );
 }
@@ -261,7 +260,7 @@ function Comparison({ song, place }: { song: SongDetail["song"]; place: SongDeta
           {rows.map((r) => {
             const cell = r.differs ? "bg-step-2" : "";
             return (
-              <tr key={`${r.field}-${r.catalog}-${r.registered}`} className={r.differs ? "" : "max-md:hidden!"}>
+              <tr key={`${r.field}-${r.catalog}-${r.registered}`} className={r.differs ? "" : "hidden!"}>
                 <td data-primary className={`text-[13px] max-md:!pb-0 ${cell} ${r.differs ? "text-bone" : "text-gray"}`}>
                   {r.field}
                 </td>
@@ -291,14 +290,14 @@ function Comparison({ song, place }: { song: SongDetail["song"]; place: SongDeta
         </tbody>
       </DataTable>
       {rows.length > off && (
-        <details className="group border-b border-line md:hidden">
+        <details className="group border-b border-line">
           <summary className="press flex min-h-12 cursor-pointer list-none items-center justify-between text-sm text-gray [&::-webkit-details-marker]:hidden">
             {rows.length - off === 1 ? "Un câmp identic" : `Cele ${rows.length - off} câmpuri identice`}
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden className="transition-transform group-open:rotate-180">
               <path d="m6 9 6 6 6-6" />
             </svg>
           </summary>
-          <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 pb-4 text-sm">
+          <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 pb-4 text-sm md:grid-cols-[180px_1fr] md:[&_dd]:text-left">
             {rows
               .filter((r) => !r.differs)
               .map((r) => (
@@ -348,33 +347,5 @@ function CatalogOnly({ song }: { song: SongDetail["song"] }) {
         </tbody>
       </DataTable>
     </>
-  );
-}
-
-/* ---------- how the streams were linked ---------- */
-
-function Usage({ territories }: { territories: SongDetail["territories"] }): ReactNode {
-  const lines = territories.flatMap((t) => t.usage.map((u) => ({ ...u, territory: t.territory })));
-  return (
-    <section aria-label="Cum am legat ascultările" className="mt-16 border-t border-line pt-6">
-      <h2 className="font-display m-0 text-[32px]">Cum am legat ascultările</h2>
-      <ul className="m-0 mt-4 list-none divide-y divide-line/60 p-0">
-        {lines.map((u) => (
-          <li key={`${u.territory}-${u.title}-${u.isrc}`} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1.5 py-3 text-sm">
-            <span className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className="font-bold">{u.territory}</span>
-              <span>„{u.title}”</span>
-              <span className="text-gray">{u.dsps.join(", ")}</span>
-            </span>
-            <span className="flex items-center gap-3">
-              <span className="num text-gray">{formatInt(u.streams)}</span>
-              <MethodBadge method={u.match_method} />
-            </span>
-            {u.match_method === "llm" && <span className="w-full text-[13px] text-gray">{u.match_reason}</span>}
-            {u.match_method === "title" && <span className="sr-only">{MATCH_METHODS.title}</span>}
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }

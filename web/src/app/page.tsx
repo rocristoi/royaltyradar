@@ -41,7 +41,7 @@ async function Overview() {
   return (
     <>
       <MapFrame>
-        <div className="pointer-events-auto md:glass flex flex-col justify-between gap-8 pt-6 md:absolute md:inset-y-9 md:right-9 md:w-[44%] md:min-w-[420px] md:px-11 md:pt-10 md:pb-11">
+        <div className="pointer-events-auto md:glass flex flex-col justify-between gap-8 pt-6 md:absolute md:inset-y-8 md:right-8 md:w-[38%] md:min-w-[380px] md:px-9 md:pt-8 md:pb-9">
           <div>
             <p className="m-0 text-[15px] text-gray">
               Blocați în {plural(ranked.length, "țară", "țări")}, din {plural(overview.issue_count, "problemă", "probleme")}
@@ -50,7 +50,7 @@ async function Overview() {
               <span className="font-display text-figure block tracking-[-0.02em] text-money">
                 <MapCounter total={overview.total_eur} />
               </span>
-              <span className="font-display mt-2.5 block text-[clamp(36px,4vw,56px)]">blocați</span>
+              <span className="font-display mt-2.5 block text-[clamp(24px,2.4vw,32px)]">blocați</span>
             </h1>
             <p className="m-0 mt-4 max-w-[420px] text-[16px] leading-normal text-gray">
               Drepturi de autor neîncasate, pentru că potrivirea pieselor s-a rupt între țări.
@@ -63,8 +63,8 @@ async function Overview() {
                 <li key={r.territory} className="border-t border-bone/16">
                   <Link href={`/issues?territory=${r.territory}`} className="press flex flex-col gap-1.5 py-4">
                     <span className="flex items-baseline justify-between gap-4">
-                      <span className="font-display text-[clamp(28px,2.6vw,34px)]">{TERRITORY_NAMES[r.territory] ?? r.territory}</span>
-                      <Money value={r.blocked_eur} className="text-[clamp(32px,3vw,42px)]" />
+                      <span className="font-display text-[22px] md:text-[24px]">{TERRITORY_NAMES[r.territory] ?? r.territory}</span>
+                      <Money value={r.blocked_eur} className="text-[24px] md:text-[28px]" />
                     </span>
                     <span className="num text-[13px] text-gray">
                       {plural(r.issues, "problemă", "probleme")} la {societies[r.territory]}, {percent(r.blocked_eur, overview.total_eur)}% din total
@@ -104,7 +104,7 @@ async function Overview() {
         <dl className="m-0 grid grid-cols-2 gap-x-8 gap-y-4 self-start">
           <div>
             <dt className="text-[13px] text-gray">Ascultări fără piesă</dt>
-            <dd className="font-display num m-0 mt-1.5 text-[32px]">
+            <dd className="font-display num m-0 mt-1.5 text-[24px]">
               <Link href="/matches" className="press">
                 {formatInt(overview.unmatched_streams)}
               </Link>
@@ -113,14 +113,14 @@ async function Overview() {
           {overview.score ? (
             <div>
               <dt className="text-[13px] text-gray">Greșeli plantate găsite</dt>
-              <dd className="font-display num m-0 mt-1.5 text-[32px]">
+              <dd className="font-display num m-0 mt-1.5 text-[24px]">
                 {overview.score.found} din {overview.score.planted}
               </dd>
             </div>
           ) : (
             <div>
               <dt className="text-[13px] text-gray">Piese în catalog</dt>
-              <dd className="font-display num m-0 mt-1.5 text-[32px]">{formatInt(dataset.songs)}</dd>
+              <dd className="font-display num m-0 mt-1.5 text-[24px]">{formatInt(dataset.songs)}</dd>
             </div>
           )}
         </dl>

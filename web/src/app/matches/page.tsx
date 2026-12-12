@@ -98,7 +98,7 @@ async function Matches({ searchParams }: { searchParams: PageProps<"/matches">["
             )}
             <MethodBadge method={featured.match_method} rejected={rejectedByAI(featured)} />
           </div>
-          <blockquote className="m-0 mt-8 max-w-[1100px] text-[clamp(34px,5.4vw,76px)] leading-[1.02] font-extrabold tracking-[-0.03em] text-balance md:mt-10">
+          <blockquote className="m-0 mt-8 max-w-[1100px] text-[clamp(22px,2.6vw,34px)] leading-[1.2] font-bold tracking-[-0.01em] text-balance md:mt-10">
             {quoted(reason(featured))}
           </blockquote>
           <p className="m-0 mt-7 max-w-[620px] text-[15px] leading-normal text-gray">
@@ -116,7 +116,7 @@ async function Matches({ searchParams }: { searchParams: PageProps<"/matches">["
             key={c.label}
             className={`flex min-w-0 flex-col gap-2 pr-6 md:px-7 md:first:pl-0 ${i > 0 ? "md:border-l md:border-line" : ""}`}
           >
-            <dd className="font-display num m-0 text-[clamp(56px,6vw,88px)]">{formatInt(c.value)}</dd>
+            <dd className="font-display num m-0 text-[40px] md:text-[48px]">{formatInt(c.value)}</dd>
             <dt className="text-[15px] font-bold">{c.label}</dt>
             <span className="text-[13px] leading-normal text-gray">{c.hint}</span>
           </div>

@@ -35,13 +35,13 @@
   --safe-right: env(safe-area-inset-right, 0px);
 
   /* The globe's stage, shared by Import (spin) and Hartă (map): pages reserve the same height. */
-  --globe-h-import: clamp(340px, 50svh, 520px);
+  --globe-h-import: clamp(260px, 38svh, 380px);
   --globe-h-map: clamp(360px, 56svh, 560px);
 }
 @media (width >= 48rem) {
   :root {
-    --globe-h-import: 760px;
-    --globe-h-map: 840px;
+    --globe-h-import: 520px;
+    --globe-h-map: 680px;
   }
 }
 
@@ -143,19 +143,19 @@ nav {
 
 /* Fluid display sizes: the design's desktop px down to a phone. */
 @utility text-hero {
-  font-size: clamp(64px, 14vw, 220px);
+  font-size: clamp(44px, 7vw, 96px);
 }
 @utility text-screen {
-  font-size: clamp(48px, 9vw, 128px);
+  font-size: clamp(36px, 5vw, 72px);
 }
 @utility text-figure {
-  font-size: clamp(56px, 10vw, 168px);
+  font-size: clamp(56px, 7vw, 104px);
 }
 @utility text-amount {
-  font-size: clamp(44px, 7vw, 120px);
+  font-size: clamp(32px, 4vw, 56px);
 }
 @utility text-section {
-  font-size: clamp(32px, 4vw, 48px);
+  font-size: clamp(24px, 2.2vw, 30px);
 }
 
 /* ---------- surfaces ---------- */
