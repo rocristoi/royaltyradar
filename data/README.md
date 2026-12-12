@@ -10,6 +10,9 @@ datele sintetice (80 de piese, RO/DE/TR/FR, ~40 de greșeli plantate) le înlocu
 | `dsp_usage.csv` | territory, dsp, reported_title, isrc, streams, period |
 | `answer_key.csv` | song_id, territory, error_type, note (doar pentru test) |
 
+Datele demo se generează determinist cu `python scripts/generate_data.py` (seed 42): 80 de piese, 40 de greșeli plantate,
+plus teste de potrivire care NU sunt greșeli (variante „Radio Edit”/„feat.”, ISRC lipsă, titluri străine asemănătoare).
+
 `catalog.csv` și `registrations.csv` au câte un rând per autor (o piesă cu 3 autori = 3 rânduri).
 `share_pct` e în procente (0–100). `territory` e cod ISO din 2 litere: RO, DE, TR, FR.
 
