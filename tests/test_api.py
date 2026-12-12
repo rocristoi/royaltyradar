@@ -25,14 +25,14 @@ def upload(catalog=CATALOG):
     return client.post("/api/dataset", files=files)
 
 
-def test_overview_reports_pending_steps():
+def test_overview_reports_totals():
     body = client.get("/api/overview").json()
     assert body["territories"] == ["RO", "DE", "TR", "FR"]
     assert body["settings"]["rate_eur_per_stream"] > 0
     assert set(body["dataset"]["counts"]) == {"catalog", "registrations", "dsp_usage"}
-    # Remove once totals_by_territory() is implemented.
-    assert body["pending"] == "totals_by_territory"
-    assert body["issue_count"] > 0
+    assert body["pending"] is None
+    assert body["issue_count"] > 0 and body["total_eur"] > 0
+    assert body["by_territory"][0]["blocked_eur"] >= body["by_territory"][-1]["blocked_eur"]
 
 
 def test_upload_and_song_detail():

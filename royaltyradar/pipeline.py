@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 import pandas as pd
 
 from .diagnose import Issue, diagnose_frames
-from .estimate import blocked_eur, totals_by_territory
+from .estimate import apply_estimates, headline, totals_by_territory
 from .matching import Matches
 
 
@@ -24,7 +24,14 @@ class Analysis:
 
     @property
     def total_eur(self) -> float:
-        return sum(i.blocked_eur for i in self.issues)
+        """Capped per song × territory (see estimate.py), so it is never double-counted."""
+        if self.by_territory is None:
+            return sum(i.blocked_eur for i in self.issues)
+        return round(float(self.by_territory["blocked_eur"].sum()), 2)
+
+    @property
+    def headline(self) -> str:
+        return headline(self.by_territory) if self.by_territory is not None else ""
 
 
 def analyze(frames: dict[str, pd.DataFrame]) -> Analysis:
@@ -33,9 +40,7 @@ def analyze(frames: dict[str, pd.DataFrame]) -> Analysis:
     except NotImplementedError:
         return Analysis(pending="diagnose")
 
-    for issue in issues:
-        if not issue.blocked_eur:
-            issue.blocked_eur = blocked_eur(issue.streams, issue.missing_share_pct)
+    apply_estimates(issues)
     issues.sort(key=lambda i: i.blocked_eur, reverse=True)
 
     try:
