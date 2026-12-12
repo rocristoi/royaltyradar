@@ -1,0 +1,10 @@
+{
+  "currency": "EUR",
+  "note": "Tarife SIMULATE, EUR per ascultare, partea autorilor",
+  "rates": {
+    "RO": 0.0008,
+    "DE": 0.0012,
+    "TR": 0.0009,
+    "FR": 0.0011
+  }
+}

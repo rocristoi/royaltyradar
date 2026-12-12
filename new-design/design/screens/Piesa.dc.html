@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Royalty Radar · Song details</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+--rr-white:#FFFFFF;--rr-step-1:#F7F7F5;--rr-step-2:#F1F1EE;--rr-step-3:#E7E7E3;
+--rr-ink:#111110;--rr-gray:#66645E;--rr-gray-dim:#9A978F;
+--rr-line:rgba(17,17,16,0.14);--rr-line-strong:rgba(17,17,16,0.24);
+--rr-money:#F04E00;--rr-critical:#C8262B;--rr-medium:#8A6A00;--rr-info:#4F6078;
+--rr-font:'Archivo',ui-sans-serif,system-ui,sans-serif;
+--rr-display-stretch:62%;
+--rr-radius-sm:6px;--rr-radius-lg:24px;--rr-radius-pill:999px;
+--rr-ease:cubic-bezier(0.2,0.7,0.2,1);
+}
+body{margin:0;background:#FFFFFF}
+.rr{font-family:var(--rr-font);font-stretch:100%;color:var(--rr-ink);background:#FFFFFF;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+.rr *{box-sizing:border-box}
+.num{font-variant-numeric:tabular-nums}
+.disp{font-stretch:62%;font-weight:900;text-transform:uppercase;letter-spacing:-0.01em;line-height:0.86}
+.ro{font-stretch:75%;font-weight:600;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#66645E;font-variant-numeric:tabular-nums}
+a{color:#111110;text-decoration:none}a:hover{color:#111110}
+.rr button{font-family:inherit}
+
+.rr :focus-visible{outline:2px solid #111110;outline-offset:3px}
+.btn-bone{transition:box-shadow .2s,transform .15s}
+.btn-bone:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,0.3),0 16px 32px -12px rgba(17,17,16,0.6) !important}
+.btn-bone:active{transform:translateY(1px)}
+
+.d{width:100%;border-collapse:separate;border-spacing:0;overflow:clip}
+.d th{font-stretch:75%;font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#66645E;text-align:left;padding:0 16px 12px;border-bottom:1px solid rgba(17,17,16,0.24)}
+.d td{padding:16px;border-bottom:1px solid rgba(17,17,16,0.09);vertical-align:middle;font-size:15px}
+.d tbody tr:last-child td,.d tbody tr:last-child th{border-bottom:none !important}
+.d th:first-child,.d td:first-child{padding-left:14px}
+.dt{width:100%;border-collapse:separate;border-spacing:0;overflow:clip}
+.dt th{font-stretch:75%;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#66645E;text-align:left;padding:0 8px 6px 0;border-bottom:1px solid #111110}
+.dt td{font-size:12px;padding:8px 8px 8px 0;border-bottom:1px solid rgba(17,17,16,0.14);color:#111110}
+.dt tbody tr:last-child td{border-bottom:none}
+.crumb{color:#66645E}.crumb:hover{color:#111110}
+
+/* Detail pages: the hero over the globe from Issues, then frosted cards (no frames) */
+.dt-main{position:relative;padding:12px 32px 112px}
+.dt-hero{position:relative;view-transition-name:rr-song-hero;view-transition-class:rr-up rr-p-piesa;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:28px 56px}
+.dt-title{margin:20px 0 0 -0.035em;font-size:max(64px,min(10.5vw,19vh));line-height:0.84;letter-spacing:-0.02em}
+.dt-side{display:flex;flex-direction:column;align-items:flex-end;gap:18px;padding-bottom:6px}
+.dt-amt{font-size:max(80px,min(8.5vw,14vh));padding-bottom:12px;color:#F04E00;white-space:nowrap}
+.dt-cards{display:flex;flex-wrap:wrap;gap:16px;margin-top:44px;align-items:flex-start}
+.dt-amt{transition:color .6s}.dt-amt[data-ready="true"]{color:#111110} /* orange = still blocked, black = ready to claim */
+.dt-next{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:24px;margin-top:32px}
+@media (max-width:1000px){.gl{display:none}.dt-hero{grid-template-columns:1fr}.dt-side{align-items:flex-start}}
+@keyframes docIn{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes lineIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.doc{animation:docIn 0.7s cubic-bezier(0.2,0.7,0.2,1) both}
+.doc .l{animation:lineIn 0.45s cubic-bezier(0.2,0.7,0.2,1) both}
+.doc .l1{animation-delay:0.25s}.doc .l2{animation-delay:0.4s}.doc .l3{animation-delay:0.55s}.doc .l4{animation-delay:0.7s}.doc .l5{animation-delay:0.85s}.doc .l6{animation-delay:1s}
+.doc-actions{animation:lineIn 0.45s 1.1s cubic-bezier(0.2,0.7,0.2,1) both}
+@media (prefers-reduced-motion: reduce){.doc,.doc .l,.doc-actions{animation:none}}
+
+/* arriving on this page: its parts come in with it */
+:root::view-transition-group(*.rr-p-piesa){animation:rr-in var(--rr-swipe) var(--rr-swipe-ease) both}
+</style>
+</helmet>
+<div class="rr" style="position: relative; min-height: 100vh; overflow: clip">
+<div class="hero-sky" aria-hidden="true" style="top: -88px; left: 0; right: 0"><div class="globe-spot" data-cc="DE" data-done="{{done}}"></div><dc-import name="Glob" spin="{{ true }}" fill="{{ true }}" view="issues" hint-size="100%,1300px"></dc-import></div>
+<div style="position: relative; z-index: 50"><dc-import name="Nav" active="Issues" hint-size="100%,96px"></dc-import></div>
+<main class="dt-main">
+<nav aria-label="Breadcrumb" class="rr-clear" style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: #66645E"><a href="Probleme.dc.html" class="crumb">Top issues</a><span aria-hidden="true">/</span><span style="color: #111110">Străzile Ne Țin Minte</span></nav>
+<article class="dt-hero" aria-label="Issue">
+<div style="min-width: 0">
+<div class="rr-clear" style="display: flex; align-items: center; gap: 14px; margin-top: 26px"><span style="display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px 0 10px; border-radius: 6px; border: 1px solid rgba(17,17,16,0.18); background: rgba(255,255,255,0.7); color: #4F6078; font-size: 13px; font-weight: 700; white-space: nowrap"><svg width="13" height="13" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.4" fill="none" stroke="#4F6078" stroke-width="1.6"></circle></svg>Info</span><span class="ro" style="color: #111110">Germany / GEMA</span></div>
+<h1 class="disp dt-title">Străzile Ne<br>Țin Minte</h1>
+<div class="rr-clear" style="margin-top: 52px"><p class="num" style="margin: 0; display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 14px; color: #66645E"><span style="color: #111110; font-weight: 700">Maelis</span><span>ISWC T-936.767.846-9</span><span>ISRC ROM3D2269164</span><span><span style="color: #111110">2,156,232</span> streams in DE</span></p>
+<p style="margin: 14px 0 0; max-width: 720px; font-size: 22px; line-height: 1.45; color: #111110">At GEMA, Andrei Mărgineanu is listed without an IPI, and his name is spelled without the “ă”. <span style="color: #66645E">Without an IPI, GEMA cannot assign his 50% share, so the money stays unpaid.</span></p></div>
+</div>
+<div class="dt-side">
+<span class="disp num dt-amt" data-ready="{{readyAttr}}">€4,312</span>
+<span class="rr-clear" style="font-size: 14px; color: #66645E">{{amtText}}</span>
+</div>
+</article>
+<div class="dt-cards">
+<section aria-label="Differences" class="glass-card" style="flex: 999 1 640px; min-width: 0; padding: 40px 40px 36px; view-transition-name: rr-song-diff; view-transition-class: rr-up rr-p-piesa">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 24px">
+<h2 class="disp" style="margin: 0; font-size: 48px">Your catalog vs. GEMA</h2>
+<span style="font-size: 13px; color: #66645E">2 to fix, 7 match</span>
+</div>
+<div style="overflow-x: auto">
+<table class="d" style="min-width: 620px">
+<thead><tr><th scope="col" style="width: 22%">Field</th><th scope="col" style="width: 28%">Catalog</th><th scope="col" style="width: 28%">On file at GEMA</th><th scope="col" style="width: 22%">Status</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="text-align: left; font-weight: 400; font-size: 13px; color: #66645E; padding: 16px 16px 16px 14px; border-bottom: 1px solid rgba(17,17,16,0.09)">Title</th><td style=""><span style="color: #111110; font-weight: 400">Străzile Ne Țin Minte</span></td><td style=""><span style="color: #111110">Străzile Ne Țin Minte</span></td><td style=""><span style="font-size: 13px; color: #66645E">Match</span></td></tr>
+<tr><th scope="row" style="text-align: left; font-weight: 400; font-size: 13px; color: #66645E; padding: 16px 16px 16px 14px; border-bottom: 1px solid rgba(17,17,16,0.09)">Artist</th><td style=""><span style="color: #111110; font-weight: 400">Maelis</span></td><td style=""><span style="color: #111110">Maelis</span></td><td style=""><span style="font-size: 13px; color: #66645E">Match</span></td></tr>
+<tr><th scope="row" style="text-align: left; font-weight: 400; font-size: 13px; color: #66645E; padding: 16px 16px 16px 14px; border-bottom: 1px solid rgba(17,17,16,0.09)">ISWC</th><td style=""><span class="num" style="color: #111110; font-weight: 400">T-936.767.846-9</span></td><td style=""><span class="num" style="color: #111110">T-936.767.846-9</span></td><td style=""><span style="font-size: 13px; color: #66645E">Match</span></td></tr>
+<tr><th scope="row" style="background: #F1F1EE; text-align: left; font-weight: 400; font-size: 13px; color: #111110; padding: 16px 16px 16px 14px; border-bottom: 1px solid rgba(17,17,16,0.09)">Composer</th><td style="background: #F1F1EE; "><span style="color: #111110; font-weight: 700">Andrei M<mark style="background: transparent; color: #111110; outline: 1px solid #111110; outline-offset: 1px; border-radius: 2px; padding: 0 2px">ă</mark>rgineanu</span></td><td style="background: #F1F1EE; "><span style="color: #111110">Andrei M<mark style="background: transparent; color: #111110; outline: 1px solid #111110; outline-offset: 1px; border-radius: 2px; padding: 0 2px">a</mark>rgineanu</span></td><td style="background: #F1F1EE; "><span style="display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px 0 10px; border-radius: 6px; border: 1px solid rgba(17,17,16,0.18); color: #4F6078; font-size: 13px; font-weight: 700; white-space: nowrap"><svg width="13" height="13" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.4" fill="none" stroke="#4F6078" stroke-width="1.6"></circle></svg>Missing “ă”</span></td></tr>
+<tr><th scope="row" style="background: #F1F1EE; text-align: left; font-weight: 400; font-size: 13px; color: #111110; padding: 16px 16px 16px 14px; border-bottom: 1px solid rgba(17,17,16,0.09)">Composer IPI</th><td style="background: #F1F1EE; "><span class="num" style="color: #111110; font-weight: 700">00786579303</span></td><td style="background: #F1F1EE; "><span style="display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border: 1px dashed rgba(17,17,16,0.5); border-radius: 4px; color: #111110; font-size: 14px">missing</span></td><td style="background: #F1F1EE; "><span style="display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px 0 10px; border-radius: 6px; border: 1px solid rgba(17,17,16,0.18); color: #4F6078; font-size: 13px; font-weight: 700; white-space: nowrap"><svg width="13" height="13" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.4" fill="none" stroke="#4F6078" stroke-width="1.6"></circle></svg>Missing IPI</span></td></tr>
+<tr><th scope="row" style="text-align: left; font-weight: 400; font-size: 13px; color: #66645E; padding: 16px 16px 16px 14px; border-bottom: 1px solid rgba(17,17,16,0.09)">Lyricist</th><td style=""><span style="color: #111110; font-weight: 400">Ioana Șerban</span></td><td style=""><span style="color: #111110">Ioana Șerban</span></td><td style=""><span style="font-size: 13px; color: #66645E">Match</span></td></tr>
+<tr><th scope="row" style="text-align: left; font-weight: 400; font-size: 13px; color: #66645E; padding: 16px 16px 16px 14px; border-bottom: 1px solid rgba(17,17,16,0.09)">Lyricist IPI</th><td style=""><span class="num" style="color: #111110; font-weight: 400">00219540831</span></td><td style=""><span class="num" style="color: #111110">00219540831</span></td><td style=""><span style="font-size: 13px; color: #66645E">Match</span></td></tr>
+<tr><th scope="row" style="text-align: left; font-weight: 400; font-size: 13px; color: #66645E; padding: 16px 16px 16px 14px; border-bottom: 1px solid rgba(17,17,16,0.09)">Composer share</th><td style=""><span class="num" style="color: #111110; font-weight: 400">50%</span></td><td style=""><span class="num" style="color: #111110">50%</span></td><td style=""><span style="font-size: 13px; color: #66645E">Match</span></td></tr>
+<tr><th scope="row" style="text-align: left; font-weight: 400; font-size: 13px; color: #66645E; padding: 16px 16px 16px 14px; border-bottom: 1px solid rgba(17,17,16,0.09)">Lyricist share</th><td style=""><span class="num" style="color: #111110; font-weight: 400">50%</span></td><td style=""><span class="num" style="color: #111110">50%</span></td><td style=""><span style="font-size: 13px; color: #66645E">Match</span></td></tr>
+</tbody>
+</table>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 20px; margin-top: 36px">
+<button type="button" class="btn-main" onClick="{{solve}}" style="height: 60px; padding: 0 40px; font-size: 18px">Fix this</button>
+<span style="font-size: 14px; line-height: 1.5; color: #66645E; max-width: 380px">Creates a correction request for GEMA, using the values from your catalog.</span>
+</div>
+</section>
+<section aria-label="Correction" style="flex: 1 1 500px; min-width: 0; view-transition-name: rr-song-doc; view-transition-class: rr-up rr-p-piesa">
+<sc-if value="{{empty}}" hint-placeholder-val="{{ true }}">
+<div class="glass-card" style="display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; min-height: 640px; padding: 40px; border-style: dashed; border-color: rgba(17,17,16,0.28); text-align: center">
+<p class="disp" style="margin: 0; font-size: 40px">Your correction</p>
+<p style="margin: 0; max-width: 300px; font-size: 14px; line-height: 1.5; color: #66645E">Click Fix this. We fill in the document from your catalog, ready to send.</p>
+</div>
+</sc-if>
+<sc-if value="{{shown}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<article class="doc" aria-label="Correction request to GEMA" style="background: #FFFFFF; color: #111110; border: 1px solid #111110; border-radius: 4px; padding: 40px 40px 34px; display: flex; flex-direction: column; gap: 22px">
+<div class="l l1" style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 2px solid #111110">
+<span class="disp" style="font-size: 26px; line-height: 1">Royalty Radar</span>
+<span class="num" style="font-size: 11px; color: #66645E">Ref. RR-DE-0007 / 12 Dec 2026</span>
+</div>
+<div class="l l2" style="display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 5px 16px; font-size: 12px; line-height: 1.5">
+<span style="font-stretch: 75%; color: #66645E; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding-top: 2px">To</span><span>GEMA, Work Registration</span>
+<span style="font-stretch: 75%; color: #66645E; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding-top: 2px">From</span><span>Northbeat Publishing (fictitious)</span>
+<span style="font-stretch: 75%; color: #66645E; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding-top: 2px">Subject</span><span style="font-weight: 700">Composer name and missing IPI: Străzile Ne Țin Minte</span>
+<span style="font-stretch: 75%; color: #66645E; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding-top: 2px">Work</span><span class="num" style="font-size: 11px">ISWC T-936.767.846-9 / ISRC ROM3D2269164 / Maelis</span>
+</div>
+<div class="l l3" style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-stretch: 75%; color: #66645E; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding-top: 2px">Issue</span>
+<p style="margin: 0; font-size: 13px; line-height: 1.6">The composer is registered as “Andrei Margineanu” (missing diacritic) and without an IPI number. His 50% share of royalties from 2,156,232 streams in Germany cannot be allocated.</p>
+</div>
+<div class="l l4" style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-stretch: 75%; color: #66645E; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding-top: 2px">Correct values</span>
+<table class="dt">
+<thead><tr><th scope="col" style="width: 24%">Role</th><th scope="col" style="width: 34%">Name</th><th scope="col" style="width: 28%">IPI</th><th scope="col" style="width: 14%; text-align: right">Share</th></tr></thead>
+<tbody>
+<tr><td>Composer</td><td style="font-weight: 700">Andrei M<span style="text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px">ă</span>rgineanu</td><td class="num" style="font-size: 11px; font-weight: 700"><span style="text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px">00786579303</span></td><td class="num" style="text-align: right">50%</td></tr>
+<tr><td>Lyricist</td><td>Ioana Șerban</td><td class="num" style="font-size: 11px">00219540831</td><td class="num" style="text-align: right">50%</td></tr>
+</tbody>
+</table>
+</div>
+<div class="l l5" style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-stretch: 75%; color: #66645E; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding-top: 2px">Request</span>
+<p style="margin: 0; font-size: 13px; line-height: 1.6">Please correct the composer name to “Andrei Mărgineanu”, add the IPI above to the work registration, and release the royalties held for his share.</p>
+</div>
+<div class="l l6" style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; padding-top: 14px; border-top: 1px solid rgba(17,17,16,0.2); font-size: 12px; color: #66645E">
+<span>Northbeat Publishing (fictitious)</span>
+<span class="num" style="font-size: 10px">1 / 1</span>
+</div>
+</article>
+<div class="doc-actions" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<button type="button" class="btn-ghost">Download PDF</button>
+<button type="button" class="btn-ghost">Download CSV</button>
+<span style="display: flex; align-items: center; gap: 12px; font-size: 13px; color: #66645E; margin-left: auto">Ready to send to GEMA<sc-if value="{{isReady}}"><button type="button" class="btn-text" style="font-size: 13px" onClick="{{unready}}">Not ready yet</button></sc-if></span>
+</div>
+</div>
+</sc-if>
+</section>
+</div>
+<sc-if value="{{isReady}}"><div class="dt-next">
+<p class="num" style="margin: 0; max-width: 620px; font-size: 15px; line-height: 1.5; color: #66645E">{{leftText}}</p>
+<a href="{{nextHref}}" class="btn-main" onClick="{{next}}" style="height: 64px; padding: 0 44px; font-size: 20px">{{nextText}}</a>
+</div>
+</sc-if>
+</main>
+<dc-import name="Mesaj" hint-size="100%,0px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"docVisible":{"editor":"boolean","default":false,"label":"Show the generated correction"},"$preview":{"width":1440,"height":1520}}'>
+// Every issue: number, country, blocked amount. Same values as on the Issues page
+const OWED = '1DE9943 2DE7452 3DE4312 4TR3903 5FR3796 6TR3341 7TR1920 8DE1684 9DE1428 10TR934 11DE412 12FR388 13FR331 14DE318 15FR276 16DE264 17FR242 18DE221 19FR207 20FR168 21DE148 22FR117 23TR96 24DE86 25TR74 26FR69 27TR63 28TR58 29TR49 30TR41'.split(' ').map((s) => { const m = s.match(/^(\d+)(\D+)(\d+)$/); return { rank: +m[1], cc: m[2], amt: +m[3] }; });
+const load = (k, d) => { try { return JSON.parse(sessionStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const save = (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const total = (list) => list.reduce((a, r) => a + r.amt, 0);
+// how much of each country's money is ready to claim, for the globe: "0.4 0 1" = Germany, Turkey, France
+const doneShare = (ready) => ['DE', 'TR', 'FR'].map((cc) => { const l = OWED.filter((r) => r.cc === cc); return (total(l.filter((r) => ready[r.rank])) / total(l)).toFixed(3); }).join(' ');
+// The next issue to fix: the same country first if the list was filtered, then the next number
+const nextOf = (rank, ready) => { const cc = (load('rr-list', null) || {}).cc, open = OWED.filter((r) => !ready[r.rank] && r.rank !== rank), same = open.filter((r) => r.cc === cc), pool = same.length ? same : open; return pool.find((r) => r.rank > rank) || pool[0]; };
+const f = (v) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const toast = (text, undo) => dispatchEvent(new CustomEvent('rr:toast', { detail: { text, undo } }));
+class Component extends DCLogic {
+  constructor(props) { super(props);
+    // ready = its document was made, by “Fix” on the Issues page or by “Fix this” here
+    this.state = { ready: load('rr-ready', {}) };
+  }
+  componentDidMount() { if (load('rr-new', 0) === 3) { save('rr-new', 0); this.say(); } }
+  componentWillUnmount() { save('rr-back', Date.now()); }
+  say() { toast('Străzile Ne Țin Minte is ready. €4,312 to claim.', () => this.mark(false)); }
+  mark(on) { const ready = { ...load('rr-ready', {}), 3: true }; if (!on) delete ready[3]; save('rr-ready', ready); this.setState({ ready }); }
+  renderVals() {
+    const rd = this.state.ready, isReady = !!rd[3], shown = isReady || (this.props.docVisible ?? false), open = OWED.filter((r) => !rd[r.rank]), n = nextOf(3, rd);
+    return { readyAttr: String(isReady), amtText: (isReady ? 'ready to claim' : 'blocked') + ' at GEMA, Andrei’s share (50%)', shown, empty: !shown, isReady, done: doneShare(rd), unready: () => this.mark(false),
+      solve: () => { if (!isReady) { this.mark(true); this.say(); } },
+      leftText: open.length ? '€' + f(total(open)) + ' still blocked in ' + open.length + (open.length === 1 ? ' issue.' : ' issues.') : 'All 30 issues are ready.',
+      nextHref: n ? 'Inregistrare.dc.html' : 'Final.dc.html', nextText: n ? 'Fix next issue' : 'Finish',
+      next: () => { if (n) { save('rr-issue', n.rank); save('rr-fix', n.rank); save('rr-new', n.rank); save('rr-ready', { ...rd, [n.rank]: true }); } } };
+  }
+}
+</script>
+</body>
+</html>

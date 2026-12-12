@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Royalty Radar · Import</title>
+<script src="./support.js?v=1797098287231"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+--rr-white:#FFFFFF;--rr-step-1:#F7F7F5;--rr-step-2:#F1F1EE;--rr-step-3:#E7E7E3;
+--rr-ink:#111110;--rr-gray:#66645E;--rr-gray-dim:#9A978F;
+--rr-line:rgba(17,17,16,0.14);--rr-line-strong:rgba(17,17,16,0.24);
+--rr-money:#F04E00;--rr-critical:#C8262B;--rr-medium:#8A6A00;--rr-info:#4F6078;
+--rr-font:'Archivo',ui-sans-serif,system-ui,sans-serif;
+--rr-display-stretch:62%;
+--rr-radius-sm:6px;--rr-radius-lg:24px;--rr-radius-pill:999px;--rr-radius-container:32px;
+--rr-ease:cubic-bezier(0.2,0.7,0.2,1);
+}
+body{margin:0;background:#FFFFFF}
+.rr{font-family:var(--rr-font);font-stretch:100%;color:var(--rr-ink);background:#FFFFFF;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+.rr *{box-sizing:border-box}
+.num{font-variant-numeric:tabular-nums}
+.disp{font-stretch:62%;font-weight:900;text-transform:uppercase;letter-spacing:-0.01em;line-height:0.86}
+.ro{font-stretch:75%;font-weight:600;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#66645E;font-variant-numeric:tabular-nums}
+a{color:#111110;text-decoration:none}a:hover{color:#111110}
+.rr button{font-family:inherit}
+
+.rr :focus-visible{outline:2px solid #111110;outline-offset:3px}
+.btn-bone{transition:box-shadow .2s,transform .15s}
+.btn-bone:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,0.3),0 16px 32px -12px rgba(17,17,16,0.6) !important}
+.btn-bone:active{transform:translateY(1px)}
+
+/* Hero. The sphere is sized from the window only (Glob.dc.html), so the title and the cards can change without moving it */
+.stage{position:relative}
+.stage>.hero-sky{height:auto;bottom:0}
+.stage>.hero-sky>.globe-spot{left:80%}
+.hero-copy{position:relative;padding:54px 0 36px;view-transition-name:rr-hero}
+/* Page transition: names for the parts that move on their own (the rules are in Nav.dc.html and Glob.dc.html) */
+.upa__panel:nth-child(1){view-transition-name:rr-card-1}
+.upa__panel:nth-child(2){view-transition-name:rr-card-2}
+.upa__panel:nth-child(3){view-transition-name:rr-card-3}
+/* Coming back to Import, its parts arrive with the page */
+html::view-transition-group(rr-hero),html::view-transition-group(rr-card-1),html::view-transition-group(rr-card-2),html::view-transition-group(rr-card-3){animation:rr-in var(--rr-swipe) var(--rr-swipe-ease) both}
+html::view-transition-new(rr-hero),html::view-transition-new(rr-card-1),html::view-transition-new(rr-card-2),html::view-transition-new(rr-card-3){animation:none}
+.hero-title{margin:0 0 0 -0.035em;font-size:max(72px,min(17vw,24vh));letter-spacing:-0.02em;line-height:0.84}
+.hero-foot{margin-top:clamp(18px,2.6vh,28px)}
+@media (max-width:1140px){.hero-title{font-size:max(72px,min(22vw,24vh))}}
+/* Reading the files: the beam goes round the globe, the rows are counted in the title, the cards step back */
+.hero-foot p{min-height:4.5em} /* the cards stay put while the text changes */
+.stage[data-scan="1"] .upa{pointer-events:none}
+.stage[data-scan="1"] .upa__panel>*{filter:opacity(0.3)}
+.scan-dot{display:inline-block;width:10px;height:10px;margin-right:12px;border-radius:50%;background:#FFFFFF;animation:scanDot 0.7s ease-in-out infinite alternate}
+@keyframes scanDot{from{opacity:0.25}to{opacity:1}}
+/* A file that cannot be used: the card says why and what to do */
+.upa .upa__panel[data-bad="true"]{border-color:#C8262B}
+.upa__bad{display:flex;gap:10px;margin:0 0 16px;max-width:360px;font-size:15px;line-height:1.45;color:#111110}
+.upa__bad svg{flex-shrink:0;margin-top:3px}
+.upa__peek b.upa__badpeek{color:#C8262B}
+
+/* Upload cards, logic from AccordionGallery (React Bits, reactbits.dev) */
+.upa {
+  --gap: 8px;
+  --open: 0.56;   --grow: 2.545;   --wide: calc((100cqw - 2 * var(--gap)) * var(--open) - 2px);
+  --dur: 0.6s;
+  --out: cubic-bezier(0.165, 0.84, 0.44, 1);
+  container-type: inline-size;
+  position: relative;
+  display: flex;
+  gap: var(--gap);
+  height: clamp(350px, 42vh, 420px);
+}
+.upa__panel {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(17, 17, 16, 0.14);
+  border-radius: var(--rr-radius-container, 32px);
+  background: rgba(247, 247, 245, 0.6);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+  cursor: pointer;
+  transition: flex-grow var(--dur) var(--out), background-color var(--dur) var(--out), border-color var(--dur) var(--out);
+}
+.upa__panel[data-on="true"] { flex-grow: var(--grow); background: rgba(255, 255, 255, 0.72); border-color: rgba(17, 17, 16, 0.5); cursor: default; }
+.upa__panel[data-loaded="false"] { border-style: dashed; border-color: rgba(17, 17, 16, 0.4); }
+.upa__panel[data-drop="true"] { background: rgba(241, 241, 238, 0.8); border-color: var(--rr-ink); }
+
+.upa__head { position: relative; z-index: 2; margin: 0; }
+.upa__head button {
+  display: block; width: 100%; padding: 26px 24px 8px; border: 0; background: none; color: var(--rr-ink); text-align: left; cursor: inherit;
+  font: inherit; font-size: clamp(26px, 2.7cqw, 48px); font-stretch: 62%; font-weight: 900; line-height: 0.86; letter-spacing: -0.01em; text-transform: uppercase; white-space: nowrap;
+}
+.upa__head button:focus-visible { outline: 2px solid var(--rr-ink); outline-offset: -6px; }
+
+.upa__media {
+  position: absolute; top: 0; right: 0; bottom: 0; z-index: 0; width: calc(var(--wide) * 0.54); padding: 30px 0 0 24px; overflow: hidden;
+  opacity: 0.45; transform: translateX(var(--drift, 0));
+  /* Fades are masks, not white overlays, so the frosted glass shows through. Closed: only a middle strip. Open: soft right and bottom edge. */
+  --m-a: 24%; --m-b: 46%; --m-c: 52%; --m-d: 72%; --m-r: 100%;
+  -webkit-mask-image: linear-gradient(180deg, transparent var(--m-a), #000 var(--m-b), #000 var(--m-c), transparent var(--m-d)), linear-gradient(90deg, #000 var(--m-r), transparent);
+  mask-image: linear-gradient(180deg, transparent var(--m-a), #000 var(--m-b), #000 var(--m-c), transparent var(--m-d)), linear-gradient(90deg, #000 var(--m-r), transparent);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+  transition: opacity var(--dur) var(--out), transform var(--dur) var(--out), --m-a var(--dur) var(--out), --m-b var(--dur) var(--out), --m-c var(--dur) var(--out), --m-d var(--dur) var(--out), --m-r var(--dur) var(--out);
+}
+.upa__panel[data-on="true"] .upa__media { --m-a: 0%; --m-b: 0%; --m-c: 78%; --m-d: 100%; --m-r: var(--m-open-r, 70%); }
+.upa__panel[data-side="left"] { --drift: 28px; }
+.upa__panel[data-side="right"] { --drift: -28px; }
+.upa__panel[data-on="true"] .upa__media { opacity: 1; }
+@property --m-a { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --m-b { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --m-c { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
+@property --m-d { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
+@property --m-r { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
+.upa__table { width: max-content; min-width: 100%; margin-top: 14px; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--rr-gray); }
+.upa__table th { padding: 0 20px 8px 0; font-stretch: 75%; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-align: left; color: var(--rr-ink); white-space: nowrap; }
+.upa__table td { height: 32px; padding: 0 20px 0 0; border-top: 1px solid rgba(17, 17, 16, 0.1); white-space: nowrap; }
+
+.upa__detail {
+  position: absolute; left: 0; top: 0; bottom: 0; z-index: 1; width: calc(var(--wide) * 0.46); padding: 78px 0 24px 24px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+}
+.upa__detail > * { opacity: 0; transform: translateX(-14px); transition: opacity calc(var(--dur) * 0.5) var(--out), transform calc(var(--dur) * 0.5) var(--out); }
+.upa__panel[data-on="false"] .upa__detail { visibility: hidden; transition: visibility 0s calc(var(--dur) * 0.5); }
+.upa__panel[data-on="true"] .upa__detail > * { opacity: 1; transform: none; transition-duration: var(--dur); }
+.upa__panel[data-on="true"] .upa__detail > :nth-child(2) { transition-delay: 0.06s; }
+.upa__desc { margin: 0; max-width: 300px; font-size: 15px; line-height: 1.5; color: var(--rr-gray); }
+.upa__count { font-size: clamp(88px, 9cqw, 150px); font-stretch: 62%; font-weight: 900; line-height: 0.86; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.upa__unit { margin-left: 10px; font-size: 15px; color: var(--rr-gray); }
+.upa__file { display: flex; align-items: center; gap: 16px; margin-top: 18px; font-size: 13px; color: var(--rr-gray); white-space: nowrap; }
+.upa__drop { margin: 0 0 16px; font-size: clamp(22px, 2.1cqw, 30px); font-weight: 700; letter-spacing: -0.01em; line-height: 1.15; }
+.upa__row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; font-size: 13px; color: var(--rr-gray); }
+.upa__choose { height: 46px; padding: 0 22px; border: 1px solid var(--rr-ink); border-radius: 999px; background: var(--rr-white); color: var(--rr-ink); font: inherit; font-stretch: 75%; font-size: 15px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; cursor: pointer; transition: background-color 0.15s; }
+.upa__choose:hover { background: var(--rr-step-2); }
+.upa__replace { height: 44px; padding: 0 4px; border: 0; background: none; color: var(--rr-ink); font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; text-decoration-color: var(--rr-gray-dim); text-underline-offset: 4px; cursor: pointer; }
+
+.upa__peek { position: absolute; left: 24px; right: 24px; bottom: 26px; z-index: 2; display: flex; align-items: baseline; gap: 8px; font-size: 14px; color: var(--rr-gray); white-space: nowrap; pointer-events: none; transition: opacity var(--dur) var(--out); }
+.upa__peek b { color: var(--rr-ink); font-size: 44px; font-stretch: 62%; font-weight: 900; line-height: 0.86; font-variant-numeric: tabular-nums; }
+.upa__peek b.upa__todo { font-size: 15px; font-stretch: 100%; font-weight: 700; line-height: 1.2; }
+.upa__panel[data-on="true"] .upa__peek { opacity: 0; transition-duration: 0.15s; }
+
+@media (max-width: 1140px) {
+  .upa { --wide: calc(100cqw - 2px); flex-direction: column; height: auto; }
+  .upa__panel { flex: none; height: 92px; transition: height var(--dur) var(--out), background-color var(--dur) var(--out); }
+  .upa__panel[data-on="true"] { height: 360px; }
+  .upa__detail { width: calc(var(--wide) * 0.6); }
+  .upa__media { width: calc(var(--wide) * 0.4); --m-open-r: 60%; }
+  .upa__panel[data-on="false"] .upa__media { opacity: 0; }
+  .upa__head button { font-size: 32px; }
+  .upa__peek { left: auto; bottom: 34px; }
+  .upa__peek b { font-size: 34px; }
+}
+@media (max-width: 560px) {
+  .upa__detail { width: calc(var(--wide) - 24px); }
+  .upa__media { display: none; }
+  .upa__head button { font-size: 28px; }
+  .upa__peek span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .upa, .upa * { transition: none !important; }
+}
+
+</style>
+</helmet>
+<div class="rr" style="position: relative; min-height: 100vh; overflow: clip">
+<div style="position: relative; z-index: 50"><dc-import name="Nav" active="Import" hint-size="100%,96px"></dc-import></div>
+<main style="padding: 20px 32px 104px">
+<div class="stage" data-scan="{{scan}}">
+<div class="hero-sky"><div class="globe-spot" data-scan="{{scan}}"></div><dc-import name="Glob" spin="{{ true }}" fill="{{ true }}" view="import" hint-size="100%,1300px"></dc-import></div>
+<section aria-label="Upload your files" class="hero-copy">
+<div class="ro" style="position: absolute; top: 22px; left: 0; display: flex; gap: 10px"><span>Countries checked</span><span style="color: #111110">RO DE TR FR</span></div>
+<h1 class="disp hero-title"><span class="num">{{line1}}</span><br>{{line2}}</h1>
+<div class="hero-foot">
+<p class="rr-clear" style="margin: 0; max-width: min(450px, max(33vw, 300px)); font-size: 17px; line-height: 1.5; color: #111110" aria-live="polite">{{intro}}</p>
+</div>
+</section>
+<section aria-label="Your 3 files" class="upa" style="margin-top: 16px">
+<sc-for list="{{files}}" as="f" hint-placeholder-count="3">
+<div class="upa__panel" data-on="{{f.on}}" data-side="{{f.side}}" data-loaded="{{f.loadedAttr}}" data-drop="{{f.dropAttr}}" data-bad="{{f.badAttr}}" onMouseEnter="{{f.open}}" onClick="{{f.open}}" onDragOver="{{f.dragOver}}" onDragLeave="{{f.dragLeave}}" onDrop="{{f.drop}}">
+<h2 class="upa__head"><button type="button" aria-expanded="{{f.on}}" onFocus="{{f.open}}">{{f.name}}</button></h2>
+<div class="upa__media" aria-hidden="true"><span class="ro">{{f.caption}}</span>
+<table class="upa__table"><thead><tr><sc-for list="{{f.columns}}" as="c"><th>{{c}}</th></sc-for></tr></thead><tbody><sc-for list="{{f.rows}}" as="r"><tr><sc-for list="{{r}}" as="c"><td>{{c}}</td></sc-for></tr></sc-for></tbody></table></div>
+<div class="upa__detail">
+<p class="upa__desc">{{f.description}}</p>
+<sc-if value="{{f.loaded}}" hint-placeholder-val="{{ true }}"><div>
+<div><span class="upa__count">{{f.count}}</span><span class="upa__unit">rows</span></div>
+<div class="upa__file"><span>{{f.file}}</span><button type="button" class="upa__replace" onClick="{{f.clear}}">Replace</button></div>
+</div></sc-if>
+<sc-if value="{{f.empty}}" hint-placeholder-val="{{ false }}"><div>
+<sc-if value="{{f.bad}}"><p class="upa__bad" role="alert"><svg width="16" height="16" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.2 L11.3 10.6 H0.7 Z" fill="#C8262B"></path></svg><span><b style="margin-right: 0.28em; word-break: break-word">{{f.badFile}}</b> {{f.badWhy}}</span></p></sc-if><sc-if value="{{f.fresh}}"><p class="upa__drop">Drop your file here</p></sc-if>
+<div class="upa__row"><button type="button" class="upa__choose" onClick="{{f.load}}">{{f.chooseText}}</button><span>CSV, XLSX or TSV</span></div>
+</div></sc-if>
+</div>
+<div class="upa__peek"><sc-if value="{{f.loaded}}" hint-placeholder-val="{{ true }}"><b>{{f.count}}</b><span>rows</span></sc-if><sc-if value="{{f.empty}}" hint-placeholder-val="{{ false }}"><sc-if value="{{f.fresh}}"><b class="upa__todo">Add file</b></sc-if><sc-if value="{{f.bad}}"><b class="upa__todo upa__badpeek">Try another file</b></sc-if></sc-if></div>
+</div>
+</sc-for>
+</section>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 24px; margin-top: 32px">
+<p class="num" style="margin: 0; max-width: 620px; font-size: 15px; line-height: 1.5; color: #66645E">{{statusText}}</p>
+<sc-if value="{{ready}}" hint-placeholder-val="{{ false }}">
+<a href="Harta.dc.html" class="btn-bone" id="rr-analyze" onClick="{{analyze}}" aria-disabled="{{scanning}}" style="display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 54px; padding: 0 28px; border-radius: 999px; border: 1px solid #111110; background: linear-gradient(180deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 55%, rgba(0,0,0,0.25) 100%), #111110; color: #FFFFFF; font-stretch: 75%; font-size: 16px; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; cursor: pointer; text-decoration: none; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 12px 28px -14px rgba(17,17,16,0.45); height: 64px; padding: 0 44px; font-size: 20px"><sc-if value="{{scanning}}"><span class="scan-dot" aria-hidden="true"></span></sc-if>{{goText}}</a>
+</sc-if>
+<sc-if value="{{notReady}}" hint-placeholder-val="{{ true }}">
+<button type="button" disabled="" style="display: inline-flex; align-items: center; height: 64px; padding: 0 44px; border-radius: 999px; border: 1px solid rgba(17,17,16,0.18); background: transparent; color: #66645E; font-stretch: 75%; font-size: 20px; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; cursor: not-allowed">Analyze</button>
+</sc-if>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"show":{"editor":"enum","options":["normal","wrong-type","missing-column"],"default":"normal","label":"State of the third file"},"$preview":{"width":1440,"height":1600}}'>
+const FILES = [{"key": "catalog", "name": "Catalog", "description": "Your works and recordings: title, ISRC, ISWC, writers, shares.", "file": "catalog_2026.csv", "total": 160, "columns": ["title", "isrc", "iswc", "writer", "share"], "rows": [["Străzile Ne Țin Minte", "ROM3D2269164", "T-936.767.846-9", "Andrei Mărgineanu", "50"], ["Străzile Ne Țin Minte", "ROM3D2269164", "T-936.767.846-9", "Ioana Șerban", "50"], ["Hollow Skyline", "ROM3D2252297", "T-721.218.382-5", "Ilinca Sârbulescu", "100"], ["Mâini Reci Pe Volan", "ROA7K2302758", "T-631.691.672-8", "Ilinca Sârbulescu", "50"], ["Mâini Reci Pe Volan", "ROA7K2302758", "T-631.691.672-8", "Sorina Mățăuanu", "50"], ["Dansez Cu Umbra Ta", "ROA7K1992779", "T-677.641.645-0", "Radu Pâslaru", "100"], ["Oglinzi Fără Ramă", "ROM3D2287685", "T-521.209.849-3", "Radu Pâslaru", "70"], ["Oglinzi Fără Ramă", "ROM3D2287685", "T-521.209.849-3", "Tudor Belcin", "30"], ["Dor De Tine În Pixeli", "ROB2Q2161994", "T-867.043.303-6", "Darius Vârlan", "100"]]}, {"key": "registrations", "name": "Registrations", "description": "What is on file at GEMA, MESAM, SACEM and UCMR-ADA.", "file": "registrations.xlsx", "total": 387, "columns": ["society", "title", "iswc", "writer"], "rows": [["GEMA", "Străzile Ne Țin Minte", "T-936.767.846-9", "Andrei Margineanu"], ["GEMA", "Străzile Ne Țin Minte", "T-936.767.846-9", "Ioana Șerban"], ["SACEM", "Străzile Ne Țin Minte", "T-936.767.846-9", "Andrei Mărgineanu"], ["SACEM", "Străzile Ne Țin Minte", "T-936.767.846-9", "Ioana Șerban"], ["UCMR-ADA", "Străzile Ne Țin Minte", "T-936.767.846-9", "Andrei Mărgineanu"], ["UCMR-ADA", "Străzile Ne Țin Minte", "T-936.767.846-9", "Ioana Șerban"], ["MESAM", "Străzile Ne Țin Minte", "T-936.767.846-9", "Andrei Mărgineanu"], ["MESAM", "Străzile Ne Țin Minte", "T-936.767.846-9", "Ioana Șerban"], ["SACEM", "Hollow Skyline", "T-721.218.382-5", "Ilinca Sârbulescu"]]}, {"key": "streams", "name": "Streams", "description": "Reports from streaming platforms, by country.", "file": "dsp_usage.csv", "total": 2400, "columns": ["territory", "dsp", "title", "isrc", "streams"], "rows": [["DE", "Spotify", "Străzile Ne Țin Minte", "ROM3D2269164", "271768"], ["DE", "Spotify", "Hollow Skyline", "ROM3D2252297", "419890"], ["DE", "Spotify", "Mâini Reci Pe Volan", "ROA7K2302758", "316378"], ["FR", "Spotify", "Dansez Cu Umbra Ta", "ROA7K1992779", "271856"], ["DE", "Spotify", "Oglinzi Fără Ramă", "ROM3D2287685", "274395"], ["DE", "Spotify", "Dor De Tine În Pixeli", "ROB2Q2161994", "210924"], ["DE", "Spotify", "Wildfire Lullaby", "ROB2Q2461214", "313256"], ["DE", "Spotify", "Vară În Mansardă", "ROZ4V1932592", "288141"], ["DE", "Spotify", "Shadow Carousel", "ROM3D1958083", "309378"]]}];
+const fmt = (v) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+class Component extends DCLogic {
+  // the card that still needs a file starts open
+  constructor(props) {
+    super(props); this.state = { loaded: [true, true, false], bad: {}, active: 2, over: -1, scan: 0 };
+    // the error states, to look at: Main.dc.html#wrong-type and #missing-column, or the "show" option in the editor
+    const show = props.show && props.show !== 'normal' ? props.show : typeof location !== 'undefined' ? location.hash.slice(1) : '';
+    if (show === 'wrong-type') this.state.bad = { 2: { file: 'cover_photo.png', why: this.why(null) } };
+    if (show === 'missing-column') this.state.bad = { 2: { file: 'streams_q3.csv', why: this.why(['isrc']) } };
+  }
+  why(missing) {
+    if (!missing) return 'is not a table. Use a CSV, XLSX or TSV file.';
+    return missing.length === 1 ? 'has no “' + missing[0] + '” column. Add it, or choose another file.' : 'has no columns named ' + missing.map((c) => '“' + c + '”').join(', ') + '. Add them, or choose another file.';
+  }
+  // A dropped file: is it a table, and does it have the columns we need? XLSX is only checked by name here
+  async check(i, file) {
+    if (!/\.(csv|tsv|xlsx)$/i.test(file.name)) return this.why(null);
+    if (/xlsx$/i.test(file.name)) return '';
+    const head = (await file.slice(0, 4096).text()).replace(/^\uFEFF/, '').split(/\r?\n/)[0].split(/[,;\t]/).map((c) => c.trim().replace(/^"|"$/g, '').toLowerCase());
+    const missing = FILES[i].columns.filter((c) => !head.includes(c));
+    return missing.length ? this.why(missing) : '';
+  }
+  // Analyze: two turns of the beam while the rows are counted, then Map
+  analyze(e) {
+    if (this.go) return; // the click sent below: let the link work
+    e.preventDefault(); if (this.state.scan) return;
+    const link = e.currentTarget, leave = () => { this.go = true; link.click(); };
+    ['rr-ready', 'rr-cc', 'rr-list', 'rr-seen', 'rr-checks'].forEach((k) => { try { sessionStorage.removeItem(k); } catch (err) {} }); // a new analysis
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { leave(); return; }
+    scrollTo({ top: 0, behavior: 'smooth' });
+    const t0 = performance.now(), run = () => { const t = Math.min(1, (performance.now() - t0) / 2200); this.setState({ scan: Math.max(0.001, t) }); if (t < 1) this.raf = requestAnimationFrame(run); else leave(); };
+    run();
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); }
+  renderVals() {
+    const { loaded, active, over, bad, scan } = this.state;
+    const n = loaded.filter(Boolean).length;
+    const total = FILES.reduce((a, f, i) => a + (loaded[i] ? f.total : 0), 0);
+    const open = (i) => () => { if (this.state.active !== i) this.setState({ active: i }); };
+    const put = (i, v) => (e) => {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      try { sessionStorage.removeItem('rr-ready'); } catch (err) {} // new files, new analysis: nothing is ready yet
+      const next = this.state.loaded.map((x, j) => (j === i ? v : x));
+      const missing = next.indexOf(false);
+      // after a file is added, the next missing one opens by itself
+      this.setState({ loaded: next, over: -1, active: v && missing >= 0 ? missing : i, bad: { ...this.state.bad, [i]: null } });
+    };
+    const drop = (i) => async (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const file = e.dataTransfer && e.dataTransfer.files[0], why = file ? await this.check(i, file) : '';
+      if (why) this.setState({ over: -1, active: i, loaded: this.state.loaded.map((x, j) => x && j !== i), bad: { ...this.state.bad, [i]: { file: file.name, why } } });
+      else put(i, true)();
+    };
+    const count = Math.round(total * (1 - Math.pow(1 - scan, 2))), step = scan < 0.3 ? 'Reading your files.' : scan < 0.62 ? 'Matching songs to what people streamed.' : 'Checking GEMA, MESAM and SACEM.';
+    return {
+      scan: scan ? '1' : '', scanning: scan > 0, analyze: (e) => this.analyze(e), goText: scan ? 'Analyzing' : 'Analyze',
+      line1: scan ? fmt(count) : 'Upload', line2: scan ? 'rows' : 'catalog',
+      intro: scan ? step : 'Royalty Radar compares your catalog with what collection societies have on file and what people actually streamed, country by country.',
+      files: FILES.map((f, i) => ({
+        ...f, count: fmt(f.total), on: String(i === active), side: i === active ? 'none' : i < active ? 'left' : 'right',
+        loaded: loaded[i], empty: !loaded[i], loadedAttr: String(loaded[i]), dropAttr: String(i === over), bad: !!bad[i] && !loaded[i], badAttr: String(!!bad[i] && !loaded[i]), fresh: !bad[i] && !loaded[i], badFile: bad[i] ? bad[i].file : '', badWhy: bad[i] ? bad[i].why : '', chooseText: bad[i] ? 'Choose another file' : 'Choose file',
+        caption: loaded[i] ? 'Preview' : 'Columns we look for', rows: loaded[i] ? f.rows : f.rows.map((r) => r.map(() => '')),
+        open: open(i), load: put(i, true), clear: put(i, false), drop: drop(i),
+        dragOver: (e) => { e.preventDefault(); if (this.state.over !== i) this.setState({ over: i, active: i }); },
+        dragLeave: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) this.setState({ over: -1 }); },
+      })),
+      ready: n === 3, notReady: n !== 3,
+      statusText: n === 3 ? 'All 3 files are uploaded: ' + fmt(total) + ' rows in total.' : n + ' of 3 files uploaded. ' + (Object.values(bad).some(Boolean) ? 'One file cannot be used yet. Replace it to start the analysis.' : 'Add all of them to start the analysis.'),
+    };
+  }
+}
+</script>
+</body>
+</html>

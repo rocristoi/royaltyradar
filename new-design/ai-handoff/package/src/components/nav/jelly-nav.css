@@ -1,0 +1,51 @@
+/* Chip-urile din bara de navigare. Adaptat după JellyRadio (React Bits, reactbits.dev). */
+.jelly-nav {
+  --jn-h: 38px;
+  --jn-px: 16px;
+  --jn-font: 14px;
+  --jn-gap: 6px;
+  --jn-pad-x: 14px; /* locul pentru umflare; măsurat în JellyNav.tsx */
+  display: inline-flex;
+  align-items: center;
+  gap: var(--jn-gap);
+  padding: 0 var(--jn-pad-x);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.jelly-nav__link {
+  display: block;
+  border-radius: 999px;
+  transform-origin: 50% 50%;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.jelly-nav__link:focus-visible { outline: 2px solid var(--rr-ink); outline-offset: 2px; }
+.jelly-nav__skin {
+  display: inline-flex;
+  align-items: center;
+  height: var(--jn-h);
+  padding: 0 var(--jn-px);
+  border-radius: 999px;
+  background: var(--rr-step-2);
+  color: var(--rr-gray);
+  font-stretch: 75%;
+  font-size: var(--jn-font);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 200ms ease, color 200ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .jelly-nav__link[data-on="false"]:hover .jelly-nav__skin { background: var(--rr-step-3); color: var(--rr-ink); }
+}
+.jelly-nav__link:active .jelly-nav__skin { transform: scale(0.97); }
+.jelly-nav__link[data-on="true"] .jelly-nav__skin { background: var(--rr-ink); color: var(--rr-white); }
+@media (max-width: 520px) {
+  .jelly-nav { --jn-px: 10px; --jn-font: 12px; --jn-gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jelly-nav__skin { transition: none; }
+  .jelly-nav__link:active .jelly-nav__skin { transform: none; }
+}

@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>Royalty Radar · Design tokens</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+--rr-white:#FFFFFF;--rr-step-1:#F7F7F5;--rr-step-2:#F1F1EE;--rr-step-3:#E7E7E3;
+--rr-ink:#111110;--rr-gray:#66645E;--rr-gray-dim:#9A978F;
+--rr-line:rgba(17,17,16,0.14);--rr-line-strong:rgba(17,17,16,0.24);
+--rr-money:#F04E00;--rr-critical:#C8262B;--rr-medium:#8A6A00;--rr-info:#4F6078;
+--rr-font:'Archivo',ui-sans-serif,system-ui,sans-serif;
+--rr-display-stretch:62%;
+--rr-radius-sm:6px;--rr-radius-lg:24px;--rr-radius-pill:999px;
+--rr-ease:cubic-bezier(0.2,0.7,0.2,1);
+}
+body{margin:0;background:#FFFFFF}
+.rr{font-family:var(--rr-font);font-stretch:100%;color:var(--rr-ink);background:#FFFFFF;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+.rr *{box-sizing:border-box}
+.num{font-variant-numeric:tabular-nums}
+.disp{font-stretch:62%;font-weight:900;text-transform:uppercase;letter-spacing:-0.01em;line-height:0.86}
+.ro{font-stretch:75%;font-weight:600;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#66645E;font-variant-numeric:tabular-nums}
+a{color:#111110;text-decoration:none}a:hover{color:#111110}
+.rr button{font-family:inherit}
+
+.rr :focus-visible{outline:2px solid #111110;outline-offset:3px}
+.btn-bone{transition:box-shadow .2s,transform .15s}
+.btn-bone:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,0.3),0 16px 32px -12px rgba(17,17,16,0.6) !important}
+.btn-bone:active{transform:translateY(1px)}
+
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip}
+.t th{font-stretch:75%;font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#66645E;text-align:left;padding:0 14px 12px;border-bottom:1px solid rgba(17,17,16,0.24)}
+.t td{padding:18px 14px;vertical-align:middle;font-size:14px;color:#111110}
+.t th:first-child,.t td:first-child{padding-left:0}
+.t th:last-child,.t td:last-child{padding-right:0}
+
+</style>
+</helmet>
+<div class="rr">
+<main style="max-width: 1440px; margin: 0 auto; padding: 96px 64px 128px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 32px; padding-bottom: 72px">
+<h1 class="disp" style="margin: 0; font-size: 200px">Royalty Radar</h1>
+<p style="margin: 0 0 12px; max-width: 400px; font-size: 15px; line-height: 1.6; color: #66645E">Design tokens pentru Next.js și Tailwind v4. Cinci roluri de culoare, un singur font, sticlă pe exact patru elemente. Codul e la final.</p>
+</div>
+<section style="display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px; padding: 72px 0; border-top: 1px solid rgba(17,17,16,0.14)">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h2 class="disp" style="margin: 0; font-size: 64px">Culori</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #66645E">Alb, cerneală, gri. Portocaliul înseamnă bani. Severitatea apare doar în badge-uri.</p>
+</div>
+<div style="min-width: 0"><div style="display: flex; flex-direction: column; gap: 56px">
+<div><p style="margin: 0 0 16px; font-size: 15px; font-weight: 700; color: #111110">Alb: fundal și suprafețe</p><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<div style="border: 1px solid rgba(17,17,16,0.18); height: 120px; border-radius: 4px; background: #FFFFFF; position: relative"></div>
+<span style="font-size: 15px; font-weight: 700">Alb</span>
+<span class="num" style="font-size: 12px; color: #66645E">--rr-white<br>#FFFFFF</span>
+<span style="font-size: 12px; line-height: 1.5; color: #66645E">Fundalul tuturor ecranelor.</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<div style="border: 1px solid rgba(17,17,16,0.18); height: 120px; border-radius: 4px; background: #F7F7F5; position: relative"></div>
+<span style="font-size: 15px; font-weight: 700">Treapta 1</span>
+<span class="num" style="font-size: 12px; color: #66645E">--rr-step-1<br>#F7F7F5</span>
+<span style="font-size: 12px; line-height: 1.5; color: #66645E">Rând la hover.</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<div style="border: 1px solid rgba(17,17,16,0.18); height: 120px; border-radius: 4px; background: #F1F1EE; position: relative"></div>
+<span style="font-size: 15px; font-weight: 700">Treapta 2</span>
+<span class="num" style="font-size: 12px; color: #66645E">--rr-step-2<br>#F1F1EE</span>
+<span style="font-size: 12px; line-height: 1.5; color: #66645E">Rânduri de corectat în diff.</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<div style="border: 1px solid rgba(17,17,16,0.18); height: 120px; border-radius: 4px; background: #E7E7E3; position: relative"></div>
+<span style="font-size: 15px; font-weight: 700">Treapta 3</span>
+<span class="num" style="font-size: 12px; color: #66645E">--rr-step-3<br>#E7E7E3</span>
+<span style="font-size: 12px; line-height: 1.5; color: #66645E">Rezervă, folosită rar.</span>
+</div>
+</div></div>
+<div><p style="margin: 0 0 16px; font-size: 15px; font-weight: 700; color: #111110">Cerneală și gri: text, linii, puncte</p><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<div style="height: 120px; border-radius: 4px; background: #111110; position: relative"></div>
+<span style="font-size: 15px; font-weight: 700">Cerneală</span>
+<span class="num" style="font-size: 12px; color: #66645E">--rr-ink<br>#111110</span>
+<span style="font-size: 12px; line-height: 1.5; color: #66645E">Text principal, România pe glob, butonul principal.</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<div style="border: 1px solid rgba(17,17,16,0.18); height: 120px; border-radius: 4px; background: rgba(17,17,16,0.14); position: relative"></div>
+<span style="font-size: 15px; font-weight: 700">Linie</span>
+<span class="num" style="font-size: 12px; color: #66645E">--rr-line<br>cerneală 14%</span>
+<span style="font-size: 12px; line-height: 1.5; color: #66645E">Separatoare, contururi, cadre.</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<div style="height: 120px; border-radius: 4px; background: #66645E; position: relative"></div>
+<span style="font-size: 15px; font-weight: 700">Gri</span>
+<span class="num" style="font-size: 12px; color: #66645E">--rr-gray<br>#66645E</span>
+<span style="font-size: 12px; line-height: 1.5; color: #66645E">Text secundar, puncte inactive. 6:1 pe alb.</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<div style="height: 120px; border-radius: 4px; background: #9A978F; position: relative"></div>
+<span style="font-size: 15px; font-weight: 700">Gri deschis</span>
+<span class="num" style="font-size: 12px; color: #66645E">--rr-gray-dim<br>#9A978F</span>
+<span style="font-size: 12px; line-height: 1.5; color: #66645E">Doar decor: colțuri, numere mari estompate.</span>
+</div>
+</div></div>
+<div><p style="margin: 0 0 16px; font-size: 15px; font-weight: 700; color: #111110">Bani: exclusiv sume, contor, puncte aprinse</p><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<div style="height: 120px; border-radius: 4px; background: #F04E00; position: relative"></div>
+<span style="font-size: 15px; font-weight: 700">Bani</span>
+<span class="num" style="font-size: 12px; color: #66645E">--rr-money<br>#F04E00</span>
+<span style="font-size: 12px; line-height: 1.5; color: #66645E">Orice sumă încă blocată; cea gata de încasat e neagră. În rest, doar globul de pe Import și de pe pagina finală și procentul ales pe AI matches sunt portocalii. 3,6:1 pe alb, deci doar la cifre de minimum 24 px bold.</span>
+</div>
+<div style="grid-column: span 3; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 0 0 0 8px">
+<div style="display: flex; align-items: center; gap: 18px"><span style="display: flex; gap: 5px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #F04E00; opacity: 1"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #F04E00; opacity: 1"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #F04E00; opacity: 1"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #F04E00; opacity: 1"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #F04E00; opacity: 1"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #F04E00; opacity: 1"></span></span><span style="font-size: 13px">Germania, 100%</span></div>
+<div style="display: flex; align-items: center; gap: 18px"><span style="display: flex; gap: 5px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #F04E00; opacity: 0.7"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #F04E00; opacity: 0.7"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #F04E00; opacity: 0.7"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #F04E00; opacity: 0.7"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #F04E00; opacity: 0.7"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #F04E00; opacity: 0.7"></span></span><span style="font-size: 13px">Turcia, 70%</span></div>
+<div style="display: flex; align-items: center; gap: 18px"><span style="display: flex; gap: 5px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #F04E00; opacity: 0.52"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #F04E00; opacity: 0.52"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #F04E00; opacity: 0.52"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #F04E00; opacity: 0.52"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #F04E00; opacity: 0.52"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #F04E00; opacity: 0.52"></span></span><span style="font-size: 13px">Franța, 52%</span></div>
+<div style="display: flex; align-items: center; gap: 18px"><span style="display: flex; gap: 5px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #66645E; opacity: 0.62"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #66645E; opacity: 0.62"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #66645E; opacity: 0.62"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #66645E; opacity: 0.62"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #66645E; opacity: 0.62"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #66645E; opacity: 0.62"></span></span><span style="font-size: 13px; color: #66645E">Țară fără sume blocate</span></div>
+<span style="font-size: 12px; color: #66645E">Pe hartă, intensitatea vine doar din opacitatea portocaliului, după suma blocată.</span>
+</div>
+</div></div>
+<div><p style="margin: 0 0 16px; font-size: 15px; font-weight: 700; color: #111110">Severitate: doar în badge-uri mici, mereu cu iconiță</p><div style="display: flex; flex-wrap: wrap; gap: 24px 40px; align-items: flex-start">
+<div style="display: flex; flex-direction: column; gap: 10px"><span style="display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px 0 10px; border-radius: 6px; border: 1px solid rgba(17,17,16,0.18); color: #C8262B; font-size: 13px; font-weight: 700; white-space: nowrap"><svg width="13" height="13" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.2 L11.3 10.6 H0.7 Z" fill="#C8262B"></path></svg>Critical</span><span class="num" style="font-size: 12px; color: #66645E">--rr-critical #C8262B<br>Neînregistrată. Triunghi.</span></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><span style="display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px 0 10px; border-radius: 6px; border: 1px solid rgba(17,17,16,0.18); color: #8A6A00; font-size: 13px; font-weight: 700; white-space: nowrap"><svg width="13" height="13" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 0.8 L11.2 6 L6 11.2 L0.8 6 Z" fill="#8A6A00"></path></svg>Medium</span><span class="num" style="font-size: 12px; color: #66645E">--rr-medium #8A6A00<br>Procente greșite. Romb.</span></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><span style="display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px 0 10px; border-radius: 6px; border: 1px solid rgba(17,17,16,0.18); color: #4F6078; font-size: 13px; font-weight: 700; white-space: nowrap"><svg width="13" height="13" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.4" fill="none" stroke="#4F6078" stroke-width="1.6"></circle></svg>Info</span><span class="num" style="font-size: 12px; color: #66645E">--rr-info #4F6078<br>Date diferite. Cerc gol.</span></div>
+</div></div>
+</div></div>
+</section>
+<section style="display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px; padding: 72px 0; border-top: 1px solid rgba(17,17,16,0.14)">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h2 class="disp" style="margin: 0; font-size: 64px">Tipografie</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #66645E">Archivo variabil: foarte condensat și gros pentru titluri și cifre, lățime normală pentru interfață.</p>
+</div>
+<div style="min-width: 0"><div>
+<div style="display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; align-items: baseline; padding: 26px 0; border-bottom: 1px solid rgba(17,17,16,0.10)">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 700">Cifra-erou</span><span class="num" style="font-size: 12px; line-height: 1.5; color: #66645E">Archivo 900, lățime 62%<br>168 px, înălțime rând 0,86</span></div>
+<div style="font-stretch: 62%; font-weight: 900; font-size: 168px; line-height: 0.86; text-transform: uppercase; color: #F04E00; white-space: nowrap; min-width: 0; overflow: hidden"><span class="num">€42,341</span></div>
+</div>
+<div style="display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; align-items: baseline; padding: 26px 0; border-bottom: 1px solid rgba(17,17,16,0.10)">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 700">Titlu de ecran</span><span class="num" style="font-size: 12px; line-height: 1.5; color: #66645E">Archivo 900, lățime 62%<br>128 px, majuscule</span></div>
+<div style="font-stretch: 62%; font-weight: 900; font-size: 128px; line-height: 0.86; text-transform: uppercase; white-space: nowrap; min-width: 0; overflow: hidden">Străzile Ne Țin Minte</div>
+</div>
+<div style="display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; align-items: baseline; padding: 26px 0; border-bottom: 1px solid rgba(17,17,16,0.10)">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 700">Titlu de secțiune</span><span class="num" style="font-size: 12px; line-height: 1.5; color: #66645E">Archivo 900, lățime 62%<br>48 px, majuscule</span></div>
+<div style="font-stretch: 62%; font-weight: 900; font-size: 48px; line-height: 0.86; text-transform: uppercase; min-width: 0; overflow: hidden">The next 9</div>
+</div>
+<div style="display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; align-items: baseline; padding: 26px 0; border-bottom: 1px solid rgba(17,17,16,0.10)">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 700">Sumă în tabel</span><span class="num" style="font-size: 12px; line-height: 1.5; color: #66645E">Archivo 900, lățime 62%<br>28 px, cifre egale</span></div>
+<div style="font-stretch: 62%; font-weight: 900; font-size: 28px; line-height: 1; color: #F04E00; min-width: 0; overflow: hidden"><span class="num">€7,452</span></div>
+</div>
+<div style="display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; align-items: baseline; padding: 26px 0; border-bottom: 1px solid rgba(17,17,16,0.10)">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 700">Text mare</span><span class="num" style="font-size: 12px; line-height: 1.5; color: #66645E">Archivo 400, lățime 100%<br>22 px / 1,45</span></div>
+<div style="font-size: 22px; line-height: 1.45; min-width: 0; overflow: hidden">Streamed in Germany (2,485,800 streams) but not registered with GEMA.</div>
+</div>
+<div style="display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; align-items: baseline; padding: 26px 0; border-bottom: 1px solid rgba(17,17,16,0.10)">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 700">Text de interfață</span><span class="num" style="font-size: 12px; line-height: 1.5; color: #66645E">Archivo 400–700<br>13–15 px / 1,5</span></div>
+<div style="font-size: 15px; line-height: 1.5; min-width: 0; overflow: hidden">Radu Pâslaru is listed without an IPI at GEMA.</div>
+</div>
+<div style="display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; align-items: baseline; padding: 26px 0; border-bottom: 1px solid rgba(17,17,16,0.10)">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 700">Coduri</span><span class="num" style="font-size: 12px; line-height: 1.5; color: #66645E">Archivo 400, cifre egale<br>13–14 px</span></div>
+<div style="font-size: 14px; min-width: 0; overflow: hidden"><span class="num" style="display: flex; flex-wrap: wrap; gap: 8px 28px"><span>ISWC T-936.767.846-9</span><span>ISRC ROM3D2269164</span><span>IPI 00786579303</span></span></div>
+</div>
+<div style="display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; align-items: baseline; padding: 26px 0; border-bottom: 1px solid rgba(17,17,16,0.10)">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 700">Valoare pe margine</span><span class="num" style="font-size: 12px; line-height: 1.5; color: #66645E">Archivo 600, lățime 75%<br>11 px, majuscule, +6%</span></div>
+<div style="font-stretch: 75%; font-weight: 600; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: #66645E; min-width: 0; overflow: hidden">Assumed rate per stream</div>
+</div>
+<p style="margin: 24px 0 0; font-size: 13px; line-height: 1.6; color: #66645E">Un singur font. Majusculele apar doar la titlurile condensate și la valorile de pe margini; restul textului e în ortografie normală.</p>
+</div></div>
+</section>
+<section style="display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px; padding: 72px 0; border-top: 1px solid rgba(17,17,16,0.14)">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h2 class="disp" style="margin: 0; font-size: 64px">Spațiere</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #66645E">Grilă de 4 px. Mult spațiu negativ: cifrele mari au nevoie de aer.</p>
+</div>
+<div style="min-width: 0"><div style="display: flex; flex-direction: column; gap: 10px"><div style="display: grid; grid-template-columns: 70px 60px minmax(0, 1fr) 220px; gap: 16px; align-items: center"><span class="num" style="font-size: 12px; color: #66645E">space-1</span><span class="num" style="font-size: 13px">4 px</span><span style="display: block; width: 16px; max-width: 100%; height: 10px; background: rgba(17,17,16,0.14); border-left: 1px solid #111110"></span><span style="font-size: 12px; color: #66645E">iconiță și text</span></div><div style="display: grid; grid-template-columns: 70px 60px minmax(0, 1fr) 220px; gap: 16px; align-items: center"><span class="num" style="font-size: 12px; color: #66645E">space-2</span><span class="num" style="font-size: 13px">8 px</span><span style="display: block; width: 32px; max-width: 100%; height: 10px; background: rgba(17,17,16,0.14); border-left: 1px solid #111110"></span><span style="font-size: 12px; color: #66645E">chip-uri</span></div><div style="display: grid; grid-template-columns: 70px 60px minmax(0, 1fr) 220px; gap: 16px; align-items: center"><span class="num" style="font-size: 12px; color: #66645E">space-3</span><span class="num" style="font-size: 13px">12 px</span><span style="display: block; width: 48px; max-width: 100%; height: 10px; background: rgba(17,17,16,0.14); border-left: 1px solid #111110"></span><span style="font-size: 12px; color: #66645E">elemente apropiate</span></div><div style="display: grid; grid-template-columns: 70px 60px minmax(0, 1fr) 220px; gap: 16px; align-items: center"><span class="num" style="font-size: 12px; color: #66645E">space-4</span><span class="num" style="font-size: 13px">16 px</span><span style="display: block; width: 64px; max-width: 100%; height: 10px; background: rgba(17,17,16,0.14); border-left: 1px solid #111110"></span><span style="font-size: 12px; color: #66645E">celule de tabel</span></div><div style="display: grid; grid-template-columns: 70px 60px minmax(0, 1fr) 220px; gap: 16px; align-items: center"><span class="num" style="font-size: 12px; color: #66645E">space-5</span><span class="num" style="font-size: 13px">24 px</span><span style="display: block; width: 96px; max-width: 100%; height: 10px; background: rgba(17,17,16,0.14); border-left: 1px solid #111110"></span><span style="font-size: 12px; color: #66645E">în interiorul cadrelor</span></div><div style="display: grid; grid-template-columns: 70px 60px minmax(0, 1fr) 220px; gap: 16px; align-items: center"><span class="num" style="font-size: 12px; color: #66645E">space-6</span><span class="num" style="font-size: 13px">32 px</span><span style="display: block; width: 128px; max-width: 100%; height: 10px; background: rgba(17,17,16,0.14); border-left: 1px solid #111110"></span><span style="font-size: 12px; color: #66645E">între blocuri</span></div><div style="display: grid; grid-template-columns: 70px 60px minmax(0, 1fr) 220px; gap: 16px; align-items: center"><span class="num" style="font-size: 12px; color: #66645E">space-7</span><span class="num" style="font-size: 13px">48 px</span><span style="display: block; width: 192px; max-width: 100%; height: 10px; background: rgba(17,17,16,0.14); border-left: 1px solid #111110"></span><span style="font-size: 12px; color: #66645E">marginea paginii</span></div><div style="display: grid; grid-template-columns: 70px 60px minmax(0, 1fr) 220px; gap: 16px; align-items: center"><span class="num" style="font-size: 12px; color: #66645E">space-8</span><span class="num" style="font-size: 13px">64 px</span><span style="display: block; width: 256px; max-width: 100%; height: 10px; background: rgba(17,17,16,0.14); border-left: 1px solid #111110"></span><span style="font-size: 12px; color: #66645E">între secțiuni</span></div><div style="display: grid; grid-template-columns: 70px 60px minmax(0, 1fr) 220px; gap: 16px; align-items: center"><span class="num" style="font-size: 12px; color: #66645E">space-9</span><span class="num" style="font-size: 13px">96 px</span><span style="display: block; width: 384px; max-width: 100%; height: 10px; background: rgba(17,17,16,0.14); border-left: 1px solid #111110"></span><span style="font-size: 12px; color: #66645E">pauze mari</span></div><div style="display: grid; grid-template-columns: 70px 60px minmax(0, 1fr) 220px; gap: 16px; align-items: center"><span class="num" style="font-size: 12px; color: #66645E">space-10</span><span class="num" style="font-size: 13px">128 px</span><span style="display: block; width: 512px; max-width: 100%; height: 10px; background: rgba(17,17,16,0.14); border-left: 1px solid #111110"></span><span style="font-size: 12px; color: #66645E">spațiu negativ editorial</span></div></div></div>
+</section>
+<section style="display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px; padding: 72px 0; border-top: 1px solid rgba(17,17,16,0.14)">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h2 class="disp" style="margin: 0; font-size: 64px">Raze</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #66645E">Patru raze, fiecare cu un singur rol.</p>
+</div>
+<div style="min-width: 0"><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px"><div style="display: flex; flex-direction: column; gap: 12px"><div style="height: 100px; border: 1px solid rgba(17,17,16,0.5); border-radius: 32px"></div><span style="font-size: 15px; font-weight: 700">Container, 32 px</span><span style="font-size: 12px; color: #66645E">Implicit pentru orice container: carduri, cadre, panouri. Aceeași curbă ca nav-ul și butonul principal. Aplicat pe toate ecranele.</span></div><div style="display: flex; flex-direction: column; gap: 12px"><div style="height: 100px; border: 1px solid rgba(17,17,16,0.5); border-radius: 6px"></div><span style="font-size: 15px; font-weight: 700">Badge, 6 px</span><span style="font-size: 12px; color: #66645E">Badge-urile de severitate și de metodă.</span></div><div style="display: flex; flex-direction: column; gap: 12px"><div style="height: 100px; border: 1px solid rgba(17,17,16,0.5); border-radius: 4px"></div><span style="font-size: 15px; font-weight: 700">Document, 4 px</span><span style="font-size: 12px; color: #66645E">Documentele generate, ca o foaie de hârtie.</span></div><div style="display: flex; flex-direction: column; gap: 12px"><div style="height: 100px; border: 1px solid rgba(17,17,16,0.5); border-radius: 999px"></div><span style="font-size: 15px; font-weight: 700">Pastilă</span><span style="font-size: 12px; color: #66645E">Bara de navigare, butoanele, chip-urile.</span></div></div></div>
+</section>
+<section style="display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px; padding: 72px 0; border-top: 1px solid rgba(17,17,16,0.14)">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h2 class="disp" style="margin: 0; font-size: 64px">Sticlă</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #66645E">Bara de navigare, butonul principal, panoul cifrei-erou.</p>
+</div>
+<div style="min-width: 0"><div style="position: relative; padding: 56px; border: 1px solid rgba(17,17,16,0.10); border-radius: 4px; background: #FFFFFF; overflow: hidden">
+<div aria-hidden="true" style="position: absolute; inset: 0; background-image: radial-gradient(circle, rgba(102,100,94,0.45) 1.6px, transparent 1.9px); background-size: 12px 12px"></div>
+<div style="position: relative; display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; flex-direction: column; gap: 12px"><div style="height: 60px; border-radius: 999px; display: flex; align-items: center; padding: 0 10px; background: linear-gradient(180deg, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.8) 100%); backdrop-filter: blur(22px) saturate(130%); -webkit-backdrop-filter: blur(22px) saturate(130%); border: 1px solid rgba(17,17,16,0.12); box-shadow: inset 0 1px 0 #FFFFFF, 0 10px 28px -20px rgba(17,17,16,0.35)"><span style="width: 40px; height: 40px; border-radius: 999px; background: #F04E00"></span></div><span style="font-size: 13px; color: #66645E"><span style="color: #111110; font-weight: 700">glass-nav</span>, bara de navigare</span></div>
+<div style="display: flex; gap: 48px; flex-wrap: wrap; align-items: flex-start">
+<div style="display: flex; flex-direction: column; gap: 12px"><button type="button" class="btn-bone" style="display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 54px; padding: 0 28px; border-radius: 999px; border: 1px solid #111110; background: linear-gradient(180deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 55%, rgba(0,0,0,0.25) 100%), #111110; color: #FFFFFF; font-stretch: 75%; font-size: 16px; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; cursor: pointer; text-decoration: none; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 12px 28px -14px rgba(17,17,16,0.45)">Fix this</button><span style="font-size: 13px; color: #66645E"><span style="color: #111110; font-weight: 700">glass-button</span>, butonul principal</span></div>
+<div style="display: flex; flex-direction: column; gap: 12px; flex: 1 1 360px"><div style="padding: 32px 36px; border-radius: 24px; background: linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.7) 100%); backdrop-filter: blur(28px) saturate(120%); -webkit-backdrop-filter: blur(28px) saturate(120%); border: 1px solid rgba(17,17,16,0.16); box-shadow: inset 0 1px 0 #FFFFFF, 0 28px 64px -40px rgba(17,17,16,0.35)"><span class="disp num" style="font-size: 96px; color: #F04E00">€42,341</span></div><span style="font-size: 13px; color: #66645E"><span style="color: #111110; font-weight: 700">glass-panel</span>, panoul cifrei-erou</span></div>
+</div>
+</div>
+</div>
+<p style="margin: 20px 0 0; font-size: 13px; line-height: 1.6; color: #66645E">Exact aceste trei elemente, plus cardurile (de încărcare pe Import, de conținut pe celelalte pagini), sunt din sticlă. Orice altceva e plat: alb, linii subțiri, text.</p></div>
+</section>
+<section style="display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px; padding: 72px 0; border-top: 1px solid rgba(17,17,16,0.14)">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h2 class="disp" style="margin: 0; font-size: 64px">Cadru</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #66645E">Cadrul cu colțuri în paranteză ține obiectul principal al ecranului.</p>
+</div>
+<div style="min-width: 0"><div style="position: relative; height: 300px; border: 1px solid rgba(17,17,16,0.10); border-radius: 4px; background: #FFFFFF">
+<span aria-hidden="true" style="position: absolute; width: 24px; height: 24px; pointer-events: none; top: 16px; left: 16px; border-top: 1px solid rgba(17,17,16,0.55); border-left: 1px solid rgba(17,17,16,0.55)"></span><span aria-hidden="true" style="position: absolute; width: 24px; height: 24px; pointer-events: none; top: 16px; right: 16px; border-top: 1px solid rgba(17,17,16,0.55); border-right: 1px solid rgba(17,17,16,0.55)"></span><span aria-hidden="true" style="position: absolute; width: 24px; height: 24px; pointer-events: none; bottom: 16px; left: 16px; border-bottom: 1px solid rgba(17,17,16,0.55); border-left: 1px solid rgba(17,17,16,0.55)"></span><span aria-hidden="true" style="position: absolute; width: 24px; height: 24px; pointer-events: none; bottom: 16px; right: 16px; border-bottom: 1px solid rgba(17,17,16,0.55); border-right: 1px solid rgba(17,17,16,0.55)"></span><span aria-hidden="true" style="position: absolute; left: 16px; top: 50%; width: 10px; height: 1px; background: rgba(17,17,16,0.35); pointer-events: none"></span><span aria-hidden="true" style="position: absolute; right: 16px; top: 50%; width: 10px; height: 1px; background: rgba(17,17,16,0.35); pointer-events: none"></span><span aria-hidden="true" style="position: absolute; top: 16px; left: 50%; width: 1px; height: 10px; background: rgba(17,17,16,0.35); pointer-events: none"></span><span aria-hidden="true" style="position: absolute; bottom: 16px; left: 50%; width: 1px; height: 10px; background: rgba(17,17,16,0.35); pointer-events: none"></span>
+<div class="ro" style="position: absolute; top: 44px; left: 46px; display: flex; flex-direction: column; gap: 4px"><span>Scan complete</span><span style="color: #111110">12 Dec 2026</span></div>
+<div class="ro" style="position: absolute; bottom: 42px; right: 46px; text-align: right; display: flex; flex-direction: column; gap: 4px"><span>Assumed rate per stream</span><span style="color: #111110">DE €0.004</span></div>
+</div>
+<p style="margin: 20px 0 0; font-size: 13px; line-height: 1.6; color: #66645E">Colțuri de 24 px la 16 px de margine, câte un reper la mijlocul fiecărei laturi. Valorile de pe margini spun ceva util (dată, tarif, număr de fișiere), niciodată decor.</p></div>
+</section>
+<section style="display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px; padding: 72px 0; border-top: 1px solid rgba(17,17,16,0.14)">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h2 class="disp" style="margin: 0; font-size: 64px">Componente</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #66645E">Piesele refolosite pe toate ecranele.</p>
+</div>
+<div style="min-width: 0"><div>
+<div style="display: flex; flex-direction: column; gap: 20px; padding: 32px 0; border-bottom: 1px solid rgba(17,17,16,0.10)">
+<span style="font-size: 15px; font-weight: 700">Badge de severitate</span>
+<div style="display: flex; gap: 10px; flex-wrap: wrap"><span style="display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px 0 10px; border-radius: 6px; border: 1px solid rgba(17,17,16,0.18); color: #C8262B; font-size: 13px; font-weight: 700; white-space: nowrap"><svg width="13" height="13" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.2 L11.3 10.6 H0.7 Z" fill="#C8262B"></path></svg>Critical</span><span style="display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px 0 10px; border-radius: 6px; border: 1px solid rgba(17,17,16,0.18); color: #8A6A00; font-size: 13px; font-weight: 700; white-space: nowrap"><svg width="13" height="13" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 0.8 L11.2 6 L6 11.2 L0.8 6 Z" fill="#8A6A00"></path></svg>Medium</span><span style="display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px 0 10px; border-radius: 6px; border: 1px solid rgba(17,17,16,0.18); color: #4F6078; font-size: 13px; font-weight: 700; white-space: nowrap"><svg width="13" height="13" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.4" fill="none" stroke="#4F6078" stroke-width="1.6"></circle></svg>Info</span><span style="display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px 0 10px; border-radius: 6px; border: 1px solid rgba(17,17,16,0.18); color: #4F6078; font-size: 13px; font-weight: 700; white-space: nowrap"><svg width="13" height="13" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.4" fill="none" stroke="#4F6078" stroke-width="1.6"></circle></svg>Missing IPI</span></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 20px; padding: 32px 0; border-bottom: 1px solid rgba(17,17,16,0.10)">
+<span style="font-size: 15px; font-weight: 700">Badge de metodă și de decizie</span>
+<div style="display: flex; gap: 10px; flex-wrap: wrap"><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 4px; background: #111110; color: #FFFFFF; font-stretch: 75%; font-size: 12px; font-weight: 800; letter-spacing: 0.06em">AI</span><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 4px; border: 1px solid rgba(17,17,16,0.3); color: #66645E; font-stretch: 75%; font-size: 12px; font-weight: 800; letter-spacing: 0.06em">CODE</span><span style="display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 4px; border: 1px solid rgba(17,17,16,0.5); color: #111110; font-stretch: 75%; font-size: 12px; font-weight: 800; letter-spacing: 0.06em"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6"></path></svg>REJECTED</span></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 20px; padding: 32px 0; border-bottom: 1px solid rgba(17,17,16,0.10)">
+<span style="font-size: 15px; font-weight: 700">Valoare care vine din aplicație</span>
+<div style="display: flex; gap: 16px; align-items: center"><span style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border: 1px dashed #9A978F; border-radius: 6px; font-size: 12px; color: #66645E; white-space: nowrap">[din aplicație]</span><span style="font-size: 13px; color: #66645E">Pentru cifre și motive pe care încă nu le avem din rularea reală.</span></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 20px; padding: 32px 0; border-bottom: 1px solid rgba(17,17,16,0.10)">
+<span style="font-size: 15px; font-weight: 700">Butoane</span>
+<div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+<div style="display: flex; flex-direction: column; gap: 10px"><button type="button" class="btn-bone" style="display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 54px; padding: 0 28px; border-radius: 999px; border: 1px solid #111110; background: linear-gradient(180deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 55%, rgba(0,0,0,0.25) 100%), #111110; color: #FFFFFF; font-stretch: 75%; font-size: 16px; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; cursor: pointer; text-decoration: none; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 12px 28px -14px rgba(17,17,16,0.45)">Analyze</button><span style="font-size: 12px; color: #66645E">Principal, sticlă</span></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><button type="button" disabled style="display: inline-flex; align-items: center; height: 54px; padding: 0 28px; border-radius: 999px; border: 1px solid rgba(17,17,16,0.18); background: transparent; color: #66645E; font-stretch: 75%; font-size: 16px; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; cursor: not-allowed">Analyze</button><span style="font-size: 12px; color: #66645E">Principal, dezactivat</span></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><button type="button" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(17,17,16,0.24); background: transparent; color: #111110; font-stretch: 75%; font-size: 14px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; cursor: pointer; text-decoration: none">Download PDF</button><span style="font-size: 12px; color: #66645E">Secundar, plat</span></div>
+</div>
+<p style="margin: 4px 0 0; font-size: 13px; line-height: 1.6; color: #66645E">Un singur buton principal pe ecran: Analyze, Fix this sau See all 30 issues. Zonă de atingere de minimum 44 px.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 20px; padding: 32px 0; border-bottom: 1px solid rgba(17,17,16,0.10)">
+<span style="font-size: 15px; font-weight: 700">Rând de problemă</span>
+<div style="overflow-x: auto"><table class="t" style="min-width: 860px">
+<thead><tr><th scope="col" style="width: 5%">No.</th><th scope="col" style="width: 30%">Song</th><th scope="col" style="width: 15%">Country</th><th scope="col" style="width: 34%">Cause</th><th scope="col" style="width: 16%; text-align: right">Blocked</th></tr></thead>
+<tbody><tr>
+<td><span class="num" style="color: #66645E">3</span></td>
+<td><span style="display: inline-flex; align-items: center; gap: 12px"><svg width="13" height="13" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.4" fill="none" stroke="#4F6078" stroke-width="1.6"></circle></svg><span style="font-size: 15px; font-weight: 700">Străzile Ne Țin Minte</span></span></td>
+<td>Germany<span style="color: #66645E">, GEMA</span></td>
+<td>Andrei Mărgineanu is listed without an IPI at GEMA.</td>
+<td style="text-align: right"><span class="disp num" style="font-size: 28px; line-height: 1; color: #F04E00">€4,312</span></td>
+</tr></tbody></table></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 20px; padding: 32px 0; border-bottom: 1px solid rgba(17,17,16,0.10)">
+<span style="font-size: 15px; font-weight: 700">Zonă de încărcare</span>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid rgba(17,17,16,0.14)">
+<div style="padding: 24px 28px 24px 0; display: flex; flex-direction: column; gap: 12px"><span class="disp" style="font-size: 40px">Catalog</span><div style="display: flex; align-items: baseline; gap: 10px"><span class="disp num" style="font-size: 80px">160</span><span style="font-size: 14px; color: #66645E">rows</span></div><span style="font-size: 12px; color: #66645E">Încărcat</span></div>
+<div style="padding: 24px 0 24px 28px; border-left: 1px solid rgba(17,17,16,0.14); display: flex; flex-direction: column; gap: 12px"><span class="disp" style="font-size: 40px">Streams</span><div style="display: flex; flex-direction: column; gap: 12px; padding: 20px; border: 1px dashed rgba(17,17,16,0.32); border-radius: 4px"><span style="font-size: 15px">Drop your file here</span><span><button type="button" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(17,17,16,0.24); background: transparent; color: #111110; font-stretch: 75%; font-size: 14px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; cursor: pointer; text-decoration: none">Choose file</button></span></div><span style="font-size: 12px; color: #66645E">Gol</span></div>
+</div>
+</div>
+</div></div>
+</section>
+<section style="display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px; padding: 72px 0; border-top: 1px solid rgba(17,17,16,0.14)">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h2 class="disp" style="margin: 0; font-size: 64px">Mișcare</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #66645E">Globul, trecerea între pagini și documentul. Atât.</p>
+</div>
+<div style="min-width: 0"><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 40px">
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid #111110"><span class="disp" style="font-size: 30px">Globul se rotește</span><span class="num" style="font-size: 13px; line-height: 1.6; color: #66645E">Pe Import, portocaliu, mare, trece pe sub titlu. 6° pe secundă, fără oprire.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid #111110"><span class="disp" style="font-size: 30px">Țările se aprind</span><span class="num" style="font-size: 13px; line-height: 1.6; color: #66645E">Pe Map, globul se întoarce spre Europa în 1,7 s, iar portocaliul se scurge din toate țările, mai puțin DE, TR și FR. Contorul urcă la €42,341 între 0,35 s și 2 s.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid #111110"><span class="disp" style="font-size: 30px">Etichetele apar</span><span class="num" style="font-size: 13px; line-height: 1.6; color: #66645E">Pe țări, de la 1,45 s, la câte 0,16 s. Apoi globul se leagănă încet, 3° în fiecare parte.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid #111110"><span class="disp" style="font-size: 30px">Paginile alunecă</span><span class="num" style="font-size: 13px; line-height: 1.6; color: #66645E">Pagina nouă intră din dreapta și o împinge pe cea veche spre stânga, în 0,9 s, cubic-bezier(0.65, 0, 0.35, 1). Înapoi, invers. Bara stă pe loc.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid #111110"><span class="disp" style="font-size: 30px">Globul trece prin pagini</span><span class="num" style="font-size: 13px; line-height: 1.6; color: #66645E">Un singur glob trece prin toate paginile, fără estompare: dreapta pe Import, stânga pe Map, mijloc pe Issues, întreg în dreapta sus pe AI matches.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid #111110"><span class="disp" style="font-size: 30px">Documentul apare</span><span class="num" style="font-size: 13px; line-height: 1.6; color: #66645E">La „Fix this”: urcă 28 px în 0,7 s, apoi secțiunile intră la câte 0,15 s.</span></div>
+</div>
+<p style="margin: 24px 0 0; font-size: 13px; line-height: 1.6; color: #66645E">Și chip-urile din bara de navigare: secțiunea aleasă crește cu 12% și își împinge vecinele, în circa 0,4 s. Cardurile de pe Import se deschid pe rând, sub cursor. Nimic altceva nu se mișcă. Toate respectă prefers-reduced-motion.</p></div>
+</section>
+<section style="display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px; padding: 72px 0; border-top: 1px solid rgba(17,17,16,0.14)">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h2 class="disp" style="margin: 0; font-size: 64px">Cod</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #66645E">De lipit în app/globals.css și app/layout.tsx.</p>
+</div>
+<div style="min-width: 0"><div style="display: flex; flex-direction: column; gap: 24px">
+<pre style="margin: 0; padding: 28px; border: 1px solid rgba(17,17,16,0.14); border-radius: 4px; background: #F7F7F5; font-family: inherit; font-size: 13px; line-height: 1.7; color: #111110; white-space: pre; overflow-x: auto; font-variant-numeric: tabular-nums">{{globalsCss}}</pre>
+<pre style="margin: 0; padding: 28px; border: 1px solid rgba(17,17,16,0.14); border-radius: 4px; background: #F7F7F5; font-family: inherit; font-size: 13px; line-height: 1.7; color: #111110; white-space: pre; overflow-x: auto">{{layoutTsx}}</pre>
+</div></div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":9200}}'>
+class Component extends DCLogic {
+  renderVals() { return { globalsCss: "/* src/app/globals.css (Tailwind v4) — sursa de adevăr pentru culori, raze și sticlă */\n@import \"tailwindcss\";\n\n:root {\n  /* Alb: fundal și trepte de suprafață */\n  --rr-white: #FFFFFF;\n  --rr-step-1: #F7F7F5;\n  --rr-step-2: #F1F1EE;\n  --rr-step-3: #E7E7E3;\n  /* Cerneală: text, puncte pe glob, butonul principal */\n  --rr-ink: #111110;\n  --rr-line: rgba(17, 17, 16, 0.14);\n  --rr-line-strong: rgba(17, 17, 16, 0.24);\n  /* Gri: text secundar, puncte inactive */\n  --rr-gray: #66645E;\n  --rr-gray-dim: #9A978F;\n  /* Bani: exclusiv sume, contor, puncte aprinse (excepție: globul de pe Import). Ca text, doar la 24 px bold sau mai mare. */\n  --rr-money: #F04E00;\n  /* Severitate: doar în badge-uri, cu iconiță */\n  --rr-critical: #C8262B;\n  --rr-medium: #8A6A00;\n  --rr-info: #4F6078;\n\n  /* Containere (carduri, cadre, panouri): 32 px, aceeași curbă ca nav-ul și butonul principal. Implicit pentru tot designul. */\n  --rr-radius-container: 32px;\n  --rr-radius-frame: 4px; /* vechi: ecranele încă nemigrate; se înlocuiește cu --rr-radius-container */\n  --rr-radius-badge: 6px;\n  --rr-radius-panel: 24px;\n  --rr-ease: cubic-bezier(0.2, 0.7, 0.2, 1);\n}\n\n@theme inline {\n  --color-white: var(--rr-white);\n  --color-step-1: var(--rr-step-1);\n  --color-step-2: var(--rr-step-2);\n  --color-step-3: var(--rr-step-3);\n  --color-ink: var(--rr-ink);\n  --color-line: var(--rr-line);\n  --color-line-strong: var(--rr-line-strong);\n  --color-gray: var(--rr-gray);\n  --color-gray-dim: var(--rr-gray-dim);\n  --color-money: var(--rr-money);\n  --color-critical: var(--rr-critical);\n  --color-medium: var(--rr-medium);\n  --color-info: var(--rr-info);\n  --font-sans: var(--font-archivo);\n  --radius-container: var(--rr-radius-container);\n  --radius-frame: var(--rr-radius-frame);\n  --radius-badge: var(--rr-radius-badge);\n  --radius-panel: var(--rr-radius-panel);\n}\n\n/* Titluri și cifre: Archivo condensat, foarte gros */\n@utility font-display {\n  font-stretch: 62%;\n  font-weight: 900;\n  text-transform: uppercase;\n  line-height: 0.86;\n  letter-spacing: -0.01em;\n}\n/* Valori pe margini (cadrul cu colțuri) */\n@utility readout {\n  font-stretch: 75%;\n  font-weight: 600;\n  font-size: 11px;\n  letter-spacing: 0.06em;\n  text-transform: uppercase;\n  font-variant-numeric: tabular-nums;\n  color: var(--rr-gray);\n}\n\n/* Sticla: exact patru elemente, nicăieri altundeva (al patrulea, cardurile de pe Import, e în upload-accordion.css) */\n@utility glass-nav {\n  background: linear-gradient(180deg, rgba(255,255,255,0.94), rgba(255,255,255,0.8));\n  backdrop-filter: blur(22px) saturate(130%);\n  border: 1px solid rgba(17,17,16,0.12);\n  box-shadow: inset 0 1px 0 #FFFFFF, 0 10px 28px -20px rgba(17,17,16,0.35);\n}\n@utility glass-button {\n  background: linear-gradient(180deg, rgba(255,255,255,0.2), rgba(255,255,255,0) 55%, rgba(0,0,0,0.25)), var(--rr-ink);\n  color: var(--rr-white);\n  border: 1px solid var(--rr-ink);\n  box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 12px 28px -14px rgba(17,17,16,0.45);\n}\n@utility glass-panel {\n  background: linear-gradient(180deg, rgba(255,255,255,0.88), rgba(255,255,255,0.7));\n  backdrop-filter: blur(28px) saturate(120%);\n  border: 1px solid rgba(17,17,16,0.16);\n  box-shadow: inset 0 1px 0 #FFFFFF, 0 28px 64px -40px rgba(17,17,16,0.35);\n}\n\n/* Baza paginii */\nhtml { scroll-padding-top: 100px; } /* nav-ul fix nu acoperă elementul la care se sare */\nhtml, body { background: var(--rr-white); color: var(--rr-ink); }\n.tabular { font-variant-numeric: tabular-nums; }\n\n/* Butonul principal (sticlă neagră): hover și apăsare */\n.glass-button { transition: box-shadow .2s, transform .15s; }\n.glass-button:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 16px 32px -12px rgba(17,17,16,0.6); }\n.glass-button:active { transform: translateY(1px); }\n\n/* Documentul de corectură: animat la „Fix this” */\n@keyframes rr-doc-in { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }\n@keyframes rr-line-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }\n.rr-doc { animation: rr-doc-in .7s var(--rr-ease) both; }\n.rr-doc-line { animation: rr-line-in .45s var(--rr-ease) both; }\n@media (prefers-reduced-motion: reduce) { .rr-doc, .rr-doc-line { animation: none; } }\n", layoutTsx: "// app/layout.tsx\nimport { Archivo } from \"next/font/google\";\nimport \"./globals.css\";\n\n// Archivo variabil, cu axa de lățime (62% la 125%)\nconst archivo = Archivo({\n  subsets: [\"latin\", \"latin-ext\"],\n  axes: [\"wdth\"],\n  variable: \"--font-archivo\",\n});\n\nexport default function RootLayout({ children }: { children: React.ReactNode }) {\n  return (\n    <html lang=\"en\" className={archivo.variable}>\n      <body className=\"bg-white font-sans text-ink antialiased\">{children}</body>\n    </html>\n  );\n}\n\n// Exemple\n// <span className=\"font-display text-money tabular-nums text-[168px]\">€42,341</span>\n// <button className=\"glass-button rounded-full h-[54px] px-7\">Fix this</button>\n// <span className=\"readout\">Assumed rate per stream</span>\n" }; }
+}
+</script>
+</body>
+</html>

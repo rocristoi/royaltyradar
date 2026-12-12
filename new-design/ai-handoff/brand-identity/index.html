@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Royalty Radar brand identity</title>
+<meta name="claude:search" content="Brand identity book and logo sheet for Royalty Radar, a music royalty auditing product. See the final logo, a rounded R with a radar dot, in its three official versions, inspect it on its construction grid and at favicon size, then click through a three-screen product prototype with a dotted globe, a blocked-royalty map and a generated correction document. White, ink and one orange. Also: logo sheet, style guide, UI mockup.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+--rr-white:#FFFFFF;--rr-step-1:#F7F7F5;--rr-step-2:#F1F1EE;--rr-step-3:#E7E7E3;
+--rr-ink:#111110;--rr-line:rgba(17,17,16,.14);--rr-line-strong:rgba(17,17,16,.24);
+--rr-gray:#66645E;--rr-gray-dim:#9A978F;--rr-money:#F04E00;
+--rr-critical:#C8262B;--rr-medium:#8A6A00;--rr-info:#4F6078;
+--rr-radius-frame:4px;--rr-radius-badge:6px;--rr-radius-panel:24px;
+--rr-ease:cubic-bezier(.2,.7,.2,1);--pad:clamp(16px,2.4vw,32px)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--rr-white);color:var(--rr-ink);font:400 15px/1.5 Archivo,ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,p,dl,dd,figure{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--rr-ink);outline-offset:3px}
+svg{display:block}
+.disp,h1,h2{font-stretch:62%;font-weight:900;text-transform:uppercase;line-height:.86;letter-spacing:-.01em}
+h1{font-size:clamp(60px,9vw,128px)}
+h2{font-size:48px}
+h3{font-size:22px;font-weight:700;line-height:1.25}
+.lead{font-size:clamp(18px,1.7vw,22px);line-height:1.45;max-width:62ch}
+.g{color:var(--rr-gray)}.num{font-variant-numeric:tabular-nums}
+.readout{font-stretch:75%;font-weight:600;font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-variant-numeric:tabular-nums;color:var(--rr-gray);line-height:1.5}
+.readout b{color:var(--rr-ink);font-weight:600}
+.eur{color:var(--rr-money);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* page chrome: flat */
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:16px var(--pad);border-bottom:1px solid var(--rr-line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--rr-line-strong);border-radius:9999px;font-size:14px;font-weight:600;color:var(--rr-gray);text-decoration:none;white-space:nowrap}
+.chip:hover{color:var(--rr-ink)}
+.chip[aria-selected=true],.chip[aria-pressed=true]{color:var(--rr-white);background:var(--rr-ink);border-color:var(--rr-ink)}
+.chip.act{color:var(--rr-ink)}.chip.act:hover{border-color:var(--rr-ink)}
+main{padding:clamp(32px,5vw,64px) var(--pad) 96px}
+section.blk{margin-top:clamp(64px,8vw,128px)}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:32px}
+.head p{max-width:58ch;margin-top:16px;color:var(--rr-gray)}
+
+/* glass: exactly three */
+.glass-nav{background:linear-gradient(180deg,rgba(255,255,255,.88),rgba(255,255,255,.6));-webkit-backdrop-filter:blur(22px) saturate(130%);backdrop-filter:blur(22px) saturate(130%);border:1px solid rgba(17,17,16,.12);box-shadow:inset 0 1px 0 #FFFFFF,0 10px 28px -20px rgba(17,17,16,.35)}
+.glass-button{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0) 55%,rgba(0,0,0,.25)),var(--rr-ink);color:var(--rr-white);border:1px solid var(--rr-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 12px 28px -14px rgba(17,17,16,.45);display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 40px;border-radius:9999px;font-stretch:75%;font-size:18px;font-weight:800;letter-spacing:.02em;text-transform:uppercase}
+.glass-button:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 16px 32px -12px rgba(17,17,16,.6)}
+.glass-button:active{transform:translateY(1px)}
+.glass-panel{background:linear-gradient(180deg,rgba(255,255,255,.88),rgba(255,255,255,.7));-webkit-backdrop-filter:blur(28px) saturate(120%);backdrop-filter:blur(28px) saturate(120%);border:1px solid rgba(17,17,16,.16);box-shadow:inset 0 1px 0 #FFFFFF,0 28px 64px -40px rgba(17,17,16,.35);border-radius:var(--rr-radius-panel)}
+
+/* HUD frame */
+.frame{position:relative;border:1px solid var(--rr-line);border-radius:var(--rr-radius-frame);background:var(--rr-white)}
+.frame::after{content:"";position:absolute;inset:16px;pointer-events:none;--c:linear-gradient(rgba(17,17,16,.55),rgba(17,17,16,.55));
+background:var(--c) 0 0/24px 1px,var(--c) 0 0/1px 24px,var(--c) 100% 0/24px 1px,var(--c) 100% 0/1px 24px,var(--c) 0 100%/24px 1px,var(--c) 0 100%/1px 24px,var(--c) 100% 100%/24px 1px,var(--c) 100% 100%/1px 24px,var(--c) 50% 0/1px 10px,var(--c) 50% 100%/1px 10px,var(--c) 0 50%/10px 1px,var(--c) 100% 50%/10px 1px;background-repeat:no-repeat}
+.tl,.tr,.bl,.br{position:absolute;z-index:2}.tl{top:32px;left:32px}.tr{top:32px;right:32px;text-align:right}.bl{bottom:32px;left:32px}.br{bottom:32px;right:32px;text-align:right}
+
+/* marks */
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;align-items:end}
+.intro .lead{margin-top:32px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--rr-line);border-radius:4px}
+.steps figure{padding:20px 12px 16px;text-align:center;border-left:1px solid var(--rr-line)}
+.steps figure:first-child{border-left:0}
+.steps svg{width:100%;max-width:92px;margin:0 auto 14px}
+.steps figcaption{font-size:13px;line-height:1.35;color:var(--rr-gray)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:48px 0 16px}
+.cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr) minmax(0,1fr);border:1px solid var(--rr-line);border-radius:4px}
+.card{display:flex;flex-direction:column;border-left:1px solid var(--rr-line)}.card:first-child{border-left:0}
+.plate{position:relative;display:grid;place-items:center;height:clamp(340px,36vw,520px);border-bottom:1px solid var(--rr-line)}
+.plate svg{width:min(62%,320px)}
+.plate.frame{border-width:0 0 1px;border-radius:0}
+.plate.dark{background:var(--rr-ink)}.plate.dark .readout b{color:var(--rr-white)}.plate.dark::after{filter:invert(1)}
+.card .txt{padding:24px;display:flex;flex-direction:column;gap:16px;flex:1}
+.card h2{font-size:40px}
+.card dl{display:grid;gap:0;margin-top:auto}
+.card dl div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--rr-line);font-size:14px}
+.card dt{color:var(--rr-gray)}
+.mini{display:flex;align-items:center;gap:24px;min-height:56px}
+.grid-on .ov{display:block}.ov{display:none}
+
+/* blueprint */
+.cons{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:48px}
+.cons .frame{padding:56px 24px;display:grid;place-items:center}
+.cons .frame svg{width:100%;max-width:760px}
+.cons svg text{font:600 6px Archivo,sans-serif;font-stretch:75%;fill:var(--rr-gray);font-variant-numeric:tabular-nums}
+.spec{width:100%;border-collapse:collapse;font-size:14px}
+.spec td,.spec th{padding:11px 0;border-bottom:1px solid var(--rr-line);text-align:left;font-weight:400;vertical-align:top}
+.spec th{color:var(--rr-gray);padding-right:16px}.spec td:last-child{text-align:right}
+.parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--rr-line);border-radius:4px}
+.part{border-left:1px solid var(--rr-line);padding:24px}.part:first-child{border-left:0}
+.part svg{width:100%;max-width:240px;margin:16px auto 24px}
+.idx{font-size:48px;color:var(--rr-gray-dim)}
+.part h3{margin-bottom:8px}.part p:not(.idx){font-size:14px;color:var(--rr-gray)}
+.locks{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+.lock{min-height:300px;display:grid;place-items:center;padding:64px 32px}
+.lock>.readout{position:absolute;left:32px;bottom:28px}
+.h-lock{display:flex;align-items:center;gap:clamp(16px,2.6vw,32px)}
+.h-lock svg{width:clamp(72px,11vw,144px);flex:none}
+.h-lock .disp{font-size:clamp(40px,6.3vw,82px)}
+.icons{display:flex;align-items:center;justify-content:center;gap:24px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px 24px;min-height:60px;padding:8px 10px 8px 18px;border-radius:9999px;width:100%}
+.brand{display:flex;align-items:center;gap:12px;flex:none}
+.brand svg{width:24px;height:24px}.brand .disp{font-size:24px;line-height:1;letter-spacing:0}
+.links{display:flex;gap:2px}
+.links>*{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:9999px;font-stretch:75%;font-size:14px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--rr-gray)}
+.links button:hover{color:var(--rr-ink)}
+.links [aria-current=page],.links button[aria-current=page]:hover{color:var(--rr-white);background:var(--rr-ink)}
+.nav .readout{padding-right:16px;white-space:nowrap}
+.stress{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--rr-line);border-radius:4px}
+.stress figure{border-left:1px solid var(--rr-line);padding:24px;display:flex;flex-direction:column;gap:20px}.stress figure:first-child{border-left:0}
+.stress .real{height:136px;display:grid;place-items:center}
+.stress canvas{image-rendering:pixelated;display:block}
+.stress .zoom{width:100%;max-width:256px;aspect-ratio:1;margin:0 auto;border:1px solid var(--rr-line)}
+.stress figcaption{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:32px}
+.rules p{color:var(--rr-gray);font-size:14px;margin-top:8px}
+
+/* product */
+.stage{margin-top:32px;border:1px solid var(--rr-line);border-radius:4px;padding:16px clamp(12px,2vw,32px) clamp(24px,4vw,64px);container-type:inline-size}
+.stage .nav{margin-bottom:20px}
+.globe{position:relative;height:clamp(440px,52vw,720px);overflow:hidden}
+.globe canvas{position:absolute;inset:0;width:100%;height:100%}
+.up-t{position:absolute;left:56px;top:88px;z-index:2;max-width:560px}
+.up-t p{margin-top:28px;max-width:40ch;font-size:18px}
+.drops{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.drop{border:1px solid var(--rr-line);border-radius:4px;padding:24px;display:flex;flex-direction:column;gap:20px;min-height:280px}
+.drop.empty{border-style:dashed;border-color:var(--rr-line-strong)}.drop.over{background:var(--rr-step-1);border-color:var(--rr-ink)}
+.drop>p{font-size:14px;color:var(--rr-gray);max-width:44ch;margin-top:-8px}
+.drop .foot{margin-top:auto;display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between;font-size:14px}
+.rows{display:flex;align-items:baseline;gap:12px;font-size:15px;color:var(--rr-gray)}.rows .disp{font-size:96px;color:var(--rr-ink)}
+.cta{display:flex;flex-wrap:wrap;gap:20px 32px;align-items:center;justify-content:space-between;margin-top:32px}
+.map{position:relative;height:820px;overflow:hidden}
+.map canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero{position:absolute;z-index:3;top:36px;right:36px;bottom:36px;width:44%;padding:36px 40px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.hero .fig{font-size:clamp(72px,12.2cqw,168px);letter-spacing:-.02em;margin-top:16px;display:block}
+.hero .w{font-size:48px;display:block;margin-top:24px}
+.ctry{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:baseline;padding:14px 0;border-top:1px solid rgba(17,17,16,.16)}
+.ctry .disp{font-size:32px}.ctry .eur{font-size:40px}.ctry small{font-size:13px;color:var(--rr-gray);grid-column:1/-1}
+.hero .glass-button{width:100%}
+.tt{font-size:clamp(52px,9.4cqw,128px);margin-top:24px;letter-spacing:-.015em}
+.meta{display:flex;flex-wrap:wrap;gap:8px 28px;color:var(--rr-gray);font-size:14px;font-variant-numeric:tabular-nums}
+.meta b{color:var(--rr-ink)}
+.sum{display:flex;flex-wrap:wrap;gap:24px 64px;align-items:flex-end;justify-content:space-between;margin-top:32px;padding-top:28px;border-top:1px solid var(--rr-line)}
+.sum .l{flex:1 1 420px;display:grid;gap:16px}.sum .r{text-align:right}.sum .r .eur{font-size:clamp(72px,9cqw,120px);display:block;margin-bottom:24px}
+.badge{display:inline-flex;align-items:center;gap:8px;min-height:28px;padding:2px 12px 2px 10px;border:1px solid var(--rr-line-strong);border-radius:6px;font-size:13px;font-weight:700;white-space:nowrap}
+.badge svg{width:12px;height:12px;flex:none}
+.critical{color:var(--rr-critical)}.medium{color:var(--rr-medium)}.info{color:var(--rr-info)}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;margin-top:40px;align-items:start}
+.diffbox{padding:48px 40px 40px}
+.scroll{overflow-x:auto}
+table.d{width:100%;border-collapse:collapse;min-width:520px}
+table.d th,table.d td{text-align:left;padding:14px 12px;border-bottom:1px solid var(--rr-line);font-size:14px;font-variant-numeric:tabular-nums}
+table.d thead th{padding-top:0}
+table.d tbody th{font-weight:400;color:var(--rr-gray);font-size:13px}
+table.d tr.fix>*{background:var(--rr-step-2)}table.d tr.fix td:nth-child(2){font-weight:700}
+mark{background:none;color:inherit;outline:1px solid var(--rr-ink);outline-offset:1px;padding:0 2px}
+.miss{border:1px dashed var(--rr-gray);border-radius:6px;padding:2px 8px}
+.await{display:grid;place-content:center;text-align:center;gap:12px;min-height:420px;border:1px dashed var(--rr-line-strong);border-radius:4px;padding:32px}
+.await p:last-child{color:var(--rr-gray);font-size:14px;max-width:34ch}
+.doc{background:var(--rr-white);color:var(--rr-ink);border:1px solid var(--rr-ink);border-radius:4px;padding:36px;display:grid;gap:20px;font-size:13px}
+.doc header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;padding-bottom:14px;border-bottom:2px solid var(--rr-ink)}
+.doc header>span:first-child{display:flex;align-items:center;gap:10px}.doc header svg{width:24px;height:24px}.doc header .disp{font-size:26px;line-height:1}
+.doc .k{display:block;font-weight:700;color:var(--rr-gray);font-size:13px}
+.doc .kv{display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px 16px}
+.doc table{width:100%;border-collapse:collapse}.doc th,.doc td{text-align:left;padding:7px 8px 7px 0;border-bottom:1px solid var(--rr-line);font-variant-numeric:tabular-nums}
+.doc th{border-color:var(--rr-ink)}.doc th:last-child,.doc td:last-child{text-align:right;padding-right:0}
+.doc u{text-underline-offset:3px}
+@keyframes up{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes ln{from{opacity:0}to{opacity:1}}
+.doc{animation:up .7s var(--rr-ease) both}
+.doc>*{animation:ln .45s var(--rr-ease) both;animation-delay:calc(.25s + var(--i)*.15s)}
+.q{width:100%;border-collapse:collapse}
+.q th,.q td{text-align:left;padding:14px 12px;border-bottom:1px solid var(--rr-line);vertical-align:middle}
+.q th:first-child,.q td:first-child{padding-left:8px;width:40px}.q th:last-child,.q td:last-child{text-align:right;padding-right:8px}
+.q tbody tr{cursor:pointer}.q tbody tr:hover>*{background:var(--rr-step-1)}.q tr[aria-current=true]>*{background:var(--rr-step-2)}
+.q .eur{font-size:28px}.q button{min-height:44px;padding:0;text-align:left;font-weight:700;text-decoration:underline;text-decoration-color:var(--rr-gray-dim);text-underline-offset:4px}
+.leg{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;font-size:13px;color:var(--rr-gray)}
+.note{margin-top:16px;font-size:13px;color:var(--rr-gray);max-width:90ch}
+#say{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--rr-white);border:1px solid var(--rr-line-strong);border-radius:9999px;padding:10px 20px;font-size:14px;z-index:9}
+
+@media(max-width:1040px){
+.intro,.cons,.locks,.two{grid-template-columns:minmax(0,1fr)}
+.cards{grid-template-columns:minmax(0,1fr)}.card{border-left:0;border-top:1px solid var(--rr-line)}.card:nth-child(2){order:-1;border-top:0}
+.plate{height:380px}.plate svg{width:min(62%,260px)}
+.parts,.stress{grid-template-columns:repeat(2,minmax(0,1fr))}.part:nth-child(odd),.stress figure:nth-child(odd){border-left:0}.part:nth-child(n+3),.stress figure:nth-child(n+3){border-top:1px solid var(--rr-line)}
+.map{height:auto;overflow:visible;padding:0 12px 12px}.map canvas{position:relative;inset:auto;height:clamp(380px,62vw,600px);display:block}.map .bl{bottom:auto;top:calc(clamp(380px,62vw,600px) - 64px)}
+.hero{position:relative;inset:auto;width:100%}.hero .fig{font-size:clamp(72px,21cqw,168px)}
+.nav .readout{display:none}
+.sum .r{text-align:left}
+}
+@media(max-width:640px){
+h2{font-size:40px}
+.steps{grid-template-columns:1fr 1fr}.steps figure:nth-child(3){border-left:0}.steps figure:nth-child(n+3){border-top:1px solid var(--rr-line)}
+.parts,.drops,.rules{grid-template-columns:minmax(0,1fr)}.part{border-left:0;border-top:1px solid var(--rr-line)}.part:first-child{border-top:0}
+.stress figure{padding:16px}
+.cons .frame{padding:48px 8px}.cons svg text{font-size:9px}.cons .readout,.globe .readout{display:none}
+.up-t{left:32px;top:44px;right:32px}.up-t p{font-size:16px;margin-top:20px}.globe{height:600px}
+.stage .brand .disp{display:none}.links>*{padding:0 12px}
+.lock{padding:56px 16px 64px}
+.lock .nav .links{display:none}
+.icons{flex-wrap:wrap}
+.hero{padding:24px 20px}.diffbox{padding:48px 24px 32px}.doc{padding:24px}
+.map .bl{display:none}.tl,.tr{top:28px}.tl{left:28px}.tr{right:28px}
+.q thead{display:none}.q tr{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:10px 0;border-bottom:1px solid var(--rr-line)}.q td{border:0;padding:2px 8px;width:auto!important}.q td:first-child,.q td:nth-child(3){display:none}.q td:nth-child(4){grid-row:2;grid-column:1/-1;font-size:14px;color:var(--rr-gray)}
+.sum .r{text-align:left}
+}
+@media(prefers-reduced-motion:reduce){.doc,.doc>*{animation:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <p class="readout"><b>Brand identity</b> / 12 Dec 2026</p>
+  <div class="chips" role="tablist" aria-label="Sections">
+    <a class="chip" role="tab" id="tab-marks" href="#marks" aria-controls="marks">Logo</a>
+    <a class="chip" role="tab" id="tab-blueprint" href="#blueprint" aria-controls="blueprint">Master blueprint</a>
+    <a class="chip" role="tab" id="tab-product" href="#product" aria-controls="product">Product flow</a>
+  </div>
+</header>
+
+<main id="marks" role="tabpanel" aria-labelledby="tab-marks">
+  <div class="intro">
+    <div>
+      <h1>One line,<br>one dot</h1>
+      <p class="lead">The mark is an R drawn with a single rounded line. The dot in its bowl is the radar ping, the moment lost money is found. It shares its shapes with the product: the round globe, the pill buttons, the soft panels.</p>
+    </div>
+    <div class="steps" id="steps"></div>
+  </div>
+  <div class="cards" id="cards" style="margin-top:48px"></div>
+</main>
+
+<main id="blueprint" role="tabpanel" aria-labelledby="tab-blueprint" hidden>
+  <div class="head" style="margin-bottom:48px"><div><h1>The ping</h1></div>
+  <p class="lead" style="color:var(--rr-ink)">Round ends, round bowl, round dot. Each circle is half the size of the one around it, and the same drawing works from a favicon to a billboard.</p></div>
+
+  <div class="tools" style="margin-top:0">
+    <button class="chip" data-layer="grid" aria-pressed="true">10-unit grid</button>
+    <button class="chip" data-layer="phi" aria-pressed="true">Circles</button>
+    <button class="chip" data-layer="arc" aria-pressed="true">45° leg</button>
+    <button class="chip" data-layer="dim" aria-pressed="true">Dimensions</button>
+  </div>
+  <div class="cons">
+    <div class="frame"><p class="readout tl">ViewBox<br><b>240 × 240</b></p><p class="readout tr">Module<br><b>10 u = 1 px at 24 px</b></p><div id="plan" style="width:100%;display:grid;place-items:center"></div><p class="readout bl">Line<br><b>40 u</b></p><p class="readout br">Ends<br><b>Round, 20 u radius</b></p></div>
+    <div>
+      <h2 style="margin-bottom:24px">Half, half, half</h2>
+      <p class="g" style="margin-bottom:24px">The outer ring is 160 units wide. Its opening is half of that, and the dot is half again. That is the whole system.</p>
+      <table class="spec num"><tbody id="phi"></tbody></table>
+      <p class="g" style="margin-top:24px">The line is 40 units thick, which is exactly 4 pixels at 24px. The bowl never closes: the line stops, then kicks out the leg at 45°, so the letter stays open and light.</p>
+    </div>
+  </div>
+
+  <section class="blk"><div class="head"><h2>3 parts, 1 sign</h2></div><div class="parts" id="parts"></div></section>
+
+  <section class="blk"><div class="head"><div><h2>Lockups</h2><p>In the product, orange means money. The dot and the large globe on Import are the only exceptions, and the in-app mark is always ink.</p></div>
+    <div class="chips"><button class="chip act" data-copy="hero">Copy hero SVG</button><button class="chip act" data-copy="mono">Copy in-app SVG</button></div></div>
+    <div class="locks">
+      <div class="frame lock"><div class="h-lock" id="lk-hero"></div><p class="readout">Hero lockup / <b>splash, decks, site</b></p></div>
+      <div class="frame lock"><div class="icons" id="lk-icon"></div><p class="readout">App icon / <b>mark at 64%, OS applies the mask</b></p></div>
+      <div class="frame lock" style="grid-column:1/-1;min-height:220px"><div class="nav glass-nav" id="lk-nav"></div><p class="readout">In-app lockup / <b>glass-nav, ink only, mark at 24 px</b></p></div>
+    </div>
+    <div class="rules">
+      <div><h3>Clear space</h3><p>Keep 40 units free on every side. That is the thickness of the line.</p></div>
+      <div><h3>Which file when</h3><p>One drawing covers every size. Use the orange dot for brand moments and all ink inside the product. On dark surfaces, switch to the white files.</p></div>
+      <div><h3>Wordmark</h3><p>Archivo 900 at 62% width, uppercase. The mark stays round so the heavy type can stay sharp.</p></div>
+    </div>
+  </section>
+
+  <section class="blk"><div class="head"><div><h2>Pixel test</h2><p>Drawn live by your browser. The top row is true size, the bottom row is the same pixels enlarged.</p></div>
+    <div class="chips"><button class="chip" data-px="accent" aria-pressed="true">Hero</button><button class="chip" data-px="mono" aria-pressed="false">In-app</button></div></div>
+    <div class="stress" id="stress"></div></section>
+</main>
+
+<main id="product" role="tabpanel" aria-labelledby="tab-product" hidden>
+  <div class="head" style="margin-bottom:0"><h1>Core flow</h1>
+    <div class="chips"><button class="chip" data-go="import">Import</button><button class="chip" data-go="map">Blocked money</button><button class="chip" data-go="issue">Resolution</button><button class="chip act" id="replay">Replay detection</button></div></div>
+  <div class="stage">
+    <div class="nav glass-nav" id="nav"></div>
+
+    <div id="s-import">
+      <div class="frame globe"><canvas id="c-import" role="img" aria-label="Slowly rotating dotted globe"></canvas>
+        <div class="up-t"><h2 style="font-size:clamp(64px,10.4cqw,128px)">Upload<br>catalog</h2><p>Royalty Radar compares your catalog with what is on file at each collecting society and what was actually streamed, country by country.</p></div>
+        <p class="readout tl">Accepted files<br><b>CSV, XLSX, TSV</b></p><p class="readout bl">Catalog<br><b id="r-cat">160 catalog rows</b></p><p class="readout bl" style="left:200px">Countries checked<br><b>RO DE TR FR</b></p></div>
+      <div class="drops" id="drops"></div>
+      <div class="cta"><p class="g num" id="status" aria-live="polite"></p><button class="glass-button" id="analyze">Analyze</button></div>
+    </div>
+
+    <div id="s-map" hidden>
+      <div class="frame map"><canvas id="c-map" role="img" aria-label="Map of Europe. Germany €26,268, Turkey €10,479, France €5,594 blocked."></canvas>
+        <p class="readout tl">Scan complete<br><b>12 Dec 2026</b></p><p class="readout bl">Assumed per-stream rate<br><b>DE €0.004 &nbsp; TR €0.0015 &nbsp; FR €0.0035</b></p>
+        <div class="hero glass-panel">
+          <div><p class="g">Blocked in 3 countries, from 30 issues</p><p class="disp eur fig" id="count">€42,341</p><p class="disp w">blocked</p></div>
+          <div><div id="ctry"></div><button class="glass-button" id="view" style="margin-top:8px">See all 30 issues</button></div>
+        </div></div>
+      <p class="note">Dot opacity follows the blocked amount: Germany 100%, Turkey 70%, France 52%. Romania is the catalog’s home country and the reference, so it stays ink.</p>
+    </div>
+
+    <div id="s-issue" hidden></div>
+  </div>
+  <p class="note">Sample data: fictitious publisher, artists and writers. Amounts use assumed per-stream rates.</p>
+</main>
+<div id="say" role="status" hidden></div>
+<script src="globe-data.js"></script>
+<script>
+{
+const M={"b": {"note": ["M40 100A80 80 0 1 1 158.44 170.16L174.14 185.86A20 20 0 0 1 145.86 214.14L105.86 174.14A20 20 0 0 1 120 140A40 40 0 1 0 80 100V200A20 20 0 0 1 40 200Z"], "spark": ["M100 100A20 20 0 1 1 140 100A20 20 0 1 1 100 100Z"], "wave": []}};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const INK='#111110',MONEY='#F04E00',DIM='rgba(17,17,16,.24)';
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+const int=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,','),eur=n=>'€'+int(n);
+const mk=(k,o={})=>{const m=M[k],{ink=INK,sp=MONEY,extra='',cls='',ns=''}=o;
+  return `<svg ${ns} class="${cls}" viewBox="${m.vb||'0 0 240 240'}" aria-hidden="true"><path fill="${ink}" fill-rule="evenodd" d="${[...m.note,...m.wave].join(' ')}"/><path fill="${sp}" d="${m.spark.join('')}"/>${extra}</svg>`};
+const file=(k,sp=MONEY,ink=INK)=>mk(k,{sp,ink,ns:'xmlns="http://www.w3.org/2000/svg"'}).replace(' class=""','').replace(' aria-hidden="true"','');
+let sayT;const say=t=>{const e=$('#say');e.textContent=t;e.hidden=false;clearTimeout(sayT);sayT=setTimeout(()=>e.hidden=true,2200)};
+const copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t);say(ok)}catch{say('Copying was blocked by the browser')}};
+const lines=(step,c)=>{let d='';for(let i=0;i<=240;i+=step)d+=`M${i} 0V240M0 ${i}H240`;return `<path d="${d}" stroke="${c}" stroke-width=".4" fill="none"/>`};
+const GRID=lines(10,'rgba(17,17,16,.14)')+lines(40,'rgba(17,17,16,.24)');
+
+/* ---- marks ---- */
+{
+const ln=(d,c=INK)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>`,S='M60 200V100',B='M60 100a60 60 0 1 1 60 60',K='M120 160L160 200',dt=`<circle cx="120" cy="100" r="20" fill="${MONEY}"/>`;
+$('#steps').innerHTML=[[ln(S),'Start with a stem'],[ln(S+'a60 60 0 1 1 60 60'),'Bend it into a bowl'],[ln(S+'a60 60 0 1 1 60 60L160 200'),'Kick out a leg: an R'],[ln(S+'a60 60 0 1 1 60 60L160 200')+dt,'Add the ping']].map(([g,t])=>`<figure><svg viewBox="20 0 200 240" aria-hidden="true">${g}</svg><figcaption>${t}</figcaption></figure>`).join('');
+}
+const CARDS=[
+ {t:'In the product',n:'All ink',ink:INK,sp:INK,p:'The everyday version. The dot goes ink too, so inside the app orange only ever means money.',d:[['Use for','Navbar, documents, favicon'],['File','rr-mark-mono.svg']]},
+ {t:'Primary',n:'The ping',ink:INK,sp:MONEY,p:'One R, one line, one dot. The bowl doubles as the globe, the dot doubles as a radar ping and a notehead.',d:[['Use for','Website, pitch deck, splash screen'],['File','rr-mark-hero.svg']]},
+ {t:'On dark',n:'White',ink:'#FFFFFF',sp:MONEY,dark:1,p:'For dark photos, slides and the app icon. The orange dot stays the same.',d:[['Use for','App icon, dark slides, video'],['File','on-dark/rr-mark-hero-white.svg']]}];
+$('#cards').innerHTML=CARDS.map((c,i)=>`<article class="card"><div class="plate frame${c.dark?' dark':''}">${mk('b',c)}<p class="readout tl"><b>${c.t}</b></p></div><div class="txt"><h2>${c.n}</h2><p class="g">${c.p}</p><div><button class="chip act" data-card="${i}">Copy SVG</button></div><dl>${c.d.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div></article>`).join('');
+$('#cards').onclick=e=>{const b=e.target.closest('[data-card]');if(b){const c=CARDS[b.dataset.card];copy(file('b',c.sp,c.ink),'SVG copied')}};
+
+/* ---- blueprint ---- */
+{
+const L='rgba(17,17,16,.45)',G='#66645E';
+const dim=(x1,y1,x2,y2,t,tx,ty,a='middle')=>`<path d="M${x1} ${y1}L${x2} ${y2}${x1===x2?`M${x1-3} ${y1}h6M${x1-3} ${y2}h6`:`M${x1} ${y1-3}v6M${x2} ${y1-3}v6`}" stroke="${G}" stroke-width=".6" fill="none"/><text x="${tx}" y="${ty}" text-anchor="${a}">${t}</text>`;
+$('#plan').innerHTML=`<svg viewBox="-44 -44 328 300" role="img" aria-label="Construction drawing of the recommended mark"><g data-l="grid">${GRID}</g>${mk('b').replace(/<svg[^>]*>|<\/svg>/g,'')}
+<g data-l="phi" fill="none" stroke="${G}" stroke-width=".8"><circle cx="120" cy="100" r="80"/><circle cx="120" cy="100" r="60" stroke="#FFFFFF" stroke-dasharray="3 2"/><circle cx="120" cy="100" r="40"/><circle cx="120" cy="100" r="20"/><path d="M28 100H212M120 8V232" stroke-dasharray="3 2"/></g>
+<g data-l="arc" fill="none" stroke="${G}" stroke-width=".8"><circle cx="60" cy="200" r="20" stroke="#FFFFFF"/><circle cx="160" cy="200" r="20" stroke="#FFFFFF"/><circle cx="120" cy="160" r="20" stroke="#FFFFFF"/><path d="M120 160L160 200" stroke="#FFFFFF" stroke-dasharray="3 2"/><path d="M174.14 185.86L210 221.72M145.86 214.14L171.72 240"/></g>
+<g data-l="dim">${dim(-14,20,-14,220,'200',-18,122,'end')}${dim(40,234,80,234,'40',60,246)}${dim(100,-8,140,-8,'40',120,-13)}${dim(40,-26,200,-26,'160',120,-31)}${dim(222,60,222,140,'80',228,102,'start')}</g></svg>`;
+$$('[data-layer]').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);$(`[data-l=${b.dataset.layer}]`).style.display=on?'':'none'});
+$('#phi').innerHTML=[['Outer ring','160 u'],['Opening','80 u'],['Dot','40 u'],['Line','40 u'],['Space around the dot','20 u'],['Height','200 u']].map(r=>`<tr><th scope="row">${r[0]}</th><td><b>${r[1]}</b></td></tr>`).join('');
+const ov=(d,x='')=>`<svg viewBox="0 0 240 240" aria-hidden="true"><path fill="${DIM}" d="${M.b.note[0]+M.b.spark[0]}"/>${d?`<path d="${d}" fill="none" stroke="${INK}" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>`:''}${x}</svg>`;
+$('#parts').innerHTML=[['01','The stem','Your catalog. It stands still, because it is the reference everything else is checked against.',ov('M60 200V100')],['02','The sweep','The radar. It goes all the way around the globe and comes back with what it heard.',ov('M60 100a60 60 0 1 1 60 60L160 200')],['03','The ping','The find. One dot, in the colour of money, where a royalty is stuck.',ov('',`<path fill="${MONEY}" d="${M.b.spark[0]}"/>`)],['=','1 sign','An R for Royalty and Radar, in one stroke and one dot.',mk('b')]].map(p=>`<div class="part"><p class="disp idx">${p[0]}</p>${p[3]}<h3>${p[1]}</h3><p>${p[2]}</p></div>`).join('');
+$('#lk-hero').innerHTML=mk('b')+'<span class="disp">Royalty<br>Radar</span>';
+const ic=(s,id)=>`<svg width="${s}" height="${s}" viewBox="0 0 240 240" aria-hidden="true"><path d="M120 0C210 0 240 30 240 120S210 240 120 240 0 210 0 120 30 0 120 0Z" fill="#111110"/><g transform="translate(43.2 43.2) scale(.64)">${mk('b',{ink:'#FFFFFF'}).replace(/<svg[^>]*>|<\/svg>/g,'')}</g></svg>`;
+$('#lk-icon').innerHTML=ic(156)+ic(80)+ic(48);
+$('#lk-nav').innerHTML=`<span class="brand">${mk('b',{sp:INK})}<span class="disp">Royalty Radar</span></span><span class="links"><span>Import</span><span aria-current="page">Map</span><span>Issues</span></span><span class="readout">catalog_2026.csv / 12 Dec 2026</span>`;
+$$('[data-copy]').forEach(x=>x.onclick=()=>copy({hero:()=>file('b'),mono:()=>file('b',INK)}[x.dataset.copy](),'SVG copied'));
+
+const SZ=[[128,'b','App icon, docs'],[48,'b','Home screen'],[24,'b','Navbar'],[16,'b','Favicon']];
+$('#stress').innerHTML=SZ.map(([n,k,t])=>`<figure><div class="real"><canvas data-n="${n}" data-k="${k}" width="${n}" height="${n}" style="width:${n}px;height:${n}px" role="img" aria-label="Mark at ${n} pixels"></canvas></div><canvas class="zoom" data-n="${n}" data-k="${k}" width="${n}" height="${n}" aria-hidden="true"></canvas><figcaption><b>${n}px</b><span class="g">${t}</span></figcaption></figure>`).join('');
+const px=sp=>$$('#stress canvas').forEach(c=>{const i=new Image(),n=+c.dataset.n;i.onload=()=>{const x=c.getContext('2d');x.clearRect(0,0,n,n);x.drawImage(i,0,0,n,n)};i.src='data:image/svg+xml,'+encodeURIComponent(file(c.dataset.k,sp).replace('<svg',`<svg width="${n}" height="${n}"`))});
+px(MONEY);
+$$('[data-px]').forEach(b=>b.onclick=()=>{$$('[data-px]').forEach(o=>o.setAttribute('aria-pressed',o===b));px(b.dataset.px==='mono'?INK:MONEY)});
+}
+
+/* ---- globe engine, ported from globe-engine.ts ---- */
+const RAD=Math.PI/180,BOX={l:-11,r:44,b:34,t:62},TL={rot:1400,light:{2:1400,3:1900,4:2400},ld:650,fade:320,un:3500,ud:1500,lab:5000,end:5700},INT={2:1,3:.7,4:.52};
+const merc=p=>Math.log(Math.tan(Math.PI/4+p*RAD/2)),cl=v=>v<0?0:v>1?1:v,eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const PTS=(()=>{const s=atob(window.RR_GLOBE||''),F=window.RR_FILL,ex=[];if(F){const bt=atob(F.land);for(let y=0,b=0;y<F.rows;y++){const la=F.lat0+y*F.step,m=Math.max(1,Math.round(360*Math.cos(la*RAD)/F.step));for(let i=0;i<m;i++,b++)if(bt.charCodeAt(b>>3)>>(b&7)&1)ex.push(la,-180+(i+.5)*360/m)}}const n0=s.length/6|0,n=n0+ex.length/2,u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);const v=new DataView(u.buffer);
+ const o={n,sl:new Float32Array(n),co:new Float32Array(n),lon:new Float32Array(n),la:new Float32Array(n),my:new Float32Array(n),tag:new Uint8Array(n),dl:new Uint8Array(n)};
+ for(let i=0;i<n;i++){const own=i<n0,j=(i-n0)*2,la=own?v.getInt16(i*6,true)/10:ex[j];o.la[i]=la;o.sl[i]=Math.sin(la*RAD);o.co[i]=Math.cos(la*RAD);o.lon[i]=own?v.getInt16(i*6+2,true)/10:ex[j+1];o.my[i]=merc(la);if(own){o.tag[i]=u[i*6+4];o.dl[i]=u[i*6+5]}}return o})();
+const DENSE=(()=>{const D=window.RR_DENSE;if(!D)return{p:[],nl:0};const b=atob(D.land),ga=Math.PI*(3-Math.sqrt(5)),g=[],w=[];for(let i=0;i<D.n;i++){const l=b.charCodeAt(i>>3)>>(i&7)&1;if(!l&&i%5)continue;const z=1-(2*i+1)/D.n,c=Math.sqrt(1-z*z),o=ga*i;(l?g:w).push(c*Math.cos(o),c*Math.sin(o),z)}return{p:new Float32Array(g.concat(w)),nl:g.length}})();
+const LAB=[{la:51.1,lo:10.4,c:'DE',n:'Germany / GEMA',a:'€26,268',s:1},{la:39,lo:34.5,c:'TR',n:'Turkey / MESAM',a:'€10,479',s:1},{la:46.6,lo:2.4,c:'FR',n:'France / SACEM',a:'€5,594',s:-1},{la:45.9,lo:25,c:'RO',n:'Romania',a:'catalog home',s:1,m:1}];
+function globe(cv,spin){
+ let W=0,H=0,D=1;const x=cv.getContext('2d');
+ const size=()=>{const r=cv.getBoundingClientRect();D=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*D);cv.height=Math.round(H*D)};
+ const dense=ms=>{const sm=W<=640,R=sm?W*.42:H*.49,gx=sm?W/2:W*.74,gy=sm?H-R*.72:H/2,lc=(30+(ms*.006)%360)*RAD,pc=18*RAD,sl=Math.sin(lc),cL=Math.cos(lc),sp=Math.sin(pc),cp=Math.cos(pc),P=DENSE.p;
+  x.beginPath();x.arc(gx,gy,R,0,7);x.fillStyle='rgba(240,78,0,.07)';x.fill();x.strokeStyle='rgba(240,78,0,.35)';x.lineWidth=1;x.stroke();x.fillStyle=MONEY;
+  for(let q=0;q<2;q++){const to=q?DENSE.nl:P.length,s=R*(q?.0062:.0042),h=s/2,B=[[],[],[],[]];
+   for(let i=q?0:DENSE.nl;i<to;i+=3){const a=P[i]*cL+P[i+1]*sl,z=sp*P[i+2]+cp*a;if(z>0)B[Math.min(3,z*4|0)].push(gx+R*(P[i+1]*cL-P[i]*sl),gy-R*(cp*P[i+2]-sp*a))}
+   B.forEach((A,b)=>{x.globalAlpha=q?.7+b*.1:.3+b*.05;for(let j=0;j<A.length;j+=2)x.fillRect(A[j]-h,A[j+1]-h,s,s)})}
+  x.globalAlpha=1};
+ const draw=ms=>{if(W<10)return;x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,W,H);if(spin)return dense(ms);
+  const wide=innerWidth>1040,fl=spin?(W>640?.36:0):0,fr=spin?1:wide?.52:1,pad=Math.min(56,H*.08);
+  const x0=W*fl+pad,x1=W*fr-pad,y0=pad,y1=H-pad,k=Math.min((x1-x0)/((BOX.r-BOX.l)*RAD),(y1-y0)/(merc(BOX.t)-merc(BOX.b))),cx=(x0+x1)/2,cy=(y0+y1)/2,lm=(BOX.l+BOX.r)/2,pm=(merc(BOX.t)+merc(BOX.b))/2;
+  let R=Math.min(x1-x0,y1-y0)*.5,gx=cx,gy=cy;if(spin&&W<=640){R=W*.42;gy=H-R*.72}
+  const er=eio(cl(ms/TL.rot)),lc=spin?-55-360+(ms*.006)%360:-55+70*er,pc=spin?18:18+29*er,u=spin?0:eio(cl((ms-TL.un)/TL.ud)),sp=Math.sin(pc*RAD),cp=Math.cos(pc*RAD);
+  const rG=Math.max(.6,R*.0029),r=rG+(Math.max(1,k*.0022)-rG)*u;
+  if(u<1){x.globalAlpha=1-u;x.beginPath();x.arc(gx,gy,R,0,7);x.strokeStyle='rgba(17,17,16,.14)';x.lineWidth=1;x.stroke()}
+  const bins=[[],[],[],[],[],[]],ro=[],lit=[],P=PTS;
+  for(let i=0;i<P.n;i++){const t=P.tag[i],d=(P.lon[i]-lc)*RAD,cd=Math.cos(d),c=P.co[i],s=P.sl[i],z=sp*s+cp*c*cd;if(z<=0)continue;
+   let px=gx+R*c*Math.sin(d),py=gy-R*(cp*s-sp*c*cd);
+   if(u>0){px+=(cx+(P.lon[i]-lm)*RAD*k-px)*u;py+=(cy-(P.my[i]-pm)*k-py)*u}
+   if(px<-6||py<-6||px>W+6||py>H+6)continue;
+   let fa=1;if(u>0){const ex=Math.max(0,BOX.l-4-P.lon[i],P.lon[i]-BOX.r-4),ey=Math.max(0,BOX.b-3-P.la[i],P.la[i]-BOX.t-3);fa=cl(1-Math.hypot(ex,ey)/9)}
+   const a=(.22+.78*Math.pow(z,.7))*(1-u)+fa*u;if(a<.03)continue;
+   if(!spin&&t>=2){const p=cl((ms-TL.light[t]-P.dl[i]/100*TL.ld)/TL.fade);if(p>0){lit.push(px,py,a,t,p);continue}}
+   if(!spin&&t===1){ro.push(px,py,a);continue}
+   bins[Math.min(5,a*6|0)].push(px,py)}
+  const dots=(A,q)=>{if(u<1){const e=q*1.772,h=e/2;for(let j=0;j<A.length;j+=2)x.fillRect(A[j]-h,A[j+1]-h,e,e);return}x.beginPath();for(let j=0;j<A.length;j+=2){x.moveTo(A[j]+q,A[j+1]);x.arc(A[j],A[j+1],q,0,6.2832)}x.fill()};
+  x.fillStyle=spin?INK:'#66645E';bins.forEach((A,b)=>{x.globalAlpha=(b+.5)/6*.5;dots(A,r)});
+  x.fillStyle=INK;for(let j=0;j<ro.length;j+=3){x.globalAlpha=ro[j+2]*.8;dots([ro[j],ro[j+1]],r)}
+  x.fillStyle=MONEY;for(let j=0;j<lit.length;j+=5){x.globalAlpha=lit[j+2]*lit[j+4]*INT[lit[j+3]];dots([lit[j],lit[j+1]],r*(1+.12*lit[j+4]))}
+  x.globalAlpha=1;const la=spin?0:cl((ms-TL.lab)/600)*u;if(la<=0)return;
+  const sm=W*fr<600;x.globalAlpha=la;
+  for(const q of LAB){if(sm&&q.m)continue;const lx=cx+(q.lo-lm)*RAD*k,ly=cy-(merc(q.la)-pm)*k,nm=sm?q.c:q.n.toUpperCase(),big=sm?24:30;
+   x.beginPath();x.arc(lx,ly,sm?3:5,0,7);x.strokeStyle=INK;x.lineWidth=1.5;x.stroke();
+   const f1=()=>{x.font='600 11px Archivo,sans-serif';x.fontStretch='condensed'},f2=()=>{x.font=(q.m?'700 16px':`900 ${big}px`)+' Archivo,sans-serif';x.fontStretch='extra-condensed'};
+   f1();const w1=x.measureText(nm).width+10;f2();const w=Math.max(w1,x.measureText(q.a).width)+20,h=q.m?46:sm?48:58;
+   let bx=q.s>0?lx+12:lx-12-w;bx=Math.max(8,Math.min(W*fr-w-8,bx));const by=sm&&q.c==='TR'?ly+8:ly-h/2;
+   x.fillStyle='rgba(255,255,255,.92)';x.fillRect(bx,by,w,h);x.strokeStyle='rgba(17,17,16,.24)';x.lineWidth=1;x.strokeRect(bx+.5,by+.5,w-1,h-1);
+   f1();x.fillStyle='#66645E';x.fillText(nm,bx+10,by+(sm?15:18));f2();x.fillStyle=q.m?INK:MONEY;x.fillText(q.a,bx+10,by+(q.m?37:sm?40:49))}
+  x.globalAlpha=1};
+ return{size,draw}}
+
+/* ---- product ---- */
+const G1=globe($('#c-import'),true),G2=globe($('#c-map'),false);
+let scr='import',tab='marks',raf=0,t0=0,cur=0,spinAt=0;
+const stop=()=>cancelAnimationFrame(raf);
+const spinLoop=()=>{G1.size();if(still.matches){G1.draw(spinAt);return}const s=performance.now()-spinAt;const f=n=>{spinAt=n-s;G1.draw(spinAt);raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
+const setCount=ms=>{const p=cl((ms-1400)/2000);$('#count').textContent=eur(p===1?42341:Math.round(42341*(1-Math.pow(1-p,3))))};
+let played=false;
+const seq=()=>{G2.size();if(still.matches||played){cur=TL.end;G2.draw(cur);setCount(cur);return}t0=performance.now();setCount(0);const f=n=>{cur=Math.min(TL.end,n-t0);G2.draw(cur);setCount(cur);if(cur<TL.end)raf=requestAnimationFrame(f);else played=true};raf=requestAnimationFrame(f)};
+const drawNav=()=>{$('#nav').innerHTML=`<span class="brand">${mk('b',{sp:INK})}<span class="disp">Royalty Radar</span></span><nav class="links" aria-label="Product">${[['import','Import'],['map','Map'],['issue','Issues']].map(([k,t])=>`<button data-go="${k}" ${k===scr?'aria-current="page"':''}>${t}</button>`).join('')}</nav><span class="readout">catalog_2026.csv / 12 Dec 2026</span>`};
+const go=s=>{scr=s;stop();['import','map','issue'].forEach(k=>$('#s-'+k).hidden=k!==s);drawNav();$$('.head [data-go]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.go===s));$('#replay').hidden=s!=='map';if(tab!=='product')return;if(s==='import')spinLoop();if(s==='map')seq()};
+$('#product').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+$('#replay').onclick=()=>{played=false;stop();seq()};
+$('#analyze').onclick=()=>{played=false;if(!up.streams)up.streams=DEMO.streams;drops();go('map');$('#product .stage').scrollIntoView({block:'start'})};
+$('#view').onclick=()=>{go('issue');$('#product .stage').scrollIntoView({block:'start'})};
+let rsT;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(tab!=='product')return;if(scr==='import'){G1.size();G1.draw(spinAt)}if(scr==='map'){G2.size();G2.draw(cur)}},80)});
+
+const DEMO={catalog:{f:'catalog_2026.csv',r:160},streams:{f:'dsp_usage.csv',r:2466}},up={catalog:DEMO.catalog,streams:null};
+const DEF=[['catalog','Catalog','Your works and recordings: title, ISRC, ISWC, writers, shares.'],['streams','Streams','Reports from streaming platforms, by country.']];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const drops=()=>{$('#drops').innerHTML=DEF.map(([k,t,d])=>{const u=up[k];return `<div class="drop ${u?'':'empty'}" data-k="${k}"><h2>${t}</h2><p>${d}</p>${u?`<div class="rows num"><span class="disp">${u.r==null?'–':int(u.r)}</span>${u.r==null?'rows counted at analysis':'rows'}</div><div class="foot"><span class="g">${esc(u.f)}</span><label class="chip act" for="f-${k}">Replace</label></div>`:`<div class="foot" style="margin-top:auto"><span style="font-size:18px">Drop the file here</span><span class="chips"><label class="chip act" for="f-${k}">Choose file</label><button class="chip act" data-demo="${k}">Use demo report</button></span></div>`}<input type="file" id="f-${k}" accept=".csv,.tsv,.xlsx" style="position:absolute;width:1px;height:1px;opacity:0"></div>`}).join('');
+ $('#status').textContent=up.streams?`Both files loaded, ${up.catalog.r!=null&&up.streams.r!=null?int(up.catalog.r+up.streams.r)+' rows in total':'ready to analyze'}.`:'Streams file missing. Analyze runs with the demo report.';
+ $('#r-cat').textContent=(up.catalog.r==null?'File loaded':int(up.catalog.r)+' catalog rows')};
+const take=async(k,f)=>{if(!f)return;let r=null;if(/\.(csv|tsv)$/i.test(f.name)){const t=await f.text();r=Math.max(0,t.split(/\r?\n/).filter(l=>l.trim()).length-1)}up[k]={f:f.name,r};drops()};
+drops();
+{const z=$('#drops');z.onclick=e=>{const b=e.target.closest('[data-demo]');if(b){up[b.dataset.demo]=DEMO[b.dataset.demo];drops()}};
+z.onchange=e=>take(e.target.id.slice(2),e.target.files[0]);
+const at=e=>e.target.closest('.drop');
+z.ondragover=e=>{const d=at(e);if(d){e.preventDefault();d.classList.add('over')}};z.ondragleave=e=>at(e)?.classList.remove('over');
+z.ondrop=e=>{const d=at(e);if(d){e.preventDefault();take(d.dataset.k,e.dataTransfer.files[0])}}}
+$('#ctry').innerHTML=[['Germany',26268,'11 issues at GEMA, 62% of the total'],['Turkey',10479,'10 issues at MESAM, 25% of the total'],['France',5594,'9 issues at SACEM, 13% of the total']].map(c=>`<div class="ctry"><span class="disp">${c[0]}</span><span class="disp eur">${eur(c[1])}</span><small class="num">${c[2]}</small></div>`).join('');
+
+const IC={critical:'<path d="M6 1L11.4 11H.6Z" fill="currentColor"/>',medium:'<path d="M6 .6L11.4 6L6 11.4L.6 6Z" fill="currentColor"/>',info:'<circle cx="6" cy="6" r="4.4" fill="none" stroke="currentColor" stroke-width="1.6"/>'};
+const badge=(s,t)=>`<span class="badge ${s}"><svg viewBox="0 0 12 12" aria-hidden="true">${IC[s]}</svg>${t}</span>`;
+const NM={critical:'Unregistered work',medium:'Wrong split',info:'Differing metadata'},CT={DE:['Germany','GEMA'],TR:['Turkey','MESAM'],FR:['France','SACEM']};
+const W={ilinca:['Ilinca Sârbulescu','00249827706'],radu:['Radu Pâslaru','00395310485'],tudor:['Tudor Belcin','00642621108'],andrei:['Andrei Mărgineanu','00786579303'],ioana:['Ioana Șerban','00219540831'],darius:['Darius Vârlan','00826600539'],sorina:['Sorina Mățăuanu','00210053353'],bianca:['Bianca Drăgulescu','00896233790'],carina:['Carina Volbea','00134126396'],diana:['Diana Ostafie','00193349856']};
+/* title, artist, ISRC, ISWC, country, streams, blocked, writers [key, share, name on file], */
+const Q=[
+['Hollow Skyline','DJ Orvan','ROM3D2252297','T-721.218.382-5','DE',2485800,9943,[['ilinca','100']]],
+['Oglinzi Fără Ramă','Kaio Brandt','ROM3D2287685','T-521.209.849-3','DE',1862921,7452,[['radu','70'],['tudor','30']]],
+['Străzile Ne Țin Minte','Maelis','ROM3D2269164','T-936.767.846-9','DE',2156232,4312,[['andrei','50','Andrei M<mark>a</mark>rgineanu','Andrei M<mark>ă</mark>rgineanu'],['ioana','50']]],
+['Dansez Cu Umbra Ta','DJ Orvan','ROA7K1992779','T-677.641.645-0','TR',2602147,3903,[['radu','100']]],
+['Dor De Tine În Pixeli','Elian Dorcas, Fluxo','ROB2Q2161994','T-867.043.303-6','FR',1084467,3796,[['darius','100']]],
+['Mâini Reci Pe Volan','DJ Orvan, Aris Calbe','ROA7K2302758','T-631.691.672-8','TR',2227257,3341,[['ilinca','50'],['sorina','50']]],
+['Wildfire Lullaby','Tavo Rennick','ROB2Q2461214','T-927.537.643-0','TR',1280170,1920,[['bianca','55'],['ioana','45']]],
+['Tăceri Pe Repeat','Elian Dorcas, Zefir','ROB2Q2431980','T-158.453.521-0','DE',421077,1684,[['bianca','100']]],
+['Luna Peste Cartierul Nou','Ilka','ROB2Q2520290','T-203.901.283-4','DE',null,1428,[['radu','55','<mark>R.</mark> P<mark>a</mark>slaru','<mark>Radu</mark> P<mark>â</mark>slaru'],['carina','45']]],
+['Fragile Fireworks','Kaio Brandt','ROM3D2053270','T-521.453.189-7','TR',null,934,[['ioana','33.33','Ioana <mark>S</mark>erban','Ioana <mark>Ș</mark>erban'],['diana','33.33'],['darius','33.34']]]
+].map((q,i)=>({i,t:q[0],a:q[1],isrc:q[2],iswc:q[3],c:q[4],s:q[5],e:q[6],w:q[7],sev:q[7].some(w=>w[2])?'info':'critical'}));
+let sel=2,solved=false;
+const plain=h=>h.replace(/<[^>]+>/g,'');
+const docData=q=>{const [cn,org]=CT[q.c],bad=q.w.find(w=>w[2]);return{ref:`RR-${q.c}-${String(q.i===2?7:q.i+1).padStart(4,'0')}`,to:`${org}, Work Registration`,sub:bad?`Writer name and missing IPI: ${q.t}`:`Unregistered work: ${q.t}`,
+ iss:bad?`${W[bad[0]][0]} is on file as “${plain(bad[2])}” and without an IPI number. The writer’s ${bad[1]}% share${q.s?` of royalties from ${int(q.s)} streams in ${cn}`:''} cannot be allocated.`:`This work is not registered with ${org}. It received ${int(q.s)} streams in ${cn} between July and September 2026, and the royalties cannot be paid out until it is registered.`,
+ req:bad?`Please correct the name to “${W[bad[0]][0]}”, add the IPI above to the work registration, and release the royalties held for this share.`:`Please register the work with the details above and allocate the royalties held for the streams reported in ${cn}.`}};
+const drawIssue=()=>{const q=Q[sel],[cn,org]=CT[q.c],bad=q.w.find(w=>w[2]),D=docData(q);
+ const row=(f,a,b,st)=>`<tr class="${st?'fix':''}"><th scope="row">${f}</th><td>${a}</td><td>${b}</td><td>${st||'<span class="g">Identical</span>'}</td></tr>`,no='<span class="miss">not on file</span>';
+ const un=q.sev==='critical',R=[row('Title',q.t,un?no:q.t,un?badge('critical','Unregistered'):''),row('ISWC',q.iswc,un?no:q.iswc,un?badge('critical','Unregistered'):'')];
+ q.w.forEach(w=>{const [n,ipi]=W[w[0]];if(un)R.push(row('Writer',`${n}, ${w[1]}%<br><span class="g">IPI ${ipi}</span>`,no,badge('critical','Unregistered')));else{R.push(row('Writer',w[3]||n,w[2]||n,w[2]?badge('info','Name differs'):''));R.push(row('IPI',ipi,w[2]?'<span class="miss">missing</span>':ipi,w[2]?badge('info','Missing IPI'):''));R.push(row('Share',w[1]+'%',w[1]+'%',''))}});
+ $('#s-issue').innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;margin-top:32px">${badge(q.sev,NM[q.sev])}<span class="readout">${cn} / ${org}</span></div>
+ <h2 class="tt">${q.t}</h2>
+ <div class="sum"><div class="l"><p class="meta"><b>${q.a}</b><span>ISWC ${q.iswc}</span><span>ISRC ${q.isrc}</span>${q.s?`<span>${int(q.s)} streams in ${cn}</span>`:''}</p>
+ <p class="lead">${bad?`At ${org}, ${W[bad[0]][0]} is on file as “${plain(bad[2])}” with no IPI. <span class="g">Without it, ${org} cannot assign the ${bad[1]}% share.</span>`:`Streamed in ${cn} but never registered with ${org}. <span class="g">With no work on file, nobody can be paid.</span>`}</p></div>
+ <div class="r"><span class="disp eur">${eur(q.e)}</span><span class="g">${bad?`blocked at ${org}, one writer’s ${bad[1]}%`:`blocked at ${org}`}</span></div></div>
+ <div class="two"><div class="frame diffbox"><h2 style="margin-bottom:28px">Catalog against ${org}</h2><div class="scroll" tabindex="0" role="region" aria-label="Comparison"><table class="d"><thead><tr><th scope="col" class="readout">Field</th><th scope="col" class="readout">Catalog</th><th scope="col" class="readout">On file at ${org}</th><th scope="col" class="readout">Status</th></tr></thead><tbody>${R.join('')}</tbody></table></div>
+ <div class="cta" style="justify-content:flex-start">${solved?`<p class="g">${bad?'Correction':'Registration'} request ready to send to ${org}.</p>`:`<button class="glass-button" id="resolve">Fix this</button><p class="g" style="max-width:36ch">Writes the ${bad?'correction':'registration'} request to ${org} from your catalog values.</p>`}</div></div>
+ <div id="docbox">${solved?`<article class="doc" aria-label="Request to ${org}"><header style="--i:0"><span>${mk('b',{ink:INK,sp:INK})}<span class="disp">Royalty Radar</span></span><span class="num">${D.ref} / 12 Dec 2026</span></header>
+ <div class="kv" style="--i:1"><span class="k">To</span><span>${D.to}</span><span class="k">From</span><span>Northbeat Publishing (fictitious)</span><span class="k">Subject</span><b>${D.sub}</b><span class="k">Work</span><span class="num">ISWC ${q.iswc}, ISRC ${q.isrc}, ${q.a}</span></div>
+ <div style="--i:2"><span class="k">Issue</span><p>${D.iss}</p></div>
+ <div style="--i:3"><span class="k">Correct values</span><table><thead><tr><th scope="col">Writer</th><th scope="col">IPI</th><th scope="col">Share</th></tr></thead><tbody>${q.w.map(w=>{const [n,p]=W[w[0]];return w[2]||un?`<tr><td><b><u>${n}</u></b></td><td><b><u>${p}</u></b></td><td>${w[1]}%</td></tr>`:`<tr><td>${n}</td><td>${p}</td><td>${w[1]}%</td></tr>`}).join('')}</tbody></table></div>
+ <div style="--i:4"><span class="k">Request</span><p>${D.req}</p></div></article><div style="margin-top:16px"><button class="chip act" id="cpy">Copy request text</button></div>`:`<div class="await"><p class="disp" style="font-size:40px">Request appears here</p><p>Press “Fix this”. The document fills itself in from your catalog.</p></div>`}</div></div>
+ <div style="margin-top:72px"><div class="head" style="margin-bottom:20px"><h2>Top 10 of 30 issues</h2><div class="leg">${badge('critical',NM.critical)}${badge('medium',NM.medium)}${badge('info',NM.info)}</div></div>
+ <table class="q"><thead><tr>${['No.','Work','Country','Cause','Blocked'].map(h=>`<th scope="col" class="readout">${h}</th>`).join('')}</tr></thead><tbody>${Q.map(r=>`<tr data-i="${r.i}" aria-current="${r.i===sel}"><td class="g num">${r.i+1}</td><td><button>${r.t}</button></td><td class="g">${CT[r.c].join(', ')}</td><td>${badge(r.sev,r.sev==='info'?'Missing IPI':NM[r.sev])}</td><td class="disp eur">${eur(r.e)}</td></tr>`).join('')}</tbody></table></div>`;
+ const rb=$('#resolve');if(rb)rb.onclick=()=>{solved=true;drawIssue();if(innerWidth<=1040)$('#docbox').scrollIntoView({block:'start'})};
+ const cp=$('#cpy');if(cp)cp.onclick=()=>copy(`${D.ref}\nTo: ${D.to}\nFrom: Northbeat Publishing (fictitious)\nSubject: ${D.sub}\nWork: ISWC ${q.iswc}, ISRC ${q.isrc}, ${q.a}\n\n${D.iss}\n\n${q.w.map(w=>`${W[w[0]][0]}, IPI ${W[w[0]][1]}, ${w[1]}%`).join('\n')}\n\n${D.req}`,'Request copied');
+ $('#s-issue .q tbody').onclick=e=>{const r=e.target.closest('tr');if(r){sel=+r.dataset.i;solved=false;drawIssue();$('#product .stage').scrollIntoView({block:'start'})}}};
+drawIssue();
+
+/* ---- tabs ---- */
+const show=()=>{const h=location.hash.slice(1);tab=['marks','blueprint','product'].includes(h)?h:'marks';stop();['marks','blueprint','product'].forEach(k=>{$('#'+k).hidden=k!==tab;$('#tab-'+k).setAttribute('aria-selected',k===tab)});go(scr)};
+addEventListener('hashchange',()=>{show();scrollTo(0,0)});
+show();scrollTo(0,0);
+document.fonts?.load('900 30px Archivo').then(()=>{if(tab==='product'&&scr==='map')G2.draw(cur)}).catch(()=>{});
+}
+</script>
+</body>
+</html>

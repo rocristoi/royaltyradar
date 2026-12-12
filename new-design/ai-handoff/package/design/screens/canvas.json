@@ -1,0 +1,156 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Glob.dc.html": {
+      "h": 720,
+      "title": "Componentă · Glob (animat)",
+      "w": 1344,
+      "x": 3040,
+      "y": 2416
+    },
+    "Harta.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "title": "02 · Map",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 1600,
+      "is_interactive": true,
+      "title": "01 · Import",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "Nav.dc.html": {
+      "h": 96,
+      "title": "Componentă · Nav",
+      "w": 1440,
+      "x": 3040,
+      "y": 2200
+    },
+    "Piesa.dc.html": {
+      "expand": "fill",
+      "h": 1520,
+      "is_interactive": true,
+      "title": "04 · Song details",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    },
+    "Potriviri.dc.html": {
+      "expand": "fill",
+      "h": 1840,
+      "is_interactive": true,
+      "title": "05 · AI matches",
+      "w": 1440,
+      "x": 6080,
+      "y": 0
+    },
+    "Probleme.dc.html": {
+      "expand": "fill",
+      "h": 1600,
+      "is_interactive": true,
+      "title": "03 · Top issues",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "Secventa.dc.html": {
+      "expand": "fill",
+      "h": 1430,
+      "title": "Secvența Import → Map",
+      "w": 1440,
+      "x": 1520,
+      "y": 2200
+    },
+    "Tokens.dc.html": {
+      "expand": "fill",
+      "h": 8000,
+      "title": "Design tokens",
+      "w": 1440,
+      "x": 0,
+      "y": 2200
+    },
+    "Inregistrare.dc.html": {
+      "expand": "fill",
+      "h": 1600,
+      "is_interactive": true,
+      "title": "03b · Registration request (Hollow Skyline)",
+      "w": 1440,
+      "x": 7600,
+      "y": 0
+    },
+    "Final.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "title": "06 · Finish",
+      "w": 1440,
+      "x": 9120,
+      "y": 0
+    },
+    "Mesaj.dc.html": {
+      "h": 110,
+      "title": "Componentă · Toast",
+      "w": 720,
+      "x": 4560,
+      "y": 2200
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-12T09:45:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "t1": {
+      "kind": "title1",
+      "maxW": 9040,
+      "text": "Royalty Radar · ecrane",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t2": {
+      "kind": "title1",
+      "maxW": 1440,
+      "text": "Design tokens",
+      "w": 240,
+      "x": 0,
+      "y": 1900
+    },
+    "t3": {
+      "kind": "title1",
+      "maxW": 2864,
+      "text": "Globul: secvență și componente",
+      "w": 240,
+      "x": 1520,
+      "y": 1900
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Harta.dc.html",
+    "Probleme.dc.html",
+    "Piesa.dc.html",
+    "Potriviri.dc.html",
+    "Inregistrare.dc.html",
+    "Final.dc.html",
+    "Tokens.dc.html",
+    "Secventa.dc.html",
+    "Nav.dc.html",
+    "Glob.dc.html",
+    "Mesaj.dc.html"
+  ],
+  "pages": [],
+  "title": "Royalty Radar"
+}

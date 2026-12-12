@@ -1,0 +1,27 @@
+/* Copied from design/screens/Glob.dc.html. The page slide itself (rr-out, rr-in, --rr-swipe) is in Nav.dc.html */
+/* Labels on the Map globe. Their place is set on every frame, so they follow the globe */
+.gl{position:absolute;left:0;top:0;opacity:0;will-change:transform}
+.gl i{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;border:1.5px solid #111110;background:#FFFFFF}
+.gl b{position:absolute;top:-14px;left:14px;display:flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:6px;border:1px solid rgba(17,17,16,0.22);background:rgba(255,255,255,0.94);color:#111110;font-stretch:75%;font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;white-space:nowrap}
+.gl b span{font-weight:600;color:#66645E}
+.gl[data-side="left"] b{left:auto;right:14px}
+
+/* One globe for the whole app. Each page has the same full-width box (.hero-sky) with this component and an empty
+   .globe-spot in it: the globe fills the spot. The box is the same on every page, so only the spot tells where it goes. */
+.hero-sky{--ball:calc(1.68 * max(72px,min(24vw,36vh)) + 203px + clamp(24px,4vh,40px));position:absolute;left:-32px;right:-32px;top:-200px;height:calc(200px + var(--ball) * 1.25);overflow:hidden;pointer-events:none;view-transition-name:rr-globe}
+.globe-spot{position:absolute;pointer-events:none}
+.hero-sky>.globe-spot{left:50%;top:calc(200px + var(--ball) / 2);width:calc(var(--ball) * 1.408);aspect-ratio:1;transform:translate(-50%,-50%)}
+
+/* Between pages: every page gives the box the same name, so the browser keeps a single live globe on
+   screen while the pages slide under it: no fade. The globe itself moves inside the canvas (see travel()).
+   When the other page's globe is scrolled out of view, it slides with its own page. */
+::view-transition-group(rr-globe){z-index:2;animation-duration:var(--rr-swipe,900ms);animation-timing-function:var(--rr-swipe-ease,ease)}
+::view-transition-old(rr-globe){animation:none;opacity:0}
+::view-transition-new(rr-globe){animation:none;mix-blend-mode:normal}
+::view-transition-old(rr-globe):only-child{opacity:1;animation:rr-out var(--rr-swipe) var(--rr-swipe-ease) both}
+::view-transition-new(rr-globe):only-child{animation:rr-in var(--rr-swipe) var(--rr-swipe-ease) both}
+
+/* The globe can be turned by hand; the page under it stays scrollable on touch */
+.hero-copy,.dt-hero{touch-action:pan-y pinch-zoom}
+html.rr-grab,html.rr-grab .hero-copy *{cursor:grab}
+html.rr-grabbing,html.rr-grabbing *{cursor:grabbing !important;user-select:none !important;-webkit-user-select:none !important}
