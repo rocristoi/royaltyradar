@@ -26,7 +26,7 @@ function Avatar({ size = 32 }: { size?: number }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element -- a 22 kB local avatar, nothing to optimise
     <img
-      src="/avatar-andreea-popescu.jpg"
+      src="/avatar-andreea-popescu-6d8403a7.jpg"
       alt=""
       width={size}
       height={size}
