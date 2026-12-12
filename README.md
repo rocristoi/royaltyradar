@@ -8,9 +8,12 @@ HackStage, 12–13 dec 2026.
 - **Motorul (Python):** pandas, **rapidfuzz** pentru titluri similare, **Claude prin API** pentru cazurile
   neclare și corecturi. Expus printr-un API **FastAPI** (`royaltyradar/api.py`).
 - **Interfața (`web/`):** **Next.js 16** (App Router, TypeScript, Tailwind CSS 4), sistemul de design al
-  echipei (negru, alb-os, portocaliu doar pentru bani; Archivo variabil). Un singur glob din puncte
-  (`web/src/components/globe/`, generat din world-atlas cu `web/scripts/build-globe-dots.mjs`) se rotește
-  pe Import și se desface în harta Europei. Se instalează ca aplicație (**PWA**: manifest, service worker,
+  echipei din `new-design/` (temă albă: cerneală, gri, portocaliu doar pentru banii încă blocați; carduri de
+  sticlă mată cu colțuri de 32 px; Archivo variabil). Un singur glob din puncte (`web/src/components/globe/`,
+  WebGL) trece prin toate paginile: paginile alunecă una peste alta (view transitions, `web/src/lib/navigation.tsx`),
+  iar globul se mută la locul lui pe fiecare pagină. Rute: `/` Import, `/map` Hartă, `/issues` Probleme,
+  `/songs/[id]` cererea unei probleme, `/matches` Potriviri AI, `/finish` final. Ce e „Ready” ține de
+  browser (`web/src/lib/progress.ts`). Se instalează ca aplicație (**PWA**: manifest, service worker,
   offline, haptice, badge cu numărul de probleme, Web Share pentru corecturi).
   Paginile citesc API-ul pe server; încărcarea CSV-urilor trece prin Server Actions, iar scrisoarea de
   la „Rezolvă” vine în flux printr-un Route Handler, deci API-ul Python nu e expus browserului.
@@ -56,7 +59,7 @@ niciun server de e-mail, iar adresele societăților sunt pe domeniul rezervat `
 (fiecare, exact cum îl primește societatea, cu „Download .eml”), iar outbox-ul e și evidența cererilor trimise.
 API: `GET/POST/DELETE /api/outbox`, `GET/DELETE /api/outbox/{id}`, `GET /api/outbox/{id}/eml`.
 
-Toate corecturile deodată: butonul „Toate corecturile (.zip)” din Top probleme, sau `GET /api/corrections.zip`
+Toate corecturile deodată: „Download all … requests (.zip)” pe Issues sau „Download all … letters” pe pagina finală, sau `GET /api/corrections.zip`
 (opțional `?territory=DE`): câte o scrisoare per problemă, în ordinea banilor, plus `index.csv`.
 
 ## Producție
@@ -72,15 +75,15 @@ Toate corecturile deodată: butonul „Toate corecturile (.zip)” din Top probl
 
 | Pas | Fișier |
 |---|---|
-| 1 · Import | `royaltyradar/loader.py`, `royaltyradar/schema.py` · UI: `web/src/app/import` |
+| 1 · Import | `royaltyradar/loader.py`, `royaltyradar/schema.py` · UI: `web/src/app/page.tsx`, `web/src/components/import-screen.tsx` |
 | 2 · Potrivire (coduri → titluri similare → AI) | `royaltyradar/matching.py` |
 | 3 · Diagnostic 🔴 🟠 🟡 | `royaltyradar/diagnose.py` |
 | 4 · Estimare € | `royaltyradar/estimate.py` |
 | 2–4 legate | `royaltyradar/pipeline.py` |
 | API HTTP | `royaltyradar/api.py` (`/api/overview`, `/api/issues`, `/api/songs`, `/api/matches`, `/api/score`, `/api/dataset`, `/api/resolve`, `/api/resolve/preview`, `/api/resolve/stream`, `/api/outbox`) |
-| 5 · Dashboard: ① harta · ② probleme · ③ detaliu | `web/src/app/page.tsx`, `web/src/app/issues`, `web/src/app/songs/[id]` |
+| 5 · Dashboard: ① harta · ② probleme · ③ detaliu · ④ final | `web/src/app/map`, `web/src/app/issues`, `web/src/app/songs/[id]`, `web/src/app/finish` |
 | Potriviri AI (ce a decis Claude și de ce) | `web/src/app/matches` |
-| 6 · Rezolvă | `royaltyradar/resolve.py`, `royaltyradar/llm.py`, `royaltyradar/prompts.py` · UI: `web/src/components/resolve-button.tsx`, `web/src/app/api/resolve/route.ts` |
+| 6 · Rezolvă | `royaltyradar/resolve.py`, `royaltyradar/llm.py`, `royaltyradar/prompts.py` · UI: `web/src/components/request-doc.tsx`, `web/src/app/api/resolve/route.ts` |
 | 6b · Outbox demo (cererea trimisă ca e-mail real, care nu pleacă de pe server) | `royaltyradar/outbox.py` · UI: `web/src/app/outbox`, `web/src/components/outbox/send-controls.tsx`, `web/src/lib/outbox.ts` |
 | 7 · Test față de cheie | `royaltyradar/evaluate.py` |
 
