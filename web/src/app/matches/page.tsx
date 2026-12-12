@@ -4,8 +4,9 @@ import { Suspense } from "react";
 
 import { ApiDown, Card, PageHeader, Skeleton, StatTile, Table } from "@/components/ui";
 import { api, attempt } from "@/lib/api";
-import { formatInt, MATCH_METHODS, TERRITORY_NAMES } from "@/lib/labels";
+import { formatInt, MATCH_METHODS } from "@/lib/labels";
 import type { MatchLink, MatchMethod } from "@/lib/types";
+import { Country } from "@/components/flag";
 
 export const metadata: Metadata = { title: "Potriviri AI" };
 
@@ -83,7 +84,9 @@ async function Matches() {
                         {m.kind === "usage" ? `raport DSP · ${formatInt(m.streams ?? 0)} ascultări` : `înregistrare ${m.society}`}
                       </div>
                     </td>
-                    <td className="whitespace-nowrap">{TERRITORY_NAMES[m.territory] ?? m.territory}</td>
+                    <td className="whitespace-nowrap">
+                      <Country code={m.territory} />
+                    </td>
                     <td>
                       {m.song_id ? (
                         <Link href={`/songs/${encodeURIComponent(m.song_id)}`} className="hover:underline">

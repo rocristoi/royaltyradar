@@ -5,8 +5,9 @@ import { Suspense } from "react";
 import { TopIssues } from "@/components/top-issues";
 import { ApiDown, Card, PageHeader, PendingNotice, SeverityBadge, SeverityIcon, Skeleton, Table } from "@/components/ui";
 import { api, attempt } from "@/lib/api";
-import { ERROR_TYPES, formatEur, formatInt, SEVERITY, TERRITORY_NAMES } from "@/lib/labels";
+import { ERROR_TYPES, formatEur, formatInt, SEVERITY } from "@/lib/labels";
 import { TERRITORIES, type Severity } from "@/lib/types";
+import { Country } from "@/components/flag";
 
 export const metadata: Metadata = { title: "Top probleme" };
 
@@ -49,10 +50,18 @@ async function Issues({ searchParams }: { searchParams: PageProps<"/issues">["se
             download
             className="order-last ml-auto rounded-lg border border-border px-3 py-1.5 text-xs text-text transition-colors hover:bg-surface-2"
           >
-            ↓ Toate corecturile{filters.territory ? ` · ${TERRITORY_NAMES[filters.territory] ?? filters.territory}` : ""} (.zip)
+            <span className="inline-flex items-center gap-1.5">
+              ↓ Toate corecturile
+              {filters.territory && (
+                <>
+                  · <Country code={filters.territory} size="xs" />
+                </>
+              )}{" "}
+              (.zip)
+            </span>
           </a>
         )}
-        <FilterGroup label="Țara" param="territory" filters={filters} options={TERRITORIES.map((t) => [t, t])} />
+        <FilterGroup label="Țara" param="territory" filters={filters} options={TERRITORIES.map((t) => [t, <Country key={t} code={t} size="xs" />])} />
         <FilterGroup
           label="Gravitate"
           param="severity"
@@ -104,7 +113,9 @@ async function Issues({ searchParams }: { searchParams: PageProps<"/issues">["se
                     </Link>
                     <div className="font-mono text-xs text-muted">{issue.song_id}</div>
                   </td>
-                  <td className="whitespace-nowrap">{TERRITORY_NAMES[issue.territory] ?? issue.territory}</td>
+                  <td className="whitespace-nowrap">
+                    <Country code={issue.territory} />
+                  </td>
                   <td>
                     {ERROR_TYPES[issue.error_type]}
                     {issue.note && <div className="mt-0.5 text-xs text-muted">{issue.note}</div>}

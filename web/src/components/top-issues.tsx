@@ -8,6 +8,7 @@ import CountUp from "@/components/reactbits/CountUp";
 import { SeverityIcon } from "@/components/ui";
 import { ERROR_TYPES, SEVERITY, TERRITORY_NAMES } from "@/lib/labels";
 import type { Issue } from "@/lib/types";
+import { Flag } from "@/components/flag";
 
 /** The ten issues worth the most money, one per row, in plain words. Enter or click opens the song. */
 export function TopIssues({ issues }: { issues: Issue[] }) {
@@ -41,7 +42,9 @@ export function TopIssues({ issues }: { issues: Issue[] }) {
                 <span className="truncate font-medium">{issue.title}</span>
                 <span className="inline-flex items-center gap-1.5 text-xs text-muted">
                   <SeverityIcon severity={issue.severity} size={10} />
-                  {ERROR_TYPES[issue.error_type]} · {TERRITORY_NAMES[issue.territory] ?? issue.territory}
+                  {ERROR_TYPES[issue.error_type]} ·
+                  <Flag code={issue.territory} size="xs" decorative />
+                  {TERRITORY_NAMES[issue.territory] ?? issue.territory}
                 </span>
               </div>
               <p className="mt-1 text-sm text-muted">{issue.note}</p>

@@ -7,6 +7,7 @@ import ClickSpark from "@/components/reactbits/ClickSpark";
 import ShinyText from "@/components/reactbits/ShinyText";
 import StarBorder from "@/components/reactbits/StarBorder";
 import type { ErrorType, ResolvePreview } from "@/lib/types";
+import { Flag } from "@/components/flag";
 
 const LANG_NAMES: Record<string, string> = { ro: "Română", de: "Deutsch", fr: "Français", tr: "Türkçe", en: "English" };
 
@@ -149,7 +150,10 @@ export function ResolveButton({ songId, territory, errorType }: { songId: string
         <div className="overflow-hidden rounded-lg border border-border bg-bg">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2.5">
             <span className="text-sm font-medium">
-              {preview.kind} <span className="font-normal text-muted">· către {preview.recipient}</span>
+              {preview.kind}{" "}
+              <span className="inline-flex items-center gap-1.5 font-normal text-muted">
+                · către <Flag code={territory} size="xs" decorative /> {preview.recipient}
+              </span>
             </span>
             {status === "done" && (
               <span className="flex gap-3 text-xs">

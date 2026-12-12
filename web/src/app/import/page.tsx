@@ -5,6 +5,7 @@ import { UploadForm } from "@/components/upload-form";
 import { ApiDown, Card, Code, PageHeader, Skeleton } from "@/components/ui";
 import { api, attempt } from "@/lib/api";
 import { formatInt, formatRate } from "@/lib/labels";
+import { Flag } from "@/components/flag";
 
 export const metadata: Metadata = { title: "Import date" };
 
@@ -47,7 +48,15 @@ async function Current() {
       <Card title="Ipoteze (din .env, afișate pe scenă)">
         <dl className="space-y-2 text-sm">
           {Object.entries(settings.rates).map(([t, rate]) => (
-            <Row key={t} label={`Tarif / ascultare · ${t}`} value={formatRate(rate)} />
+            <Row
+              key={t}
+              label={
+                <span className="inline-flex items-center gap-1.5">
+                  Tarif / ascultare · <Flag code={t} size="xs" /> {t}
+                </span>
+              }
+              value={formatRate(rate)}
+            />
           ))}
           <Row label="În risc fără ISWC / cu alt titlu" value={`${settings.risk_missing_iswc}% / ${settings.risk_title}%`} />
           <Row label="Prag potrivire titlu" value={`≥ ${settings.fuzzy_high}`} />
@@ -59,7 +68,7 @@ async function Current() {
   );
 }
 
-function Row({ label, value }: { label: string; value: React.ReactNode }) {
+function Row({ label, value }: { label: React.ReactNode; value: React.ReactNode }) {
   return (
     <div className="flex justify-between gap-4">
       <dt className="text-muted">{label}</dt>

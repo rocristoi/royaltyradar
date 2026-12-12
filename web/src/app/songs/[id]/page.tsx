@@ -5,8 +5,9 @@ import DecryptedText from "@/components/reactbits/DecryptedText";
 import { ResolveButton } from "@/components/resolve-button";
 import { ApiDown, Card, Code, PendingNotice, SeverityBadge, Skeleton, Table } from "@/components/ui";
 import { api, attempt } from "@/lib/api";
-import { ERROR_TYPES, formatEur, formatInt, MATCH_METHODS, TERRITORY_NAMES } from "@/lib/labels";
+import { ERROR_TYPES, formatEur, formatInt, MATCH_METHODS } from "@/lib/labels";
 import type { Issue, Registration, SongDetail, Writer } from "@/lib/types";
+import { Country } from "@/components/flag";
 
 export default function SongPage({ params }: PageProps<"/songs/[id]">) {
   return (
@@ -94,7 +95,7 @@ function IssueRow({ issue }: { issue: Issue }) {
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
           <SeverityBadge severity={issue.severity} />
           <span className="font-medium">{ERROR_TYPES[issue.error_type]}</span>
-          <span className="text-muted">{TERRITORY_NAMES[issue.territory] ?? issue.territory}</span>
+          <Country code={issue.territory} className="text-muted" />
         </div>
         {issue.note && <p className="mt-1.5 text-sm text-muted">{issue.note}</p>}
         <div className="mt-3">
@@ -145,7 +146,13 @@ function WritersTable({ writers }: { writers: Writer[] }) {
   );
 }
 
-const norm = (s: string) => s.trim().toLocaleLowerCase("ro");
+/** Same rule as the engine: case and diacritics do not make a different person. */
+const norm = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .trim()
+    .toLocaleLowerCase("ro");
 
 /** A registration row next to the catalog writer it should describe; differences are flagged. */
 function compare(reg: Registration, catalog: Writer[]) {
@@ -179,7 +186,7 @@ function TerritoryCard({ territory: t, catalog }: { territory: SongDetail["terri
     <Card
       title={
         <span>
-          {TERRITORY_NAMES[t.territory] ?? t.territory}
+          <Country code={t.territory} size="md" />
           {society && <span className="ml-2 font-normal text-muted">· {society}</span>}
         </span>
       }
