@@ -1,78 +1,99 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { IosInstallHint } from "@/components/ios-install-hint";
+import { Fallback, Notice } from "@/components/ui";
 import { UploadForm } from "@/components/upload-form";
-import { ApiDown, Card, Code, PageHeader, Skeleton } from "@/components/ui";
 import { api, attempt } from "@/lib/api";
 import { formatInt, formatRate } from "@/lib/labels";
-import { Flag } from "@/components/flag";
 
-export const metadata: Metadata = { title: "Import date" };
+export const metadata: Metadata = { title: "Import" };
 
+/** 01 · Import. The globe spins behind the heading (it lives in the layout). */
 export default function ImportPage() {
   return (
     <>
-      <PageHeader
-        title="Import date"
-        description="Cele trei CSV-uri, în formatul fix din data/README.md. Încărcarea înlocuiește setul curent din API."
-      />
-      <div className="grid gap-6 lg:grid-cols-5">
-        <Card title="Încarcă CSV-uri" className="lg:col-span-3">
-          <UploadForm />
-        </Card>
-        <div className="space-y-6 lg:col-span-2">
-          <Suspense fallback={<Skeleton className="h-64" />}>
-            <Current />
-          </Suspense>
-        </div>
-      </div>
+      <section aria-label="Încarcă fișierele" className="pointer-events-none relative flex h-(--globe-h-import) flex-col justify-start pt-4 md:pt-24 md:pl-14">
+        <h1 className="font-display text-hero m-0 tracking-[-0.02em]">
+          Încarcă
+          <br />
+          catalogul
+        </h1>
+        <p className="m-0 mt-6 max-w-[460px] text-[17px] leading-normal md:mt-8 md:text-lg">
+          Royalty Radar compară catalogul cu ce e înregistrat la organismele de colectare și cu ce s-a ascultat, țară cu țară.
+        </p>
+      </section>
+
+      <Suspense fallback={<Fallback className="min-h-[300px]" />}>
+        <Form />
+      </Suspense>
     </>
   );
 }
 
-async function Current() {
-  const [overview, error] = await attempt(api.overview());
-  if (error) return <ApiDown message={error.message} />;
-  const { dataset, settings } = overview;
-
+async function Form() {
+  const [overview] = await attempt(api.overview());
+  const counts = overview?.dataset.counts ?? null;
   return (
     <>
-      <Card title="Setul curent">
-        <dl className="space-y-2 text-sm">
-          <Row label="Sursa" value={<Code>{dataset.source}</Code>} />
-          <Row label="catalog.csv" value={`${formatInt(dataset.counts.catalog)} rânduri`} />
-          <Row label="registrations.csv" value={`${formatInt(dataset.counts.registrations)} rânduri`} />
-          <Row label="dsp_usage.csv" value={`${formatInt(dataset.counts.dsp_usage)} rânduri`} />
-        </dl>
-      </Card>
-      <Card title="Ipoteze (din .env, afișate pe scenă)">
-        <dl className="space-y-2 text-sm">
-          {Object.entries(settings.rates).map(([t, rate]) => (
-            <Row
-              key={t}
-              label={
-                <span className="inline-flex items-center gap-1.5">
-                  Tarif / ascultare · <Flag code={t} size="xs" /> {t}
-                </span>
-              }
-              value={formatRate(rate)}
-            />
-          ))}
-          <Row label="În risc fără ISWC / cu alt titlu" value={`${settings.risk_missing_iswc}% / ${settings.risk_title}%`} />
-          <Row label="Prag potrivire titlu" value={`≥ ${settings.fuzzy_high}`} />
-          <Row label="Zonă decisă de AI" value={`${settings.fuzzy_low}–${settings.fuzzy_high}`} />
-          <Row label="Model" value={<Code>{settings.model}</Code>} />
-        </dl>
-      </Card>
-    </>
-  );
-}
+      <UploadForm current={counts} />
 
-function Row({ label, value }: { label: React.ReactNode; value: React.ReactNode }) {
-  return (
-    <div className="flex justify-between gap-4">
-      <dt className="text-muted">{label}</dt>
-      <dd className="tabular text-right">{value}</dd>
-    </div>
+      {overview && overview.dataset.warnings.length > 0 && (
+        <div className="mt-8">
+          <Notice title="Avertismente la ultimul import">
+            <ul className="m-0 list-none space-y-1 p-0">
+              {overview.dataset.warnings.map((w) => (
+                <li key={w}>{w}</li>
+              ))}
+            </ul>
+          </Notice>
+        </div>
+      )}
+
+      {overview && (
+        <section aria-label="Setul curent și ipotezele" className="mt-16 grid gap-10 border-t border-line pt-6 md:grid-cols-2">
+          <div>
+            <h2 className="font-display m-0 text-[32px]">Setul curent</h2>
+            <dl className="mt-4 grid grid-cols-[1fr_auto] gap-x-6 gap-y-2 text-sm">
+              <dt className="text-gray">Sursa</dt>
+              <dd className="m-0 text-right font-mono text-[13px]">{overview.dataset.source}</dd>
+              <dt className="text-gray">Catalog</dt>
+              <dd className="num m-0 text-right">{formatInt(overview.dataset.counts.catalog)} rânduri</dd>
+              <dt className="text-gray">Înregistrări</dt>
+              <dd className="num m-0 text-right">{formatInt(overview.dataset.counts.registrations)} rânduri</dd>
+              <dt className="text-gray">Ascultări</dt>
+              <dd className="num m-0 text-right">{formatInt(overview.dataset.counts.dsp_usage)} rânduri</dd>
+              <dt className="text-gray">Piese</dt>
+              <dd className="num m-0 text-right">{formatInt(overview.dataset.songs)}</dd>
+            </dl>
+          </div>
+          <div>
+            <h2 className="font-display m-0 text-[32px]">Ipoteze</h2>
+            <dl className="mt-4 grid grid-cols-[1fr_auto] gap-x-6 gap-y-2 text-sm">
+              {Object.entries(overview.settings.rates).map(([t, rate]) => (
+                <div key={t} className="contents">
+                  <dt className="text-gray">Tarif pe ascultare, {t}</dt>
+                  <dd className="num m-0 text-right">{formatRate(rate)}</dd>
+                </div>
+              ))}
+              <dt className="text-gray">În risc fără ISWC / cu alt titlu</dt>
+              <dd className="num m-0 text-right">
+                {overview.settings.risk_missing_iswc}% / {overview.settings.risk_title}%
+              </dd>
+              <dt className="text-gray">Titlu potrivit automat de la</dt>
+              <dd className="num m-0 text-right">{overview.settings.fuzzy_high}</dd>
+              <dt className="text-gray">Decide AI-ul între</dt>
+              <dd className="num m-0 text-right">
+                {overview.settings.fuzzy_low}–{overview.settings.fuzzy_high}
+              </dd>
+              <dt className="text-gray">Model</dt>
+              <dd className="m-0 text-right font-mono text-[13px]">{overview.settings.model}</dd>
+            </dl>
+          </div>
+        </section>
+      )}
+
+      <IosInstallHint />
+    </>
   );
 }

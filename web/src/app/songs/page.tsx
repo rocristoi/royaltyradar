@@ -2,20 +2,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { ApiDown, Card, PageHeader, Skeleton, Table } from "@/components/ui";
+import { ApiDown, DataTable, Fallback, Money, ScreenTitle } from "@/components/ui";
 import { api, attempt } from "@/lib/api";
-import { formatEur, formatInt } from "@/lib/labels";
+import { formatInt } from "@/lib/labels";
 
 export const metadata: Metadata = { title: "Piese" };
 
+/** The whole catalogue, by money blocked. Reached from a song, not from the tabs. */
 export default function SongsPage() {
   return (
-    <>
-      <PageHeader title="Piese" description="Catalogul: adevărul despre fiecare piesă, sortat după banii blocați. Alege una pentru comparația pe țări și „Rezolvă”." />
-      <Suspense fallback={<Skeleton className="h-96" />}>
+    <div className="pt-2 md:pt-10">
+      <ScreenTitle>Piese</ScreenTitle>
+      <Suspense fallback={<Fallback className="min-h-[40vh]" />}>
         <Songs />
       </Suspense>
-    </>
+    </div>
   );
 }
 
@@ -23,43 +24,64 @@ async function Songs() {
   const [data, error] = await attempt(api.songs());
   if (error) return <ApiDown message={error.message} />;
   const songs = [...data.songs].sort((a, b) => b.blocked_eur - a.blocked_eur || a.song_id.localeCompare(b.song_id));
-
+  if (songs.length === 0) {
+    return (
+      <p className="mt-8 text-gray">
+        Catalogul e gol.{" "}
+        <Link href="/import" className="text-bone underline underline-offset-4">
+          Importă fișierele
+        </Link>
+        .
+      </p>
+    );
+  }
   return (
-    <Card title={`${formatInt(data.songs.length)} piese`}>
-      {data.songs.length === 0 ? (
-        <p className="text-sm text-muted">
-          Catalogul e gol. <Link href="/import" className="text-text underline">Importă CSV-urile</Link>.
-        </p>
-      ) : (
-        <Table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Titlu</th>
-              <th>Artiști</th>
-              <th className="text-right">Autori</th>
-              <th className="text-right">Probleme</th>
-              <th className="text-right">€ blocați</th>
+    <div className="mt-10">
+      <p className="m-0 mb-5 text-[15px] text-gray">{formatInt(songs.length)} piese în catalog.</p>
+      <DataTable minWidth={760}>
+        <thead>
+          <tr>
+            <th scope="col">Titlu</th>
+            <th scope="col">Artiști</th>
+            <th scope="col" className="text-right">
+              Autori
+            </th>
+            <th scope="col" className="text-right">
+              Probleme
+            </th>
+            <th scope="col" className="text-right">
+              Blocat
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {songs.map((song) => (
+            <tr key={song.song_id} className="relative hover:[&_td]:bg-step-1">
+              <td data-primary>
+                <Link
+                  href={`/songs/${encodeURIComponent(song.song_id)}`}
+                  className="text-[15px] font-bold after:absolute after:inset-0 after:content-['']"
+                >
+                  {song.title}
+                </Link>
+                <span className="ml-2 font-mono text-xs text-gray-dim">{song.song_id}</span>
+              </td>
+              <td data-label="Artiști" className="text-gray">
+                {song.artists}
+              </td>
+              <td data-label="Autori" className="num text-right">
+                {song.writers}
+              </td>
+              <td data-label="Probleme" className={`num text-right ${song.issues ? "" : "text-gray-dim"}`}>
+                {song.issues || "—"}
+              </td>
+              <td data-label="Blocat" className="text-right">
+                {song.blocked_eur ? <Money value={song.blocked_eur} className="text-[24px]" /> : <span className="text-gray-dim">—</span>}
+              </td>
             </tr>
-          </thead>
-          <tbody>
-            {songs.map((song) => (
-              <tr key={song.song_id} className="hover:bg-surface-2/50">
-                <td className="font-mono text-xs text-muted">{song.song_id}</td>
-                <td>
-                  <Link href={`/songs/${encodeURIComponent(song.song_id)}`} className="font-medium hover:underline">
-                    {song.title}
-                  </Link>
-                </td>
-                <td className="text-muted">{song.artists}</td>
-                <td className="tabular text-right">{song.writers}</td>
-                <td className={`tabular text-right ${song.issues ? "" : "text-muted"}`}>{song.issues || "—"}</td>
-                <td className="tabular text-right font-medium">{song.blocked_eur ? formatEur(song.blocked_eur) : "—"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </Table>
-      )}
-    </Card>
+          ))}
+        </tbody>
+      </DataTable>
+    </div>
   );
 }

@@ -1,59 +1,64 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import Link from "next/link";
+import type { Metadata, Viewport } from "next";
+import { Archivo } from "next/font/google";
 import { Suspense } from "react";
 
-import { Nav, NavLinks } from "@/components/nav";
+import { MobileBar, TabBar, TopNav } from "@/components/chrome/app-chrome";
+import { GlobeFeed } from "@/components/globe/globe-feed";
+import { GlobeStage } from "@/components/globe/globe-stage";
+import { api, attempt } from "@/lib/api";
 
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin", "latin-ext"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+// Archivo variable with its width axis: 62% for titles and figures, 100% for the interface.
+const archivo = Archivo({ subsets: ["latin", "latin-ext"], axes: ["wdth"], variable: "--font-archivo" });
 
 export const metadata: Metadata = {
   title: { default: "Royalty Radar", template: "%s · Royalty Radar" },
   description: "Găsește banii blocați ai autorilor, pe fiecare țară, și generează corecturile.",
+  applicationName: "Royalty Radar",
+  appleWebApp: { capable: true, title: "Royalty Radar", statusBarStyle: "black-translucent" },
+  formatDetection: { telephone: false, address: false, email: false },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#000000",
+  colorScheme: "dark",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ro" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col font-sans md:flex-row">
-        {/* Static background glow: CSS gradients, painted once (the WebGL aurora redrew every frame). */}
-        <div
-          aria-hidden
-          className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-[420px]"
-          style={{
-            background:
-              "radial-gradient(60% 90% at 22% 0%, rgba(23,87,172,0.32), transparent 70%), radial-gradient(45% 80% at 85% 0%, rgba(229,72,77,0.16), transparent 70%)",
-          }}
-        />
-        <aside className="border-b border-border bg-surface md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 md:border-r md:border-b-0">
-          <div className="flex items-center gap-4 overflow-x-auto px-4 py-3 md:flex-col md:items-stretch md:gap-6 md:px-3 md:py-5">
-            <Link href="/" className="flex items-center gap-2.5 px-3 font-semibold tracking-tight">
-              <RadarMark />
-              Royalty Radar
-            </Link>
-            <nav aria-label="Principal">
-              <Suspense fallback={<NavLinks pathname={null} />}>
-                <Nav />
-              </Suspense>
-            </nav>
+    <html lang="ro" className={archivo.variable}>
+      <body className="min-h-dvh font-sans">
+        <TopNav />
+        <MobileBar />
+        <div className="relative mx-auto w-full max-w-[1440px] px-[max(1.25rem,var(--safe-left))] md:px-12 md:pt-[100px]">
+          {/* The one globe: it stays mounted across routes and only changes mode. */}
+          <div className="absolute inset-x-[max(1.25rem,var(--safe-left))] top-0 md:inset-x-12 md:top-[100px]">
+            <Suspense fallback={null}>
+              <GlobeStage />
+            </Suspense>
           </div>
-        </aside>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-8 md:px-10 md:py-10">{children}</main>
+          <Suspense fallback={null}>
+            <GlobeData />
+          </Suspense>
+          <main className="pb-chrome relative z-10 pt-6 md:pt-0">{children}</main>
+        </div>
+        <TabBar />
       </body>
     </html>
   );
 }
 
-function RadarMark() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <circle cx="12" cy="12" r="10" stroke="var(--accent)" strokeOpacity="0.35" strokeWidth="1.5" />
-      <circle cx="12" cy="12" r="5.5" stroke="var(--accent)" strokeOpacity="0.6" strokeWidth="1.5" />
-      <path d="M12 12 L19 5" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" />
-      <circle cx="12" cy="12" r="1.8" fill="var(--accent)" />
-    </svg>
+/** Feeds the globe the per-country totals; re-renders after an upload (Server Actions refresh). */
+async function GlobeData() {
+  const [overview] = await attempt(api.overview());
+  if (!overview || overview.pending) return <GlobeFeed data={null} />;
+  const rows = overview.territories.map(
+    (t) => overview.by_territory.find((r) => r.territory === t) ?? { territory: t, blocked_eur: 0, issues: 0, songs: 0 },
   );
+  const key = `${overview.dataset.source}:${Math.round(overview.total_eur)}:${overview.issue_count}:${overview.dataset.counts.dsp_usage}`;
+  return <GlobeFeed data={{ rows, total: overview.total_eur, key }} />;
 }

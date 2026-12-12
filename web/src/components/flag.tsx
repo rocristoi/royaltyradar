@@ -24,12 +24,12 @@ export function Flag({
 }) {
   const Svg = FLAGS[code as keyof typeof FLAGS];
   const name = TERRITORY_NAMES[code] ?? code;
-  const box = `${SIZES[size]} aspect-[3/2] shrink-0 rounded-[2px] ring-1 ring-white/15 ${className}`;
+  const box = `${SIZES[size]} aspect-[3/2] shrink-0 rounded-[1px] ring-1 ring-bone/15 ${className}`;
 
   if (!Svg) {
     return (
       <span
-        className={`${box} inline-grid place-items-center bg-surface-2 font-mono text-[0.5rem] leading-none text-muted`}
+        className={`${box} inline-grid place-items-center bg-step-2 font-mono text-[0.5rem] leading-none text-gray`}
         aria-hidden={decorative || undefined}
         title={decorative ? undefined : name}
       >

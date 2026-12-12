@@ -1,77 +1,327 @@
 @import "tailwindcss";
 
-/* One dark theme. Status steps follow the dataviz status palette (never reused as series). */
+/*
+ * Royalty Radar design tokens (eidanu's system).
+ * Black, bone, gray. Orange means money and nothing else. Severity only in small badges, always with a shape.
+ * No shadows. Radii: 0 for sections and panels, 4px for the document, inputs, badges; pills only for
+ * chips, segmented controls, the tab bar and the one primary button.
+ */
 :root {
   color-scheme: dark;
-  --bg: #111112;
-  --surface: #191919;
-  --surface-2: #202021;
-  --border: rgba(255, 255, 255, 0.1);
-  --grid: #303030;
-  --baseline: #474747;
-  --text: #efefef;
-  --muted: #9c9c9c;
-  --accent: #e5484d;
-  --series: #338ced;
-  --critical: #dc3c3d;
-  --serious: #f18a59;
-  --warning: #fbb315;
-  --good: #53c556;
+
+  --rr-black: #000000;
+  --rr-step-1: #0a0a0a;
+  --rr-step-2: #121212;
+  --rr-step-3: #1a1a1a;
+  --rr-bone: #efe7d6;
+  --rr-line: rgba(239, 231, 214, 0.14);
+  --rr-line-strong: rgba(239, 231, 214, 0.24);
+  --rr-gray: #8a8373;
+  --rr-gray-dim: #4e4a42;
+  --rr-money: #f3752b;
+  --rr-critical: #e5484d;
+  --rr-medium: #e8c547;
+  --rr-info: #7c8ba1;
+
+  --rr-radius-doc: 4px;
+  --rr-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Chrome heights, so content and the globe can sit around them. */
+  --rr-nav-h: 64px;
+  --rr-tab-h: 56px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  /* The globe's stage, shared by Import (spin) and Hartă (map): pages reserve the same height. */
+  --globe-h-import: clamp(340px, 50svh, 520px);
+  --globe-h-map: clamp(360px, 56svh, 560px);
+}
+@media (width >= 48rem) {
+  :root {
+    --globe-h-import: 760px;
+    --globe-h-map: 840px;
+  }
 }
 
 @theme inline {
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-surface-2: var(--surface-2);
-  --color-border: var(--border);
-  --color-grid: var(--grid);
-  --color-baseline: var(--baseline);
-  --color-text: var(--text);
-  --color-muted: var(--muted);
-  --color-accent: var(--accent);
-  --color-series: var(--series);
-  --color-critical: var(--critical);
-  --color-serious: var(--serious);
-  --color-warning: var(--warning);
-  --color-good: var(--good);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-black: var(--rr-black);
+  --color-step-1: var(--rr-step-1);
+  --color-step-2: var(--rr-step-2);
+  --color-step-3: var(--rr-step-3);
+  --color-bone: var(--rr-bone);
+  --color-line: var(--rr-line);
+  --color-line-strong: var(--rr-line-strong);
+  --color-gray: var(--rr-gray);
+  --color-gray-dim: var(--rr-gray-dim);
+  --color-money: var(--rr-money);
+  --color-critical: var(--rr-critical);
+  --color-medium: var(--rr-medium);
+  --color-info: var(--rr-info);
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --radius-doc: var(--rr-radius-doc);
+  --ease-rr: var(--rr-ease);
+}
+
+/* ---------- base: behave like an app, not a page ---------- */
+
+html {
+  background: var(--rr-black);
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
-  background: var(--bg);
-  color: var(--text);
+  background: var(--rr-black);
+  color: var(--rr-bone);
+  font-stretch: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
 }
 
-.tabular {
+a,
+button,
+label,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+button,
+[role="tab"],
+nav {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+::selection {
+  background: var(--rr-bone);
+  color: var(--rr-black);
+}
+
+:focus-visible {
+  outline: 2px solid var(--rr-bone);
+  outline-offset: 3px;
+}
+
+/* ---------- type ---------- */
+
+/* Titles and big numbers: Archivo condensed, black weight. */
+@utility font-display {
+  font-stretch: 62%;
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.86;
+  letter-spacing: -0.01em;
+}
+
+/* A short value at the edge of a section: a date, a rate, a file name. Never decoration. */
+@utility readout {
+  font-stretch: 75%;
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--rr-gray);
+}
+
+/* Button and tab labels. */
+@utility font-label {
+  font-stretch: 75%;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+@utility num {
   font-variant-numeric: tabular-nums;
 }
 
-/* Radar ping on the globe: transform + opacity only, so it runs on the compositor. */
-.globe-ping {
-  position: absolute;
-  top: -20px;
-  left: -20px;
-  width: 40px;
-  height: 40px;
-  border: 1.5px solid var(--accent);
-  border-radius: 9999px;
-  opacity: 0;
-  will-change: transform, opacity;
-  animation: globe-ping 2.6s ease-out infinite;
+/* Fluid display sizes: the design's desktop px down to a phone. */
+@utility text-hero {
+  font-size: clamp(64px, 14vw, 220px);
 }
-@keyframes globe-ping {
-  from {
-    transform: scale(0.15);
+@utility text-screen {
+  font-size: clamp(48px, 9vw, 128px);
+}
+@utility text-figure {
+  font-size: clamp(56px, 10vw, 168px);
+}
+@utility text-amount {
+  font-size: clamp(44px, 7vw, 120px);
+}
+@utility text-section {
+  font-size: clamp(32px, 4vw, 48px);
+}
+
+/* ---------- surfaces ---------- */
+
+/* Glass: only on chrome that floats over content (nav, tab bar) and the map panel. */
+@utility glass {
+  background: linear-gradient(180deg, rgba(239, 231, 214, 0.1), rgba(239, 231, 214, 0.03));
+  -webkit-backdrop-filter: blur(22px) saturate(130%);
+  backdrop-filter: blur(22px) saturate(130%);
+  border: 1px solid rgba(239, 231, 214, 0.12);
+}
+
+/* Touch feedback: a press on touch screens, hover only where there is a pointer. */
+@utility press {
+  transition:
+    transform 120ms var(--rr-ease),
+    opacity 120ms var(--rr-ease),
+    background-color 150ms var(--rr-ease),
+    color 150ms var(--rr-ease);
+  &:active:not(:disabled) {
+    transform: scale(0.97);
     opacity: 0.85;
   }
+}
+
+/* Room for the floating chrome and the home indicator. */
+@utility pb-chrome {
+  padding-bottom: calc(var(--rr-tab-h) + var(--safe-bottom) + 32px);
+  @media (width >= 48rem) {
+    padding-bottom: 96px;
+  }
+}
+
+/* ---------- the correction document ---------- */
+
+@keyframes doc-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
   to {
-    transform: scale(1.9);
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes line-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.doc {
+  animation: doc-in 0.7s var(--rr-ease) both;
+}
+.doc .doc-line {
+  animation: line-in 0.45s var(--rr-ease) both;
+  animation-delay: calc(0.25s + var(--i, 0) * 0.15s);
+}
+
+/* ---------- view transitions (React <ViewTransition>) ---------- */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-group(.morph) {
+  animation-duration: 380ms;
+  animation-timing-function: var(--rr-ease);
+}
+::view-transition-old(.nav-forward) {
+  animation: 180ms var(--rr-ease) both vt-out-left;
+}
+::view-transition-new(.nav-forward) {
+  animation: 320ms var(--rr-ease) both vt-in-right;
+}
+::view-transition-old(.nav-back) {
+  animation: 180ms var(--rr-ease) both vt-out-right;
+}
+::view-transition-new(.nav-back) {
+  animation: 320ms var(--rr-ease) both vt-in-left;
+}
+::view-transition-new(.reveal) {
+  animation: 320ms var(--rr-ease) both vt-up;
+}
+::view-transition-old(.fade-out) {
+  animation: 120ms ease-out both vt-fade reverse;
+}
+@keyframes vt-out-left {
+  to {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+@keyframes vt-out-right {
+  to {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes vt-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+}
+@keyframes vt-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-32px);
+  }
+}
+@keyframes vt-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes vt-fade {
+  from {
     opacity: 0;
   }
 }
+
 @media (prefers-reduced-motion: reduce) {
-  .globe-ping {
+  .doc,
+  .doc .doc-line {
     animation: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* ---------- print: only the correction document ---------- */
+
+@media print {
+  @page {
+    margin: 18mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .print-doc,
+  .print-doc * {
+    visibility: visible;
+  }
+  .print-doc {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    background: #fff !important;
+    animation: none !important;
+    padding: 0 !important;
+  }
+  .print-doc * {
+    animation: none !important;
   }
 }
